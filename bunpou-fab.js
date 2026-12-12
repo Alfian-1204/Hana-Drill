@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.1)
+/* Hana Drill — bunpou-fab.js (v1.2)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat
@@ -11,7 +11,7 @@
 'use strict';
 
 /* ⚙️ PENGATURAN */
-const FAB_SEMUA_HALAMAN=true;  /* true = buku tampil di semua halaman kecuali saat ujian (quiz). false = seperti dulu (hanya Home) */
+const FAB_SEMUA_HALAMAN=false; /* false = buku hanya tampil di Beranda (aturan asli). true = tampil di semua halaman kecuali saat ujian */
 const MARGIN=8;                /* jarak dari tepi layar (px) */
 const TOP_MIN=10;              /* batas paling atas (px) */
 const DEF_SIDE='r';            /* sisi awal: 'r' = kanan, 'l' = kiri */
