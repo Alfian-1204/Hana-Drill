@@ -49,7 +49,7 @@
     page.className = "screen";
     app.insertBefore(page, $("bunpouFab"));
     var js = document.createElement("script");
-    js.src = "jlpt-n5.js?v=1.0";
+    js.src = "jlpt-n5.js?v=2.0";
     document.body.appendChild(js);
   }
 
