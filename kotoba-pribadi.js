@@ -1008,7 +1008,7 @@
 
   // ===== KAIWA HANA (tersimpan permanen di Firebase: kaiwaAI/) =====
   const AI_KEY = "hana_gemini_key";
-  const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  const AI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
   const kMem = {},
     kBusy = new Set(),
     kErr = {};
@@ -1046,7 +1046,7 @@
   }
 
   async function askGemini(item, key) {
-    const prompt = `Kamu guru bahasa Jepang N5 untuk orang Indonesia. Kotoba: "${ item.jp }", bacaan "${item.reading || "-"}", arti "${item.idMean}". Buat percakapan 2 baris yang natural dan nyambung (desu/masu), memakai kotoba sesuai artinya. Field "jp" WAJIB huruf Jepang, tanpa label pembicara. Buat cara mengingat yang sopan (tanpa kata jorok): "bunyi" = kata/frasa Indonesia yang bunyinya mirip kotoba, "tip" = cerita 1-2 kalimat yang menyambungkan bunyi itu ke artinya. Jangan mengarang asal-usul kata. Balas JSON saja: {"lines":[{"jp":"","romaji":"","id":"","hl":"bagian jp berisi kotoba","hlro":"bagian romaji berisi kotoba"}],"bunyi":"","tip":""}`;
+    const prompt = `Kamu guru bahasa Jepang N5 untuk orang Indonesia. Kotoba: "${ item.jp }", bacaan "${item.reading || "-"}", arti "${item.idMean}". Buat percakapan 2 baris yang natural dan nyambung (desu/masu), memakai kotoba sesuai artinya. Field "jp" WAJIB huruf Jepang, tanpa label pembicara. Buat cara mengingat yang sopan (tanpa kata jorok): "bunyi" = kata/frasa Indonesia yang bunyinya mirip kotoba, "tip" = cerita 1-2 kalimat yang menyambungkan bunyi itu ke artinya. Jangan mengarang asal-usul kata. Sebelum menjawab, periksa: tanya-jawabnya logis di situasi nyata, partikel benar, dan cocok dengan jenis katanya (orang/tempat/benda/waktu). Untuk akhiran atau pola ~ pakai contoh konkret. Balas JSON saja: {"lines":[{"jp":"","romaji":"","id":"","hl":"bagian jp berisi kotoba","hlro":"bagian romaji berisi kotoba"}],"bunyi":"","tip":""}`;
     for (const model of AI_MODELS) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -1134,36 +1134,33 @@
 
   const btnH = (act, label, cls) =>
     `<button type="button" class="hx-btn ${ cls || "" }" data-hx="${act}">${label}</button>`;
+  const ico = (n) => `<i class="fa-solid fa-${n}"></i>`;
 
   function kaiwaHtml(item) {
     const k = kId(item),
       a = kMem[k],
       err = kErr[k];
-    if (!a && !err) {
-      setTimeout(() => loadKaiwa(item), 0);
-    }
+    if (!a && !err) setTimeout(() => loadKaiwa(item), 0);
     if (kBusy.has(k) || (!a && !err))
-      return '<div class="hx-load"><i>🌸</i><p>Hana sedang memproses kaiwa…</p><div><span></span><span></span><span></span></div></div>';
+      return '<div class="hx-load"><i class="spin">🌸</i><p>Hana sedang memproses kaiwa…</p><div><span></span><span></span><span></span></div></div>';
     if (err === "nokey")
-      return `<div class="hx-load"><i>🔒</i><p>${ isOwner() ? "Kunci Hana belum dipasang. Pasang lewat tombol Setelan Hana di Kotoba Saya." : "Hana belum bisa membuat kaiwa karena Alfian belum mengizinkan." }</p></div>`;
+      return `<div class="hx-load">${ico("lock")}<p>${ isOwner() ? "Kunci Hana belum dipasang. Pasang lewat Setelan Hana di Kotoba Saya." : "Hana belum bisa membuat kaiwa karena Alfian belum mengizinkan." }</p></div>`;
     if (!a)
-      return (
-        '<div class="hx-load"><i>🥀</i><p>Hana belum berhasil membuat kaiwa.</p>' +
-        btnH("redo", "Coba lagi") +
-        "</div>"
-      );
+      return `<div class="hx-load">${ico( "triangle-exclamation" )}<p>Hana belum berhasil membuat kaiwa.</p>${btnH( "retry", "Coba lagi" )}</div>`;
+    const now = new Date();
+    const time = (n) =>
+      new Date(+now + n * 60000).toTimeString().slice(0, 5).replace(":", ".");
     return (
-      '<div class="hx-chat">' +
+      '<div class="hx-chat"><span class="hx-day">HARI INI</span>' +
       a.lines
         .map(
           (l, i) =>
-            `<div class="hx-row ${i ? "b" : "a"}"><span class="hx-ava">${ i ? "👩" : "🧑" }</span><div class="hx-bub" data-hx="say" data-i="${i}"><div class="hx-jp">${mark( l.jp, l.hl )}</div><div class="hx-ro">${mark( l.romaji, l.hlro )}</div><div class="hx-id">${esc( l.id )}</div><small>🔊 ketuk untuk dengar</small></div></div>`
+            `<div class="hx-row ${i ? "b" : "a"}"><span class="hx-ava">${ i ? "👩" : "👨" }</span><div class="hx-bub" data-i="${i}"><small>Pembicara ${ i ? "B" : "A" }</small><div class="hx-jp">${mark( l.jp, l.hl )}</div><div class="hx-ro">${mark( l.romaji, l.hlro )}</div><div class="hx-id">${esc( l.id )}</div><footer><button type="button" data-hx="say" data-i="${i}" aria-label="Putar">${ico( "volume-high" )}</button><time>${time(i)}${ i ? " ✓✓" : "" }</time></footer></div></div>`
         )
         .join("") +
       '</div><div class="hx-bar">' +
-      btnH("all", "▶ Putar semua", "pri") +
-      btnH("hide", "👁 Arti") +
-      btnH("redo", "🔄 Ulang") +
+      btnH("all", ico("play") + " Putar semua", "pri") +
+      btnH("hide", ico("language") + " Terjemahan") +
       "</div>"
     );
   }
@@ -1184,7 +1181,7 @@
       `<p>${esc(item.idMean)}</p><div><span>${esc(getItemIcon(item))} ${esc( getItemTagName(item) )}</span>${btnH("word", "🔊 Dengar")}</div></div>` +
       `<div class="hx-body"><h4>💬 Kaiwa</h4>${kaiwaHtml(item)}` +
       (a
-        ? `<h4>💡 Cara Mengingat</h4><div class="hx-memo"><div class="hx-eq"><b>${esc( a.bunyi || item.reading || item.jp )}</b><i>➜</i><b>${esc(item.idMean)}</b></div><p>${esc( a.tip )}</p></div>`
+        ? `<h4>💡 Cara Mengingat</h4><div class="hx-memo"><div class="hx-step">${ico( "ear-listen" )}<span><small>Bunyinya mirip</small><b>${esc( a.bunyi || item.reading || item.jp )}</b></span></div><div class="hx-step">${ico( "bullseye" )}<span><small>Artinya</small><b>${esc( item.idMean )}</b></span></div><p>${esc(a.tip)}</p></div>`
         : "") +
       extra +
       "</div>";
@@ -1227,8 +1224,17 @@
     const shared = await fbPathRequest("kaiwaAI/_key", "GET").catch(() => "");
     const m = sheet(
       "hxKey",
-      `<h3>🔑 Setelan Hana</h3><input type="password" class="hx-inp" id="hxKeyInp" placeholder="API key Gemini" value="${esc( localKey() || shared || "" )}"><label class="hx-pick"><input type="checkbox" id="hxShare" ${ shared ? "checked" : "" }><span><b>Izinkan akun lain</b><small>Key disimpan di Firebase dan bisa dibaca siapa pun yang tahu alamat database. Pakai key gratis tanpa billing.</small></span></label><div class="hx-bar">${btnH( "close", "Tutup" )}<button type="button" class="hx-btn pri" id="hxKeySave">Simpan</button></div>`
+      `<div class="hx-top"><i class="fa-solid fa-key"></i><h3>Setelan Hana</h3><p>Kunci untuk membuat kaiwa</p></div><div class="hx-field">${ico( "lock" )}<input type="password" id="hxKeyInp" placeholder="API key Gemini" autocomplete="off" value="${esc( localKey() || shared || "" )}"><button type="button" id="hxEye" aria-label="Lihat">${ico( "eye" )}</button></div><button type="button" class="hx-toggle ${ shared ? "on" : "" }" id="hxShare" aria-pressed="${!!shared}"><span><b>${ico( "user-group" )} Izinkan akun lain</b><small>Key disimpan di Firebase dan bisa dibaca siapa pun yang tahu alamat database. Pakai key gratis tanpa billing.</small></span><em></em></button><div class="hx-bar">${btnH( "close", ico("xmark") + " Tutup" )}<button type="button" class="hx-btn pri" id="hxKeySave">${ico( "floppy-disk" )} Simpan</button></div>`
     );
+    $("hxEye").onclick = () => {
+      const x = $("hxKeyInp");
+      x.type = x.type === "password" ? "text" : "password";
+    };
+    $("hxShare").onclick = () =>
+      $("hxShare").setAttribute(
+        "aria-pressed",
+        $("hxShare").classList.toggle("on")
+      );
     $("hxKeySave").onclick = async () => {
       const v = $("hxKeyInp").value.trim();
       try {
@@ -1238,7 +1244,7 @@
         await fbPathRequest(
           "kaiwaAI/_key",
           "PUT",
-          $("hxShare").checked ? v : ""
+          $("hxShare").classList.contains("on") ? v : ""
         );
         m.classList.remove("open");
         showToastTooltip("✅ Setelan Hana tersimpan", true);
@@ -1320,9 +1326,8 @@
     else if (act === "say") playLines([a.lines[+b.dataset.i]], +b.dataset.i);
     else if (act === "all") playLines(a.lines, 0);
     else if (act === "hide") $("mkDmCard").classList.toggle("hx-noid");
-    else if (act === "redo") {
-      delete kMem[kId(item)];
-      loadKaiwa(item, true);
+    else if (act === "retry") {
+      delete kErr[kId(item)];
       openDetailModal(item);
     }
   });
@@ -1330,59 +1335,104 @@
   function openImport(lesson, group) {
     const nums = lessonNums();
     lesson = lesson || nums[0];
+    group = group || "";
     const words = lessonWords(lesson),
-      owned = new Set(itemsCache.map((it) => clean(it.jp)));
-    const shown = words.filter((x) => !group || x.group === group);
+      shown = words.filter((x) => !group || x.group === group);
+    const owned = new Map(itemsCache.map((it) => [clean(it.jp), it]));
+    const short = (g) => {
+      const v = g.match(/VIDEO (\d+)/i);
+      return v ? "Video " + v[1] : g;
+    };
     const chips = (cls, arr, cur) =>
-      `<div class="hx-scroll ${cls}">${arr .map( (x) => `<button type="button" class="hx-btn ${ x[0] === cur ? "pri" : "" }" data-v="${esc(x[0])}">${esc(x[1])}</button>` ) .join("")}</div>`;
+      `<div class="${cls}">${arr .map( (x) => `<button type="button" class="${ x[0] === cur ? "on" : "" }" data-v="${esc(x[0])}" title="${esc(x[0])}">${esc(x[1])}</button>` ) .join("")}</div>`;
+    const tag = "Lesson " + lesson;
     const m = sheet(
       "hxImport",
-      `<h3>📥 Ambil dari Kotoba List</h3>${chips( "les", nums.map((n) => [n, "Lesson " + n]), lesson )}${chips( "grp", [["", "Semua materi"]].concat( Array.from(new Set(words.map((x) => x.group))).map((g) => [g, g]) ), group || "" )}<label class="hx-pick all"><input type="checkbox" id="hxAll"><span><b>Pilih semua</b></span></label><div class="hx-list">${shown .map( (x, i) => `<label class="hx-pick"><input type="checkbox" class="w" value="${i}" ${ owned.has(clean(x.jp)) ? "disabled" : "" }><span><b>${esc(x.jp)} <em>${esc(x.reading)}</em></b><small>${esc( x.idMean )}${ owned.has(clean(x.jp)) ? " · ✓ sudah ada" : "" }</small></span></label>` ) .join("")}</div><div class="hx-bar">${btnH( "close", "Tutup" )}<button type="button" class="hx-btn pri" id="hxAdd">Tambahkan</button></div>`
+      `<div class="hx-top"><i class="fa-solid fa-book-open"></i><h3>Kotoba List</h3><p>Pilih kata untuk koleksimu</p></div>${chips( "hx-seg", nums.map((n) => [n, "Lesson " + n]), lesson )}${chips( "hx-tags", [["", "Semua"]].concat( Array.from(new Set(words.map((x) => x.group))).map((g) => [ g, short(g), ]) ), group )}<div class="hx-count"><span>${ shown.length } kata</span><button type="button" id="hxAll">${ico( "check-double" )} Pilih semua</button></div><div class="hx-list">${shown .map((x, i) => { const o = owned.get(clean(x.jp)); return `<button type="button" class="hx-word" data-i="${i}"><em></em><span><b>${esc( x.jp )} <i>${esc(x.reading)}</i></b><small>${esc( x.idMean )}</small></span>${ o ? `<u>Di koleksi · ${esc(getItemTagName(o))}</u>` : "" }</button>`; }) .join("")}</div><div class="hx-bar">${btnH( "close", ico("xmark") + " Tutup" )}<button type="button" class="hx-btn pri" id="hxAdd">${ico( "plus" )} Tambahkan</button></div>`
     );
-    m.querySelector(".les").onclick = (e) =>
+    m.querySelector(".hx-seg").onclick = (e) =>
       e.target.dataset.v && openImport(e.target.dataset.v);
-    m.querySelector(".grp").onclick = (e) =>
+    m.querySelector(".hx-tags").onclick = (e) =>
       e.target.dataset.v !== undefined &&
       openImport(lesson, e.target.dataset.v);
-    const picked = () => Array.from(m.querySelectorAll(".w:checked"));
-    m.onchange = (e) => {
-      if (e.target.id === "hxAll")
-        m.querySelectorAll(".w:not(:disabled)").forEach(
-          (c) => (c.checked = e.target.checked)
-        );
-      $("hxAdd").textContent = picked().length
-        ? `Tambahkan (${picked().length})`
-        : "Tambahkan";
+    const rows = Array.from(m.querySelectorAll(".hx-word"));
+    const count = () => {
+      const n = rows.filter((r) => r.classList.contains("on")).length;
+      $("hxAdd").innerHTML = ico("plus") + " Tambahkan" + (n ? ` (${n})` : "");
+    };
+    rows.forEach(
+      (r) =>
+        (r.onclick = () => {
+          r.classList.toggle("on");
+          count();
+        })
+    );
+    $("hxAll").onclick = () => {
+      const on = rows.some((r) => !r.classList.contains("on"));
+      rows.forEach((r) => r.classList.toggle("on", on));
+      count();
     };
     $("hxAdd").onclick = async () => {
-      const add = picked().map((c, i) => {
-        const x = shown[+c.value];
-        return {
-          id: "kw_" + Date.now() + "_" + i,
-          jp: x.jp,
-          reading: x.reading,
-          source: "Lesson " + lesson,
-          sourceIcon: "🌸",
-          idMean: x.idMean,
-          note: "",
-          example: "",
-          mnemonic: "",
-          createdAt: Date.now(),
-        };
-      });
-      if (!add.length) return;
+      const add = [],
+        move = new Set();
+      rows
+        .filter((r) => r.classList.contains("on"))
+        .forEach((r, i) => {
+          const x = shown[+r.dataset.i],
+            o = owned.get(clean(x.jp));
+          if (o) move.add(o.id);
+          else
+            add.push({
+              id: "kw_" + Date.now() + "_" + i,
+              jp: x.jp,
+              reading: x.reading,
+              source: tag,
+              sourceIcon: "🌸",
+              idMean: x.idMean,
+              note: "",
+              example: "",
+              mnemonic: "",
+              createdAt: Date.now(),
+            });
+        });
+      if (!add.length && !move.size) return;
       m.classList.remove("open");
-      await persistList([...add, ...itemsCache]);
-      showToastTooltip(`🌸 ${add.length} kotoba ditambahkan!`, true);
+      await persistList([
+        ...add,
+        ...itemsCache.map((it) =>
+          move.has(it.id)
+            ? Object.assign({}, it, {
+                source: tag,
+                sourceIcon: "🌸",
+                updatedAt: Date.now(),
+              })
+            : it
+        ),
+      ]);
+      showToastTooltip(
+        `🌸 ${add.length} baru, ${move.size} dipindah ke ${tag}`,
+        true
+      );
     };
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("#mkImport")) openImport();
   });
 
+  const clearTagErr = () =>
+    setTimeout(() => {
+      const inp = $("mkTagName");
+      if (!inp || !inp.value.trim()) return;
+      inp.classList.remove("hx-bad");
+      if ($("hxTagErr")) $("hxTagErr").remove();
+    }, 0);
+  document.addEventListener("input", clearTagErr);
+  document.addEventListener("click", clearTagErr);
+
   const autoCss = document.createElement("style");
   autoCss.textContent =
     ".mk-dm-card{padding:0!important}.mk-hl{color:#e11d48;background:linear-gradient(transparent 55%,#fecdd3 55%);cursor:pointer}.hx-hero{position:relative;overflow:hidden;text-align:center;padding:26px 18px 20px;color:#fff;background:linear-gradient(145deg,#1e2a47,#4c5f8c 60%,#c2668a)}.hx-hero h2{font-size:46px;margin:8px 0 0;color:#fff}.hx-hero em{display:block;opacity:.8}.hx-hero p{font-size:18px;font-weight:700;margin:6px 0 12px}.hx-hero small{letter-spacing:3px;font-size:10px}.hx-hero div{display:flex;gap:8px;justify-content:center;align-items:center}.hx-hero div span,.hx-hero .hx-btn{background:#ffffff26;color:#fff;border:1px solid #fff5;border-radius:99px;padding:7px 13px}.hx-wm{position:absolute;right:-10px;bottom:-30px;font-size:140px;opacity:.09}.hx-body{padding:4px 14px 20px;text-align:left}.hx-row{display:flex;gap:7px;margin:10px 0;animation:hxin .45s both}.hx-row.b{flex-direction:row-reverse;animation-delay:.35s}.hx-ava{font-size:26px}.hx-bub{max-width:82%;padding:10px 13px;border-radius:4px 18px 18px 18px;background:#fff;color:#111b21;box-shadow:0 4px 14px #0002;cursor:pointer;transition:transform .15s}.b .hx-bub{background:#d9fdd3;border-radius:18px 4px 18px 18px}.hx-bub:active{transform:scale(.97)}.hx-bub.talk{outline:3px solid #25d366;transform:scale(1.02)}.hx-jp{font-size:17px;font-weight:700}.hx-ro,.hx-bub small{font-size:12px;opacity:.65}.hx-id{font-size:13px}.hx-noid .hx-id{filter:blur(5px)}.hx-load{text-align:center;padding:18px}.hx-load i{display:inline-block;font-size:34px;font-style:normal;animation:hxspin 2s linear infinite}.hx-load i+p{font-weight:700}.hx-load span{display:inline-block;width:9px;height:9px;margin:3px;border-radius:50%;background:#e879a0;animation:hxdot .9s infinite alternate}.hx-load span:nth-child(2){animation-delay:.3s}.hx-load span:nth-child(3){animation-delay:.6s}.hx-memo{border-radius:18px;padding:14px;background:#fff6cf;color:#3b2f0b;transform:rotate(-.6deg);box-shadow:0 6px 16px #0002}.hx-eq{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center}.hx-eq b{background:#fff;border-radius:12px;padding:8px 12px}.hx-eq i{font-size:22px;font-style:normal}.hx-note{font-size:13px}.hx-sheet{width:min(440px,94vw);max-height:86vh;overflow:auto;padding:18px;border-radius:26px;background:var(--s,#fff);color:inherit;text-align:left}.hx-sheet h3{margin:0 0 10px;text-align:center}.hx-btn{border:1px solid var(--line,#ccd);background:var(--s,#fff);color:inherit;border-radius:14px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}.hx-btn.pri,.mk-duo button.pri{background:linear-gradient(135deg,#3d5370,#63789c);color:#fff;border:0}.hx-bar{display:flex;gap:8px;margin-top:12px}.hx-bar>*{flex:1}.hx-scroll{display:flex;gap:7px;overflow-x:auto;padding:4px 0}.hx-scroll button{white-space:nowrap;font-size:12px}.hx-list{max-height:36vh;overflow:auto}.hx-pick{display:flex;gap:11px;align-items:center;padding:10px 12px;margin:6px 0;border:1.5px solid var(--line,#ccd);border-radius:16px}.hx-pick input,.hx-chips input{accent-color:#3d5370;width:20px;height:20px;flex:none}.hx-pick:has(:checked){border-color:#3d5370;background:#3d537018}.hx-pick:has(:disabled){opacity:.5}.hx-pick small{display:block}.hx-inp{width:100%;box-sizing:border-box;padding:12px;border-radius:14px;border:1.5px solid var(--line,#ccd);background:transparent;color:inherit}.hx-chips{display:flex;flex-wrap:wrap;gap:7px}.hx-chips input{position:absolute;opacity:0}.hx-chips span{display:block;padding:9px 13px;border-radius:99px;border:1.5px solid var(--line,#ccd)}.hx-chips :checked+span{background:#3d5370;color:#fff}.mk-duo,.mk-tools{display:flex;gap:10px;margin-top:10px}.mk-duo button,.mk-tools button{flex:1;padding:12px 8px;font-size:13px}.mk-tools{margin:0 0 10px}.mk-hgrid{grid-auto-rows:auto!important}.mk-item{min-height:0!important;height:auto!important}.mk-learn{align-self:flex-end;margin:8px 0 0 auto;display:block;border:0;border-radius:99px;padding:7px 14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3d5370,#c2668a);cursor:pointer}.mk-tagbox-hint{font-weight:800!important}@keyframes hxin{from{opacity:0;transform:translateY(12px)}}@keyframes hxspin{to{transform:rotate(360deg)}}@keyframes hxdot{to{transform:translateY(-8px);opacity:.4}}";
+  autoCss.textContent += ` .mk-hgrid{align-items:start}.mk-item{align-self:start;padding:10px 12px!important}.mk-item-bar{margin-bottom:6px}.mk-item-top{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.mk-read{overflow:hidden;text-overflow:ellipsis}.mk-foot{display:flex;align-items:center;gap:8px}.mk-foot .mk-mean{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-learn{margin:0;flex:none;padding:4px 11px;font-size:12px;background:transparent;color:inherit;border:1.5px solid var(--line);border-radius:9px} .mk-duo{flex:0 0 100%;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px;order:9}.mk-duo button{height:44px;padding:0 6px;white-space:nowrap;font-size:clamp(12px,3.5vw,14px)} .hx-load>.fa-solid{font-size:30px;width:64px;height:64px;line-height:64px;border-radius:50%;background:var(--s2)}.hx-load i{animation:none}.hx-load i.spin{animation:hxspin 2s linear infinite} .hx-chat{margin:0 -6px;padding:10px 8px;border-radius:18px;background:var(--s2) radial-gradient(circle at 50% 100%,transparent 9px,#8898aa30 10px,transparent 11px,transparent 15px,#8898aa30 16px,transparent 17px) 0 0/34px 17px}.hx-day{display:table;margin:0 auto 8px;padding:3px 12px;border-radius:99px;background:var(--s);font-size:10px;font-weight:800} .hx-row{align-items:flex-end;margin:14px 0;gap:8px}.hx-row .hx-ava{flex:none;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:var(--s);border:2.5px solid #3d5370;font-size:19px}.hx-row .hx-bub{flex:1;max-width:none;background:var(--s);color:inherit;border-radius:18px 18px 18px 3px;padding:11px 13px;cursor:default}.hx-row.b .hx-bub{background:color-mix(in srgb,#3d5370 16%,var(--s));border-radius:18px 18px 3px 18px}.hx-bub>small{display:block;font-weight:800;opacity:.75;margin-bottom:5px}.hx-row.b .hx-bub>small{text-align:right}.hx-jp{font-size:18px;line-height:1.8}.hx-ro{margin-top:6px;font-size:13px;line-height:1.7;opacity:.75}.hx-id{margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line);font-weight:700;line-height:1.6}.hx-bub footer{display:flex;justify-content:space-between;align-items:center;margin-top:9px}.hx-bub footer button{width:38px;height:30px;border-radius:99px;border:1.5px solid var(--line);background:var(--s2);color:inherit}.hx-bub time{font-size:10.5px;font-weight:700;opacity:.7}.hx-bub .mk-hl{display:inline-block;padding:0 5px;border-radius:7px;background:#e11d4820;border-bottom:3px solid #e11d4880;line-height:1.4} .hx-memo{transform:none;background:var(--s);color:inherit;border:1.5px solid var(--line);box-shadow:none;padding:6px 14px 14px}.hx-step{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}.hx-step>i{flex:none;width:36px;height:36px;line-height:36px;text-align:center;border-radius:11px;background:#3d5370;color:#fff}.hx-step small{display:block;font-size:11px;opacity:.65}.hx-step b{font-size:15px}.hx-memo p{margin:12px 0 0;line-height:1.65} .hx-top{text-align:center;margin-bottom:14px}.hx-top>i{width:52px;height:52px;line-height:52px;border-radius:17px;background:linear-gradient(135deg,#3d5370,#63789c);color:#fff;font-size:21px}.hx-top h3{margin:8px 0 0}.hx-top p{margin:2px 0;font-size:12px;opacity:.65} .hx-field{display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:15px;background:var(--s2)}.hx-field input{flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:14px 0;outline:0}.hx-field button{border:0;background:none;color:inherit;padding:8px} .hx-toggle{display:flex;gap:12px;align-items:center;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--line);border-radius:16px;background:none;color:inherit;text-align:left;font:inherit}.hx-toggle span{flex:1}.hx-toggle small{display:block;margin-top:4px;font-size:11px;opacity:.7}.hx-toggle em{flex:none;width:46px;height:26px;border-radius:99px;background:#aab4c2;position:relative}.hx-toggle em:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.hx-toggle.on em{background:#22a06b}.hx-toggle.on em:after{left:23px} .hx-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--s2)}.hx-seg button,.hx-tags button,.hx-count button{border:0;background:none;color:inherit;font:inherit;font-weight:700}.hx-seg button{flex:1;padding:9px 0;border-radius:11px}.hx-seg .on{background:#3d5370;color:#fff}.hx-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.hx-tags button{padding:5px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:12px}.hx-tags .on{border-color:#3d5370;background:#3d537022}.hx-count{display:flex;justify-content:space-between;align-items:center;font-size:12px} .hx-word{display:flex;gap:11px;align-items:center;width:100%;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit}.hx-word em{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #8ea2b9}.hx-word.on em{background:#3d5370;border-color:#3d5370;box-shadow:inset 0 0 0 4px #fff}.hx-word span{flex:1}.hx-word i{font-size:12px;opacity:.6}.hx-word small{display:block;font-size:12px}.hx-word u{text-decoration:none;font-size:10px;padding:2px 7px;border-radius:6px;background:var(--s2)} .hx-div{display:flex;align-items:center;gap:12px;margin:26px 4px}.hx-div>i{flex:1;height:3px;border-block:1px solid #8ea2b9}.hx-div>div{display:grid;justify-items:center;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,#1e2a47,#4c5f8c);color:#fff;box-shadow:0 0 0 4px var(--s),0 0 0 5.5px #8ea2b9,0 10px 24px #1e2a4740}.hx-div b{font-size:20px}.hx-div small{font-size:10px;opacity:.7;letter-spacing:2px} .mk-tag-inp.hx-bad{border-color:#e11d48!important;background:#e11d4812!important}#hxTagErr{color:#e11d48;font-size:12px;font-weight:700;margin:6px 2px}`;
   document.head.appendChild(autoCss);
 
   function dmPanel(cls, icon, label, bodyHtml) {
@@ -1617,7 +1667,7 @@
           "</span>" +
           '<span class="mk-radio"></span>' +
           "</button>" +
-          (o.key === "lainnya"
+          (o.key === "lainnya" && !o.count
             ? ""
             : '<button type="button" class="mk-sheet-del" data-mk-tagdel="' +
               esc(o.key) +
@@ -1772,7 +1822,7 @@
   }
 
   function openTagDelModal(info) {
-    if (!info || !info.key || info.key === "lainnya") return;
+    if (!info || !info.key) return;
     pendingTagDel = info;
     const modal = ensureTagDelModal();
     const ico = $("mkTagDelIcon");
@@ -1789,6 +1839,11 @@
             " kotoba di tag ini akan dipindah ke tag <b>Lainnya</b>. Kotobanya tidak ikut terhapus.</span>"
           : '<span style="font-size:11.5px;opacity:.85;">Tag ini belum dipakai oleh kotoba mana pun.</span>');
     }
+    if (info.key === "lainnya" && prev)
+      prev.innerHTML =
+        "<b>" +
+        info.count +
+        " kotoba</b> di tag <b>Lainnya</b> akan <b>dihapus permanen</b> dari koleksimu.";
     modal.classList.add("open");
   }
 
@@ -1800,6 +1855,31 @@
   async function performTagDelete(info) {
     const key = info.key;
     const snap = snapshotEditFields();
+
+    if (key === "lainnya") {
+      const gone = itemsCache.filter(
+        (it) => tagKey(getItemTagName(it)) === key
+      );
+      const gifts = {},
+        dismissed = getDismissedGiftIds();
+      gone.forEach((it) => {
+        if (!it.isGifted && String(it.id).indexOf("gift_") !== 0) return;
+        const g = it.giftId || String(it.id).replace(/^gift_/, "");
+        dismissed.add(g);
+        gifts[g] = null;
+      });
+      saveDismissedGiftIds(dismissed);
+      await persistList(itemsCache.filter((it) => !gone.includes(it)));
+      if (Object.keys(gifts).length)
+        await fbPathRequest(
+          "kotobaGifts/" + encodeURIComponent(getUserKey()),
+          "PATCH",
+          gifts
+        ).catch(() => {});
+      renderTagSheetList();
+      showToastTooltip(`🗑️ ${gone.length} kotoba dihapus`, true);
+      return;
+    }
 
     // Tag bawaan yang dihapus disembunyikan supaya tidak muncul lagi sebagai pilihan cepat
     if (DEFAULT_TAGS.some((t) => tagKey(t.name) === key)) {
@@ -2379,6 +2459,7 @@
       '<button type="submit" class="mk-submit">Simpan ke Kotoba Saya 🌸</button>' +
       "</div>" +
       "</form>" +
+      '<div class="hx-div"><i></i><div><b>⛩️</b><strong>Koleksi Kotoba</strong><small>言葉の庭 · taman kata</small></div><i></i></div>' +
       '<div class="mk-toolbar-card">' +
       '<div class="mk-search-wrap">' +
       '<input type="search" id="mkSearch" class="mk-search-inp" placeholder="🔍 Cari kata Jepang, bacaan, arti, atau catatan…">' +
@@ -2469,7 +2550,18 @@
       const jp = $("mkJp").value.trim();
       const reading = $("mkReading").value.trim();
       const rawTag = cleanTagName($("mkTagName").value);
-      const source = rawTag || "Lainnya";
+      if (!rawTag) {
+        const inp = $("mkTagName");
+        inp.classList.add("hx-bad");
+        if (!$("hxTagErr"))
+          inp.parentElement.insertAdjacentHTML(
+            "afterend",
+            '<div id="hxTagErr"><i class="fa-solid fa-circle-exclamation"></i> Tag wajib diisi. Tulis tag atau pilih salah satu di bawah.</div>'
+          );
+        inp.focus();
+        return;
+      }
+      const source = rawTag;
       const sourceIcon =
         rawTag || formIconTouched ? formTagIcon : LEGACY_ICONS["lainnya"];
       const idMean = $("mkId").value.trim();
@@ -2888,12 +2980,12 @@
             ? '<span class="mk-read">(' + esc(it.reading) + ")</span>"
             : "") +
           "</div>" +
-          '<div class="mk-mean">' +
+          '<div class="mk-foot"><div class="mk-mean">' +
           esc(it.idMean) +
           "</div>" +
           '<button type="button" class="mk-learn" data-mk-open="' +
           esc(it.id) +
-          '">Pelajari →</button>' +
+          '">Pelajari ›</button></div>' +
           "</div>"
         );
       })
