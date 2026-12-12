@@ -1,4 +1,4 @@
-/* Hana Drill — rak-bunpou.js (v1.0)
+/* Hana Drill — rak-bunpou.js (v1.1)
    Tambahan tampilan Buku Bunpou, tanpa mengubah catatan-bunpou.js / .css:
    1) lebih dari 8 catatan = dibagi per halaman, digeser kanan/kiri
    2) kartu filter tetap menempel di atas
@@ -9,11 +9,16 @@ const PER_HALAMAN=8;
 
 const css=document.createElement('style');
 css.textContent=`
-#bnPage #bnFilter{position:sticky;z-index:4;box-shadow:0 -16px 0 var(--bg),var(--shadow)}
-.rk-hint{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:var(--grad);color:#fff;text-align:center}
-.rk-hint b{display:block;font-size:14px;font-weight:900;line-height:1.4}
-.rk-hint small{display:block;margin-top:2px;font-size:12px;font-weight:800;opacity:.92}
-.rk-hint i{font-size:18px}
+#bnPage #bnFilter{position:sticky;z-index:4;box-shadow:var(--shadow)}
+.rk-hint{grid-column:1/-1;text-align:center;padding:0 4px}
+.rk-hint .j{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--pink2)}
+.rk-hint .j::before,.rk-hint .j::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--pink2))}
+.rk-hint .j::after{transform:scaleX(-1)}
+.rk-hint p{margin:6px 0 8px;font-size:13px;font-weight:800;color:var(--ink)}
+.rk-hint p i{margin:0 8px;color:var(--pink2)}
+.rk-dots{display:flex;justify-content:center;gap:6px}
+.rk-dots i{width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .25s}
+.rk-dots i.on{width:22px;background:var(--grad)}
 .rk-pages{grid-column:1/-1;display:flex;gap:20px;min-width:0;margin-left:-10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .rk-pages::-webkit-scrollbar{display:none}
 .rk-page{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:22px 18px;padding:2px 6px 28px 10px}
@@ -36,11 +41,15 @@ function halaman(box){
  });
  const total=wadah.children.length;
  const hint=document.createElement('div');hint.className='rk-hint';
- hint.innerHTML='<i class="fa-solid fa-angles-left"></i><span><b>Geser ke kanan atau kiri untuk membuka catatan lainnya</b><small>Halaman 1 dari '+total+'</small></span><i class="fa-solid fa-angles-right"></i>';
- wadah.addEventListener('scroll',()=>{
-  const n=Math.round(wadah.scrollLeft/(wadah.clientWidth+20))+1;
-  hint.querySelector('small').textContent='Halaman '+Math.min(total,Math.max(1,n))+' dari '+total;
- },{passive:true});
+ hint.innerHTML='<div class="j"></div><p><i class="fa-solid fa-chevron-left"></i>Geser untuk catatan lainnya<i class="fa-solid fa-chevron-right"></i></p><div class="rk-dots" aria-hidden="true">'+'<i></i>'.repeat(total)+'</div>';
+ const tandai=()=>{
+  const n=Math.min(total,Math.max(1,Math.round(wadah.scrollLeft/(wadah.clientWidth+20))+1));
+  const teks='Halaman '+n+' dari '+total;
+  const j=hint.querySelector('.j');if(j.textContent!==teks)j.textContent=teks;
+  hint.querySelectorAll('.rk-dots i').forEach((d,i)=>d.classList.toggle('on',i===n-1));
+ };
+ wadah.addEventListener('scroll',tandai,{passive:true});
+ tandai();
  box.prepend(hint,wadah);
 }
 
