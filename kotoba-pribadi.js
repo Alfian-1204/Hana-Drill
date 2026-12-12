@@ -970,6 +970,472 @@
       .join("");
   }
 
+  // ===== KAIWA & CARA MENGINGAT OTOMATIS + IMPOR KOTOBA LIST =====
+  const clean = (t) =>
+    String(t || "")
+      .replace(/[～〜~\s]/g, "")
+      .split(/[／/]/)[0];
+  const guideEntries = (n) =>
+    ((window.HANA && window.HANA.GUIDE) || {})[n] || [];
+  const lessonNums = () =>
+    Object.keys((window.HANA && window.HANA.GUIDE) || {});
+  function lessonWords(n) {
+    const map = new Map();
+    guideEntries(n).forEach((e) =>
+      (e.sections || []).forEach((sec) =>
+        (sec.kotoba || []).forEach((k) => {
+          if (!map.has(k[0]))
+            map.set(k[0], {
+              jp: k[0],
+              reading: k[1],
+              idMean: k[2],
+              group: sec.code || e.title,
+              title: e.title,
+            });
+        })
+      )
+    );
+    return Array.from(map.values());
+  }
+
+  // [jpA, romajiA, artiA, jpB, romajiB, artiB]
+  const DIALOG = {
+    どこ: [
+      "すみません、さかいでんきは どこですか。",
+      "Sumimasen, Sakai Denki wa doko desu ka.",
+      "Permisi, Sakai Denki di mana?",
+      "あそこです。",
+      "Asoko desu.",
+      "Di sebelah sana.",
+    ],
+    ここ: [
+      "トイレは どこですか。",
+      "Toire wa doko desu ka.",
+      "Toiletnya di mana?",
+      "ここです。",
+      "Koko desu.",
+      "Di sini.",
+    ],
+    そこ: [
+      "わたしの かばんは どこですか。",
+      "Watashi no kaban wa doko desu ka.",
+      "Tas saya di mana?",
+      "そこです。",
+      "Soko desu.",
+      "Di situ.",
+    ],
+    あそこ: [
+      "エレベーターは どこですか。",
+      "Erebeetaa wa doko desu ka.",
+      "Liftnya di mana?",
+      "あそこです。",
+      "Asoko desu.",
+      "Di sebelah sana.",
+    ],
+    いつ: [
+      "おたんじょうびは いつですか。",
+      "Otanjoubi wa itsu desu ka.",
+      "Kapan ulang tahunmu?",
+      "しがつ ようかです。",
+      "Shigatsu youka desu.",
+      "Tanggal 8 April.",
+    ],
+    なに: [
+      "しゅみは なにですか。",
+      "Shumi wa nani desu ka.",
+      "Hobimu apa?",
+      "どくしょです。",
+      "Dokusho desu.",
+      "Membaca.",
+    ],
+    なん: [
+      "これは なんですか。",
+      "Kore wa nan desu ka.",
+      "Ini apa?",
+      "めいしです。",
+      "Meishi desu.",
+      "Kartu nama.",
+    ],
+    なまえ: [
+      "おなまえは？",
+      "Onamae wa?",
+      "Siapa nama Anda?",
+      "アルフィアンです。",
+      "Arufian desu.",
+      "Saya Alfian.",
+    ],
+    めいし: [
+      "これは わたしの めいしです。",
+      "Kore wa watashi no meishi desu.",
+      "Ini kartu nama saya.",
+      "ありがとうございます。",
+      "Arigatou gozaimasu.",
+      "Terima kasih.",
+    ],
+    あくしゅ: [
+      "あくしゅを しましょう。",
+      "Akushu o shimashou.",
+      "Ayo jabat tangan.",
+      "ええ、よろしくおねがいします。",
+      "Ee, yoroshiku onegaishimasu.",
+      "Ya, mohon bantuannya.",
+    ],
+    わたし: [
+      "わたしは アルフィアンです。",
+      "Watashi wa Arufian desu.",
+      "Saya Alfian.",
+      "わたしは サラです。",
+      "Watashi wa Sara desu.",
+      "Saya Sarah.",
+    ],
+    しゅみ: [
+      "しゅみは なんですか。",
+      "Shumi wa nan desu ka.",
+      "Hobimu apa?",
+      "わたしの しゅみは どくしょです。",
+      "Watashi no shumi wa dokusho desu.",
+      "Hobi saya membaca.",
+    ],
+    たんじょうび: [
+      "たんじょうびは いつですか。",
+      "Tanjoubi wa itsu desu ka.",
+      "Ulang tahunmu kapan?",
+      "ごがつ いつかです。",
+      "Gogatsu itsuka desu.",
+      "Tanggal 5 Mei.",
+    ],
+    さい: [
+      "なんさいですか。",
+      "Nansai desu ka.",
+      "Umur berapa?",
+      "にじゅうごさいです。",
+      "Nijuugosai desu.",
+      "25 tahun.",
+    ],
+    さん: [
+      "あのかたは どなたですか。",
+      "Ano kata wa donata desu ka.",
+      "Siapa beliau?",
+      "たなかさんです。",
+      "Tanaka-san desu.",
+      "Pak/Bu Tanaka.",
+    ],
+    がつ: [
+      "なんがつですか。",
+      "Nangatsu desu ka.",
+      "Bulan apa?",
+      "しがつです。",
+      "Shigatsu desu.",
+      "April.",
+    ],
+    か: [
+      "なんにちですか。",
+      "Nannichi desu ka.",
+      "Tanggal berapa?",
+      "みっかです。",
+      "Mikka desu.",
+      "Tanggal 3.",
+    ],
+    おしごと: [
+      "おしごとは なんですか。",
+      "Oshigoto wa nan desu ka.",
+      "Apa pekerjaan Anda?",
+      "かいしゃいんです。",
+      "Kaishain desu.",
+      "Pegawai perusahaan.",
+    ],
+    せんせい: [
+      "あのかたは せんせいですか。",
+      "Ano kata wa sensei desu ka.",
+      "Apakah beliau guru?",
+      "はい、にほんごの せんせいです。",
+      "Hai, Nihongo no sensei desu.",
+      "Ya, guru bahasa Jepang.",
+    ],
+    はい: [
+      "がくせいですか。",
+      "Gakusei desu ka.",
+      "Apakah kamu pelajar?",
+      "はい、そうです。",
+      "Hai, sou desu.",
+      "Ya, betul.",
+    ],
+    いいえ: [
+      "せんせいですか。",
+      "Sensei desu ka.",
+      "Apakah Anda guru?",
+      "いいえ、ちがいます。",
+      "Iie, chigaimasu.",
+      "Tidak, bukan.",
+    ],
+  };
+  const JOBS = "きょうし かいしゃいん しゃいん がくせい".split(" ");
+  const HOBBY =
+    "スポーツ サッカー テニス すいえい えいが おんがく どくしょ りょこう りょうり".split(
+      " "
+    );
+  const SCHOOL = "こうこう だいがく にほんごがっこう".split(" ");
+
+  function buildDialog(item) {
+    const w = clean(item.jp);
+    const ro = /^[a-z]/i.test(item.reading || "") ? item.reading : w;
+    const arti = item.idMean || "";
+    const pack = (d) => [
+      { jp: d[0], ro: d[1], id: d[2] },
+      { jp: d[3], ro: d[4], id: d[5] },
+    ];
+    if (DIALOG[w]) return { lines: pack(DIALOG[w]), ro };
+    if (w.length > 1) {
+      for (const n of lessonNums())
+        for (const e of guideEntries(n)) {
+          const k = e.kaiwa || [];
+          const i = k.findIndex((l) => String(l.jp || "").includes(w));
+          if (i < 0 || k.length < 2) continue;
+          const pair = i + 1 < k.length ? [k[i], k[i + 1]] : [k[i - 1], k[i]];
+          return {
+            lines: pair.map((l) => ({ jp: l.jp, ro: l.romaji, id: l.id })),
+            ro,
+          };
+        }
+    }
+    if (JOBS.includes(w))
+      return {
+        lines: pack([
+          "おしごとは なんですか。",
+          "Oshigoto wa nan desu ka.",
+          "Apa pekerjaan Anda?",
+          `わたしは ${w}です。`,
+          `Watashi wa ${ro} desu.`,
+          `Saya ${arti.toLowerCase()}.`,
+        ]),
+        ro,
+      };
+    if (HOBBY.includes(w))
+      return {
+        lines: pack([
+          "しゅみは なんですか。",
+          "Shumi wa nan desu ka.",
+          "Hobimu apa?",
+          `${w}です。`,
+          `${ro} desu.`,
+          `${arti}.`,
+        ]),
+        ro,
+      };
+    if (SCHOOL.includes(w))
+      return {
+        lines: pack([
+          `${w}の がくせいですか。`,
+          `${ro} no gakusei desu ka.`,
+          `Kamu siswa ${arti}?`,
+          "はい、そうです。",
+          "Hai, sou desu.",
+          "Ya, betul.",
+        ]),
+        ro,
+      };
+    return {
+      lines: pack([
+        `「${w}」は どういう いみですか。`,
+        `"${ro}" wa dou iu imi desu ka.`,
+        `Apa arti "${ro}"?`,
+        `「${arti}」という いみです。`,
+        `"${arti}" to iu imi desu.`,
+        `Artinya "${arti}".`,
+      ]),
+      ro,
+    };
+  }
+
+  function mark(text, key) {
+    const safe = esc(text || "");
+    const k = esc(key || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return k
+      ? safe.replace(new RegExp(k, "gi"), '<b class="mk-hl">$&</b>')
+      : safe;
+  }
+
+  function chatHtml(item) {
+    const d = buildDialog(item);
+    const w = clean(item.jp);
+    const ro = clean(d.ro) === d.ro ? d.ro : d.ro.replace(/^[-~～]/, "");
+    return (
+      '<div class="mk-wa">' +
+      d.lines
+        .map(
+          (l, i) =>
+            `<div class="mk-wa-b ${i ? "b" : "a"}"><small>Pembicara ${ i ? "B" : "A" }</small>` +
+            `<div class="mk-wa-jp">${mark( l.jp, w )}</div><div class="mk-wa-ro">${mark(l.ro, ro)}</div>` +
+            `<div class="mk-wa-id">${esc(l.id)}</div>` +
+            `<button type="button" data-mk-dm-say="${esc( l.jp )}">🔊 Putar</button></div>`
+        )
+        .join("") +
+      "</div>"
+    );
+  }
+
+  const TIPS = {
+    どこ: "DOKO → “DOKOh sih barangnya?” Buat nanya tempat.",
+    ここ: "Pola ko-so-a-do: KOko = dekat aku.",
+    そこ: "Pola ko-so-a-do: SOko = dekat lawan bicara.",
+    あそこ: "Pola ko-so-a-do: ASOko = jauh dari kita berdua.",
+    いつ: "ITSU → “ITU kapan?”",
+    なまえ: "NAMAE mirip “NAMA eh”.",
+    わたし: "WATASHI → “WAh, TAS-ku SIh”, punya saya.",
+    めいし: "MEISHI → “Mei, ISI datamu di kartu nama”.",
+    あくしゅ: "AKUSHU → “AKU SHUka salaman”.",
+    すみません: "SUMIMASEN → “SUMI, MAaf ya, SEN-ggol”.",
+    せんせい: "SENSEI, sudah akrab di film bela diri: guru.",
+    がくせい: "GAKU-SEI: GAKU (belajar) + SEI (orang/murid).",
+    しゅみ: "SHUMI → “SUMIngah banget kalau lagi hobi”.",
+  };
+  const KANJI = {
+    名: "nama",
+    刺: "tusuk",
+    握: "genggam",
+    手: "tangan",
+    私: "saya",
+    前: "depan",
+    日: "hari/matahari",
+    本: "asal/buku",
+    学: "belajar",
+    生: "hidup/murid",
+    先: "lebih dulu",
+    校: "sekolah",
+    高: "tinggi",
+    大: "besar",
+    会: "bertemu",
+    社: "perusahaan",
+    員: "anggota",
+    教: "mengajar",
+    師: "ahli",
+    音: "bunyi",
+    楽: "senang",
+    映: "memantulkan",
+    画: "gambar",
+    読: "membaca",
+    書: "tulisan",
+    水: "air",
+    泳: "berenang",
+    旅: "bepergian",
+    行: "pergi",
+    料: "bahan",
+    理: "mengatur",
+    誕: "lahir",
+    何: "apa",
+  };
+
+  function tipHtml(item) {
+    const w = clean(item.jp);
+    const mora = w.match(/.[ゃゅょャュョぁぃぅぇぉァィゥェォ]?/g) || [];
+    const hv = Object.values((window.HANA && window.HANA.V) || {}).flat();
+    const row = hv.find((r) => clean(r[1]) === w || r[0] === item.jp);
+    const kanji = Array.from(row ? row[0] : w).filter((c) => KANJI[c]);
+    const tips = [];
+    if (TIPS[w]) tips.push("💡 " + TIPS[w]);
+    if (kanji.length)
+      tips.push(
+        `🈶 ${row ? row[0] : w}: ` +
+          kanji.map((c) => `${c} = ${KANJI[c]}`).join(", ")
+      );
+    if (/^[ァ-ヶー]+$/.test(w))
+      tips.push("🔤 Katakana: kata serapan, cari bunyi Inggris aslinya.");
+    tips.push(
+      `👏 Tepuk tiap suku: ${mora.join(" · ")} (${mora.length} ketukan)`
+    );
+    tips.push(
+      `🎭 Bayangkan adegan “${item.idMean}”, lalu tirukan chat di atas 3x tanpa lihat romaji.`
+    );
+    return (
+      '<div class="mk-dm-txt">' +
+      tips.map((t) => "<p>" + esc(t) + "</p>").join("") +
+      "</div>"
+    );
+  }
+
+  function openImport() {
+    let m = $("mkImportModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "mkImportModal";
+      m.className = "modal-shade";
+      m.style.zIndex = "10007";
+      document.body.appendChild(m);
+    }
+    const opts = lessonNums()
+      .map((n) => `<option value="${n}">Lesson ${n}</option>`)
+      .join("");
+    m.innerHTML = `<div class="modal-card"><h3>📥 Ambil dari Kotoba List</h3><select class="ainput" id="mkImL">${opts}</select><select class="ainput" id="mkImG"></select><label class="mk-im-row"><input type="checkbox" id="mkImAll"> <b>Pilih semua</b></label><div class="mk-im-list" id="mkImList"></div><button type="button" class="mk-submit" id="mkImAdd">Tambahkan</button><button type="button" class="modal-stay" id="mkImX">Tutup</button></div>`;
+    let words = [],
+      shown = [];
+    const have = () => new Set(itemsCache.map((it) => clean(it.jp)));
+    const list = () => {
+      const g = $("mkImG").value,
+        owned = have();
+      shown = words.filter((x) => !g || x.group === g);
+      $("mkImAll").checked = false;
+      $("mkImList").innerHTML =
+        shown
+          .map(
+            (x, i) =>
+              `<label class="mk-im-row"><input type="checkbox" value="${i}" ${ owned.has(clean(x.jp)) ? "disabled" : "" }> <span><b>${esc(x.jp)}</b> ${esc(x.reading)}<br><small>${esc( x.idMean )}${ owned.has(clean(x.jp)) ? " · sudah ada" : "" }</small></span></label>`
+          )
+          .join("") || "Belum ada kotoba di lesson ini.";
+    };
+    const lesson = () => {
+      words = lessonWords($("mkImL").value);
+      $("mkImG").innerHTML =
+        '<option value="">Semua materi</option>' +
+        Array.from(new Set(words.map((x) => x.group)))
+          .map((g) => `<option value="${esc(g)}">${esc(g)}</option>`)
+          .join("");
+      list();
+    };
+    $("mkImL").onchange = lesson;
+    $("mkImG").onchange = list;
+    $("mkImAll").onchange = (e) =>
+      m
+        .querySelectorAll("#mkImList input:not(:disabled)")
+        .forEach((c) => (c.checked = e.target.checked));
+    $("mkImX").onclick = () => m.classList.remove("open");
+    $("mkImAdd").onclick = async () => {
+      const picked = Array.from(
+        m.querySelectorAll("#mkImList input:checked")
+      ).map((c, i) => {
+        const x = shown[+c.value];
+        return {
+          id: "kw_" + Date.now() + "_" + i,
+          jp: x.jp,
+          reading: x.reading,
+          source: "Lesson " + $("mkImL").value,
+          sourceIcon: "🌸",
+          idMean: x.idMean,
+          note: "",
+          example: "",
+          mnemonic: "",
+          createdAt: Date.now(),
+        };
+      });
+      if (!picked.length) return;
+      m.classList.remove("open");
+      await persistList([...picked, ...itemsCache]);
+      showToastTooltip(
+        `🌸 ${picked.length} kotoba ditambahkan ke Kotoba Saya!`,
+        true
+      );
+    };
+    lesson();
+    m.classList.add("open");
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#mkImport")) openImport();
+  });
+
+  const autoCss = document.createElement("style");
+  autoCss.textContent =
+    ".mk-wa{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:14px;background:#e9dfd3}.mk-wa-b{max-width:88%;padding:8px 12px;border-radius:14px;color:#111b21;text-align:left;box-shadow:0 1px 2px #0003}.mk-wa-b.a{align-self:flex-start;background:#fff;border-top-left-radius:2px}.mk-wa-b.b{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}.mk-wa-b small{font-weight:700;color:#008069}.mk-wa-jp{font-size:16px;font-weight:700}.mk-wa-ro{font-size:12px;font-style:italic;opacity:.75}.mk-wa-id{font-size:13px;margin:3px 0}.mk-wa button{border:0;border-radius:99px;padding:4px 10px;background:#0000000f;color:#111b21;cursor:pointer}.mk-hl{color:#e11d2e}.mk-im-list{max-height:40vh;overflow:auto;text-align:left;margin:6px 0}.mk-im-row{display:flex;gap:10px;align-items:center;padding:6px 0;text-align:left}";
+  document.head.appendChild(autoCss);
+
   function dmPanel(cls, icon, label, bodyHtml) {
     return (
       '<section class="mk-dm-panel ' +
@@ -1047,22 +1513,24 @@
         )
       );
     }
+    panels.push(dmPanel("p-kaiwa", "🗣️", "ILUSTRASI KAIWA", chatHtml(item)));
     if (example) {
       panels.push(
         dmPanel(
           "p-kaiwa",
           "🗣️",
-          "CONTOH ILUSTRASI KAIWA",
+          "KAIWA BUATANMU",
           '<div class="mk-dm-dialog">' + exampleHtml(example) + "</div>"
         )
       );
     }
+    panels.push(dmPanel("p-ingat", "💡", "CARA MENGINGAT", tipHtml(item)));
     if (mnemonic) {
       panels.push(
         dmPanel(
           "p-ingat",
           "💡",
-          "CARA MENGINGAT",
+          "CATATAN INGATANMU",
           '<div class="mk-dm-txt">' + esc(mnemonic) + "</div>"
         )
       );
@@ -1077,12 +1545,6 @@
         )
       );
     }
-    if (!note && !example && !mnemonic) {
-      panels.unshift(
-        '<div class="mk-dm-empty">Belum ada konteks, contoh kaiwa, atau cara mengingat untuk kotoba ini. Tap ✏️ di kartunya untuk menambahkan.</div>'
-      );
-    }
-
     card.innerHTML =
       '<div class="mk-dm-pat" aria-hidden="true">' +
       seigaihaSvg() +
@@ -2028,6 +2490,7 @@
       '<div id="mkStatsStrip" class="mk-stats-strip"></div>' +
       "</div>" +
       '<div id="mkSpotlight" class="mk-spot-card" style="display:none;"></div>' +
+      '<button type="button" class="mk-submit" id="mkImport" style="margin-bottom:12px">📥 Ambil dari Kotoba List</button>' +
       '<form id="mkForm" class="mk-form-card">' +
       '<div class="mk-form-top">' +
       '<div class="mk-form-title">✨ Catat Kotoba Baru</div>' +
@@ -2599,9 +3062,7 @@
       .join("");
   }
 
-  /* Kiriman kotoba baru: tidak lagi tampil di Setting. Jumlah yang belum dibaca dikirim
-     ke tombol "Kotoba Saya" di menu bawah (nav-bawah.js) lewat event "hana:gifts".
-     Begitu halaman Kotoba Saya terbuka, semua kiriman otomatis ditandai sudah dibaca. */
+  /* Kiriman kotoba baru: tidak lagi tampil di Setting. Jumlah yang belum dibaca dikirim ke tombol "Kotoba Saya" di menu bawah (nav-bawah.js) lewat event "hana:gifts". Begitu halaman Kotoba Saya terbuka, semua kiriman otomatis ditandai sudah dibaca. */
   function refreshSettingsGiftInfo() {
     const seenSet = getSeenGiftIds();
     const sec = $("myKotobaScreen");
@@ -2615,8 +3076,9 @@
     const unread =
       getUserKey() === "guest"
         ? 0
-        : incomingGiftsCache.filter((g) => g && g.giftId && !seenSet.has(g.giftId))
-            .length;
+        : incomingGiftsCache.filter(
+            (g) => g && g.giftId && !seenSet.has(g.giftId)
+          ).length;
     window.__hanaUnreadGifts = unread;
     try {
       document.dispatchEvent(
