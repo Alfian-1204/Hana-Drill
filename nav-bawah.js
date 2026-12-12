@@ -1,5 +1,5 @@
 /* Hana Drill — nav-bawah.js
-   - Menu bawah: Home · Klasemen · Kotoba Saya · Setting
+   - Menu bawah: Home · Klasemen · Kotoba Saya · JLPT N5 · Setting
    - Kartu bertumpuk di beranda: Partikel → Bunpou → Kotoba Dasar (tombol next / geser, tombol Buka)
    - Tombol "← Beranda" di halaman baru + tombol back HP
    File mandiri: tidak mengubah logika file lain, hanya memanggil fungsi yang sudah ada
@@ -14,7 +14,7 @@
   if (!nav) return;
 
   /* ---------------------------- pemetaan halaman -> tab ---------------------------- */
-  var TAB_INDEX = { home: 0, klasemen: 1, kotoba: 2, setting: 3 };
+  var TAB_INDEX = { home: 0, klasemen: 1, kotoba: 2, jlpt: 3, setting: 4 };
   var SCREEN_TAB = {
     home: "home",
     lesson: "home",
@@ -25,6 +25,7 @@
     kotobaDasarScreen: "home",
     klasemen: "klasemen",
     myKotobaScreen: "kotoba",
+    jlptScreen: "jlpt",
   };
   /* halaman yang saat tombol back HP ditekan kembali ke beranda */
   var BACK_TO_HOME = {
@@ -32,7 +33,25 @@
     partikelScreen: 1,
     bunpouScreen: 1,
     kotobaDasarScreen: 1,
+    jlptScreen: 1,
   };
+
+  /* ---------------------------- menu & halaman JLPT N5 (isi: jlpt-n5.js) ---------------------------- */
+  var setTab = nav.querySelector('.hn-item[data-tab="setting"]');
+  var setIcon = nav.querySelectorAll(".hn-bi")[3];
+  var app = document.querySelector(".app");
+  if (setTab && setIcon && app && !$("jlptScreen")) {
+    setTab.insertAdjacentHTML("beforebegin",
+      '<button type="button" class="hn-item" data-tab="jlpt"><i class="fa-solid fa-graduation-cap"></i><span class="l">JLPT N5</span></button>');
+    setIcon.insertAdjacentHTML("beforebegin", '<i class="hn-bi fa-solid fa-graduation-cap"></i>');
+    var page = document.createElement("section");
+    page.id = "jlptScreen";
+    page.className = "screen";
+    app.insertBefore(page, $("bunpouFab"));
+    var js = document.createElement("script");
+    js.src = "jlpt-n5.js?v=1.0";
+    document.body.appendChild(js);
+  }
 
   var items = [].slice.call(nav.querySelectorAll(".hn-item"));
   var bubbleIcons = [].slice.call(nav.querySelectorAll(".hn-bi"));
@@ -62,7 +81,7 @@
     if (tab === lastTab) return;
     lastTab = tab;
     var idx = TAB_INDEX[tab];
-    var x = idx * 25 + 12.5 + "%";
+    var x = idx * 20 + 10 + "%";
     if (bar) bar.style.setProperty("--hn-x", x);
     if (bubble) bubble.style.left = x;
     items.forEach(function (b) {
@@ -132,6 +151,9 @@
       } else {
         go("myKotobaScreen");
       }
+    } else if (tab === "jlpt") {
+      if (scr === "jlptScreen") scrollTop();
+      else go("jlptScreen");
     } else if (tab === "setting") {
       var b = $("profileBtn");
       if (b) b.click();
