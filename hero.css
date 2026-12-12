@@ -1,0 +1,197 @@
+/* ===== HERO LANDSCAPE 16:9 — seluruh card landscape, elemen di atas gambar (mirip contoh Nihongo Gakou) =====
+   Semua ukuran memakai cqw (persen lebar card) supaya proporsinya sama di HP maupun layar lebar. */
+.newhero{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:16/9;border-radius:26px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--s);color:var(--ink);margin-bottom:18px}
+.nh-cover{position:absolute;inset:0;background:url(images/cover-light.webp) center/cover no-repeat,linear-gradient(160deg,#bfe0f5,#ffd6e7)}
+body.night .nh-cover{background-image:url(images/cover-night.webp),linear-gradient(160deg,#17152a,#4b3a68)}
+/* bagian bawah gambar memudar ke warna kartu, tempat info profil duduk */
+.nh-cover::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(15,23,42,.06) 0%,rgba(15,23,42,0) 20%,rgba(15,23,42,0) 40%,color-mix(in srgb,var(--s) 58%,transparent) 68%,color-mix(in srgb,var(--s) 93%,transparent) 100%)}
+
+/* tombol atas: 🎨 dan 🔔 di kiri, mode siang/malam di kanan (seperti contoh) */
+.nh-tools{position:absolute;inset:0;z-index:3;pointer-events:none}
+.nh-tools .iconbtn{position:absolute;top:3cqw;width:clamp(30px,9.4cqw,46px);height:clamp(30px,9.4cqw,46px);border-radius:50%;display:grid;place-items:center;padding:0;pointer-events:auto;background:rgba(255,255,255,.82);color:#1f2430;border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.nh-tools #nhPalette{left:3cqw}
+.nh-tools #nhBell{left:calc(3cqw + clamp(30px,9.4cqw,46px) + 2cqw)}
+.nh-tools #theme{right:3cqw}
+body.night .nh-tools .iconbtn{background:rgba(23,21,42,.68);color:#f8fafc;border:1px solid rgba(255,255,255,.22)}
+.nh-tools .iconbtn i[class*="fa-"]{color:inherit;font-size:clamp(13px,4.2cqw,20px)}
+.nh-tools #theme::before{font-size:clamp(13px,4.2cqw,20px)!important}
+
+/* info profil di atas gambar */
+.nh-body{position:absolute;inset:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"user user user" "pts stats btn";align-content:end;align-items:center;column-gap:1.8cqw;row-gap:1.6cqw;padding:0 3.2cqw 3cqw;color:var(--ink)}
+.nh-user{grid-area:user;display:flex;align-items:center;gap:2cqw;min-width:0}
+.nh-user>div{min-width:0}
+.newhero #mascotAvatar{width:clamp(42px,15.5cqw,92px);height:clamp(42px,15.5cqw,92px);flex:none;border-radius:50%;display:grid;place-items:center;font-size:clamp(22px,8.4cqw,50px);background:rgba(255,255,255,.92);color:#1e293b;border:clamp(2px,.8cqw,4px) solid var(--pink);box-shadow:0 4px 14px rgba(0,0,0,.22);animation:none;margin:0;position:static;filter:none}
+.nh-user b{display:block;font-size:clamp(14px,4.6cqw,34px);line-height:1.15;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh-meta{display:flex;flex-wrap:wrap;gap:1.4cqw;align-items:center;font-size:clamp(9px,3cqw,17px);color:var(--muted)}
+.nh-meta strong{color:var(--ink)}
+.nh-body>.nh-meta{grid-area:pts}
+.nh-chip{border:1px solid var(--line);border-radius:99px;padding:.7cqw 2.2cqw;background:color-mix(in srgb,var(--s) 88%,transparent);color:var(--ink);white-space:nowrap}
+.nh-chip .dot{font-size:.7em;color:var(--good);margin-right:.5em}.nh-chip.off .dot{color:var(--muted)}
+.nh-body>.nh-meta .nh-chip{font-size:clamp(9px,2.9cqw,16px);font-weight:700}
+
+.newhero #hstats{grid-area:stats;display:flex;margin:0;min-width:0}
+.newhero #hstats>*{flex:1 1 0;min-width:0;background:none;border:0;border-left:1px solid var(--line);border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:0 1.6cqw;text-align:left;color:var(--muted);font-size:clamp(7px,2.3cqw,13px);line-height:1.2;white-space:nowrap}
+.newhero #hstats>*:first-child{border-left:0}
+.newhero #hstats b{display:block;font-size:1.5em;line-height:1.1;color:var(--ink)}
+
+.newhero #browse{grid-area:btn;width:auto;height:clamp(26px,8.2cqw,48px);padding:0 2.8cqw;display:inline-flex;align-items:center;gap:.5em;font-size:clamp(10px,3.1cqw,17px);font-weight:800;white-space:nowrap;background:var(--pink2);color:#fff;border:0;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.newhero #browse i{display:none}
+.newhero #browse::after{content:"\f061";font:900 .85em/1 "Font Awesome 6 Free"}
+body.night .newhero #browse{color:#1d1830}
+.nh-hidden{display:none!important}
+
+/* ===== IKON: dipusatkan tepat di tengah tombol bulat =====
+   Penyebab ikon naik: tombol punya elemen anak tak terlihat selain ikon (::before), jadi grid membagi tinggi jadi 2 baris.
+   Sekarang ikon bawaan disembunyikan dan ikon ::before diletakkan absolut di tengah. */
+i[class*="fa-"]{color:var(--pink2);font-style:normal}
+button i[class*="fa-"]{color:inherit}
+.iconbtn{position:relative;display:inline-grid;place-items:center;align-content:center;justify-content:center;padding:0;line-height:1}
+.iconbtn i{display:block;line-height:1;margin:0}
+#theme,#installBtn,#homebtn,#profileBtn{font-size:0!important}
+#theme>*,#installBtn>*,#homebtn>*,#profileBtn>*{display:none!important}
+#theme::before,#installBtn::before,#homebtn::before,#profileBtn::before{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 17px/1 "Font Awesome 6 Free";color:inherit;text-align:center}
+.actions #theme::before,.actions #installBtn::before,.actions #homebtn::before,.actions #profileBtn::before{color:var(--pink2)}
+#theme::before{content:"\f186"}body.night #theme::before{content:"\f185"}
+#installBtn::before{content:"\f3cd"}#homebtn::before{content:"\f015"}#profileBtn::before{content:"\f013"}
+
+/* ===== POPUP (Notifikasi & Custom Warna) ===== */
+.nh-sheet{position:fixed;inset:0;z-index:9999;background:#0008;display:none;place-items:center;padding:18px}.nh-sheet.open{display:grid}
+.nh-box{width:100%;max-width:360px;background:var(--s);color:var(--ink);border-radius:22px;padding:18px;display:grid;gap:12px}
+.nh-box>button{padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-weight:700}
+.nh-box>button.nh-primary{background:var(--pink2);color:#fff;border-color:transparent}
+body.night .nh-box>button.nh-primary{color:#10151c}
+
+.nh-theme-box{max-height:calc(100dvh - 36px);overflow-y:auto;gap:10px}
+.nh-theme-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nh-theme-title{flex:1;min-width:0;font-size:13.5px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh-theme-box .nh-x{width:34px;height:34px;padding:0;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--s2);color:var(--ink)}
+.nh-sync{justify-self:start;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.nh-note{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.nh-theme-box .theme-cards{grid-template-columns:1fr}
+.nh-theme-box .tcard:not(.sel){background:var(--s2)}
+
+/* ===== REVISI: sampul menyatu dengan status bar (seperti Nihongo Goukaku) =====
+   - kartu sampul lebih tinggi (4:3): gambar tetap utuh di bagian atas, lalu memudar ke warna kartu di bawahnya,
+     jadi tombol & info profil punya ruang lega dan kartu tidak terasa sempit
+   - tanpa garis tepi atas/kiri/kanan, tanpa tint gelap di ujung atas gambar
+   - ujung atas sampul memudar halus dari warna status bar (--nh-top, diisi hero.js dari warna gambar) ke gambar
+   - kalau HP menggambar halaman sampai di belakang status bar (safe-area > 0), kelas .nh-edge aktif:
+     gambar naik sampai ke belakang status bar dan tombol atas turun sebesar tinggi status bar */
+#home .newhero{aspect-ratio:100/76;border-width:0 0 1px}
+.nh-cover{background:url(images/cover-light.webp) center top/100% auto no-repeat,var(--s)}
+body.night .nh-cover{background-image:url(images/cover-night.webp)}
+.nh-cover::after{background:linear-gradient(180deg,rgba(15,23,42,0) 0%,rgba(15,23,42,0) 46%,color-mix(in srgb,var(--s) 45%,transparent) 57%,color-mix(in srgb,var(--s) 92%,transparent) 68%,var(--s) 74%,var(--s) 100%)}
+.nh-cover::before{content:"";position:absolute;left:0;right:0;top:0;height:22cqw;z-index:1;pointer-events:none;background:linear-gradient(180deg,var(--nh-top,var(--bg)) 0%,color-mix(in srgb,var(--nh-top,var(--bg)) 82%,transparent) 22%,color-mix(in srgb,var(--nh-top,var(--bg)) 52%,transparent) 48%,color-mix(in srgb,var(--nh-top,var(--bg)) 20%,transparent) 74%,transparent 100%)}
+.newhero.nh-edge{box-sizing:content-box;padding-top:env(safe-area-inset-top)}
+.newhero.nh-edge .nh-cover::before{display:none}
+.newhero.nh-edge .nh-tools .iconbtn{top:calc(3cqw + env(safe-area-inset-top))}
+
+/* ===== REVISI: blok profil di sampul — versi ringkas (komponen dikecilkan supaya kartu tidak padat) =====
+   Baris 1: avatar + nama + chip peringkat & status
+   Baris 2: chip poin + 3 kotak statistik kecil
+   Baris 3: tombol Mulai Belajar selebar kartu */
+.nh-body{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"user user" "pts stats" "btn btn";column-gap:1.8cqw;row-gap:1.8cqw;padding:0 3.6cqw 3.4cqw}
+.newhero #mascotAvatar{width:clamp(38px,12.5cqw,76px);height:clamp(38px,12.5cqw,76px)}
+.nh-user{gap:2.2cqw}
+.nh-user b{font-size:clamp(15px,5cqw,32px);font-weight:800;letter-spacing:-.01em;text-shadow:0 1px 8px color-mix(in srgb,var(--s) 85%,transparent)}
+.nh-user .nh-meta{margin-top:.8cqw;gap:1.2cqw;font-size:clamp(8px,2.6cqw,15px)}
+.nh-user .nh-meta>span:first-child{display:inline-flex;align-items:center;gap:.8cqw;padding:.6cqw 2cqw;border-radius:99px;font-weight:700;color:#fff;background:linear-gradient(100deg,var(--pink2),var(--purple))}
+.nh-user .nh-meta>span:first-child::before{content:"\f091";font:900 .9em/1 "Font Awesome 6 Free"}
+.nh-user .nh-meta>span:first-child strong{color:inherit}
+body.night .nh-user .nh-meta>span:first-child{color:#1d1830}
+.nh-user .nh-chip{padding:.6cqw 2cqw}
+
+.nh-body>.nh-meta{align-self:stretch}
+.nh-body>.nh-meta .nh-chip{height:100%;display:inline-flex;align-items:center;gap:1cqw;padding:0 2.6cqw;border-radius:3cqw;font-size:clamp(10px,3cqw,17px);font-weight:800;background:color-mix(in srgb,var(--pink2) 12%,var(--s));border-color:color-mix(in srgb,var(--pink2) 30%,var(--line))}
+.nh-body>.nh-meta .nh-chip i{font-size:1em}
+
+.newhero #hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+.newhero #hstats>*,.newhero #hstats>*:first-child{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.1cqw .6cqw;border:1px solid var(--line);border-radius:3cqw;background:color-mix(in srgb,var(--s) 78%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--muted);font-size:clamp(7px,2.1cqw,12px);font-weight:600;box-shadow:none}
+.newhero #hstats b{font-size:1.55em;font-weight:800;line-height:1.1;color:var(--ink)}
+
+.newhero #browse{width:100%;height:clamp(36px,10cqw,54px);padding:0 3cqw;justify-content:center;gap:1.8cqw;font-size:clamp(13px,3.8cqw,19px);letter-spacing:.01em;border-radius:99px;color:#fff;background:linear-gradient(100deg,var(--pink2),var(--purple));box-shadow:0 6px 16px color-mix(in srgb,var(--pink2) 32%,transparent)}
+.newhero #browse::before{content:"\f061";order:2;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;font:900 .72em/1 "Font Awesome 6 Free";background:rgba(255,255,255,.24)}
+body.night .newhero #browse::before{background:rgba(29,24,48,.16)}
+.newhero #browse::after{content:"";font:inherit}
+
+/* ===== REVISI: sampul lebih lega — statistik jadi teks polos, tombol kecil di kanan bawah, tombol atas tanpa lencana ===== */
+
+/* 1) Poin + statistik: teks polos (tanpa kotak/lencana). Angka tebal di atas, label kecil di bawah */
+.nh-body{column-gap:3.4cqw;row-gap:2.2cqw}
+.nh-body>.nh-meta{align-self:center}
+.nh-body>.nh-meta .nh-chip{height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:.2cqw;padding:0 3cqw 0 0;border:0;border-radius:0;background:none;box-shadow:none;font-size:clamp(8px,2.5cqw,13px);font-weight:700;color:var(--muted);text-shadow:0 1px 6px color-mix(in srgb,var(--s) 90%,transparent)}
+.nh-body>.nh-meta .nh-chip strong{display:block;font-size:clamp(16px,5.4cqw,30px);font-weight:900;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.nh-body>.nh-meta .nh-chip small{display:inline-flex;align-items:center;gap:.8cqw;font-size:1em;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+.nh-body>.nh-meta .nh-chip small i{font-size:.95em;color:var(--pink2)}
+.newhero #hstats{gap:0}
+.newhero #hstats>*,.newhero #hstats>*:first-child{align-items:flex-start;text-align:left;padding:0 2.6cqw;border:0;border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--muted);font-size:clamp(8px,2.5cqw,13px);font-weight:700;letter-spacing:.02em;text-shadow:0 1px 6px color-mix(in srgb,var(--s) 90%,transparent)}
+.newhero #hstats b{font-size:clamp(16px,5.4cqw,30px);font-weight:900;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+
+/* 2) Tombol Mulai Belajar: kecil, tidak lonjong, di pojok kanan bawah */
+.newhero #browse{width:auto;justify-self:end;height:clamp(30px,8.4cqw,44px);padding:0 4.2cqw 0 4.6cqw;gap:1.6cqw;font-size:clamp(11px,3.3cqw,16px);letter-spacing:.01em}
+.newhero #browse::before{width:1.6em;height:1.6em}
+
+/* 3) Tombol atas (palet, lonceng, siang/malam): tanpa lencana, ikon putih dengan bayangan gelap supaya tetap terlihat di gambar siang maupun malam */
+.nh-tools .iconbtn,body.night .nh-tools .iconbtn{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.75)) drop-shadow(0 0 6px rgba(0,0,0,.45));transition:transform .15s}
+.nh-tools .iconbtn:active{transform:scale(.88)}
+.nh-tools .iconbtn i[class*="fa-"]{font-size:clamp(16px,5.4cqw,26px)}
+.nh-tools #theme::before{font-size:clamp(16px,5.4cqw,26px)!important;color:#fff!important}
+
+/* ===== REVISI 11 Des: statistik ringkas, tombol atas jelas, kartu mode malam ikut warna user ===== */
+
+/* 1) Poin + statistik: lebih kecil, rata kiri, jarak sedang */
+#home .newhero .nh-body{column-gap:3.2cqw}
+#home .newhero .nh-body>.nh-meta .nh-chip{padding:0;font-size:clamp(9px,2.4cqw,12px)}
+#home .newhero .nh-body>.nh-meta .nh-chip strong{font-size:clamp(15px,4.3cqw,24px)}
+#home .newhero #hstats{display:flex;justify-content:flex-start;gap:0}
+#home .newhero #hstats>*{flex:0 1 auto;padding:0 3.2cqw;font-size:clamp(9px,2.4cqw,12px)}
+#home .newhero #hstats>*:last-child{padding-right:0}
+#home .newhero #hstats b{font-size:clamp(15px,4.3cqw,24px)}
+
+/* 2) Tombol atas: tanpa lencana, ukuran sedang. Mode terang = ikon gelap, mode malam = ikon putih.
+   #home dipakai supaya tidak ditimpa aturan .iconbtn milik tema (penyebab muncul lencana putih di mode terang) */
+#home .nh-tools .iconbtn{width:clamp(32px,9cqw,42px);height:clamp(32px,9cqw,42px);background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#1c2736;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(255,255,255,.8))}
+#home .nh-tools #nhBell{left:calc(3cqw + clamp(32px,9cqw,42px) + 1.5cqw)}
+#home .nh-tools .iconbtn i[class*="fa-"]{font-size:clamp(17px,5cqw,23px)}
+#home .nh-tools #theme::before{font-size:clamp(17px,5cqw,23px)!important;color:#1c2736!important}
+body.night #home .nh-tools .iconbtn{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+body.night #home .nh-tools #theme::before{color:#fff!important}
+
+/* 3) Kartu Partikel / Bunpou / Kotoba Dasar di mode malam: mengikuti warna pilihan user */
+body.night #homeStack .hs-card{background:linear-gradient(145deg,color-mix(in srgb,var(--pink2) 34%,var(--s)),color-mix(in srgb,var(--purple) 20%,var(--s)));border:1px solid color-mix(in srgb,var(--pink2) 42%,transparent);box-shadow:0 12px 28px rgba(0,0,0,.4);color:#fff}
+body.night #homeStack .hs-next{background:var(--pink2);color:#10151c}
+body.night #homeStack .hs-next i{color:#10151c;opacity:1}
+body.night #homeStack .hs-open{color:#fff;border-color:color-mix(in srgb,var(--pink2) 70%,#fff)}
+body.night #homeStack .hs-open i{color:#fff;opacity:1}
+
+/* ===== REVISI 11 Des (2): tombol atas putih + wallpaper penuh sampai bawah ===== */
+/* Tombol atas: putih di kedua mode, bayangan biru tua lembut supaya tetap jelas di langit terang */
+#home .nh-tools .iconbtn,body.night #home .nh-tools .iconbtn{color:#fff;filter:drop-shadow(0 1px 2px rgba(35,40,100,.75)) drop-shadow(0 0 8px rgba(35,40,100,.45))}
+#home .nh-tools #theme::before,body.night #home .nh-tools #theme::before{color:#fff!important}
+
+/* Wallpaper memenuhi seluruh kartu; lapisan bawah dibuat tipis (tembus pandang) agar gambar tetap kelihatan tapi teks terbaca */
+#home .newhero .nh-cover{background-size:cover;background-position:center top}
+#home .newhero .nh-cover::after{background:linear-gradient(180deg,transparent 0%,transparent 54%,color-mix(in srgb,var(--s) 35%,transparent) 66%,color-mix(in srgb,var(--s) 62%,transparent) 80%,color-mix(in srgb,var(--s) 70%,transparent) 100%)}
+
+
+/* ===== FIX INTERAKSI HERO: tombol palet & lonceng selalu menerima tap =====
+   Hanya memperjelas urutan layer tombol; tidak mengubah layout visual hero. */
+#home .newhero {
+  isolation: isolate;
+}
+#home .newhero .nh-tools {
+  z-index: 20;
+  pointer-events: none;
+}
+#home .newhero .nh-tools .iconbtn,
+#home .newhero .nh-tools #nhPalette,
+#home .newhero .nh-tools #nhBell,
+#home .newhero .nh-tools #theme {
+  position: absolute;
+  z-index: 21;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#home .newhero .nh-body {
+  z-index: 2;
+}

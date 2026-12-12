@@ -1,0 +1,327 @@
+/* Hana Drill — tema-langit.css  (Custom Warna ke-3: "Langit Biru")
+   Palet: #04202E #0A3C55 #0F5E83 #1786B4 #4FB3DA #98D5EE #E1F2FA
+   Aktif kalau <body>/<html> punya class "theme-mono theme-sky" (diatur custom-warna.js).
+   Bagian 1 = salinan otomatis seluruh aturan Monokrom Slate dengan warna slate dipetakan ke palet Langit
+   (berdasarkan tingkat terang-gelap), jadi semua komponen yang sudah rapi di Monokrom ikut rapi di sini.
+   Bagian 2 = variabel & warna teks final khusus Langit Biru.
+   Kalau class theme-sky tidak aktif, file ini tidak berpengaruh apa pun. */
+
+/* ===== BAGIAN 1: salinan aturan Monokrom (warna sudah dipetakan) ===== */
+html.theme-mono.theme-sky,
+body.theme-mono.theme-sky{--bg:#eff8fc; --s:#ffffff; --s2:#e1f2fa; --ink:#093850; --muted:#2c97c3; --line:#b9e2f3; --pink:#13739d; --pink2:#0e577a; --purple:#11668d; --blue:#2563eb; --good:#15803d; --bad:#dc2626; --mint:#0d9488; --lav:#13739d; --grad:linear-gradient(100deg,#0e577a,#2c97c3); --shadow:0 10px 28px rgba(9,56,80,.08);}
+html.theme-mono.theme-sky.night,
+body.theme-mono.theme-sky.night{--bg:#042231; --s:#073045; --s2:#0a3f5a; --ink:#d3edf8; --muted:#63bcdf; --line:#0e5475; --pink:#4bb0d7; --pink2:#7bc7e6; --purple:#63bde0; --blue:#7dd3fc; --good:#6ee7b7; --bad:#fca5a5; --mint:#5eead4; --lav:#65bde0; --grad:linear-gradient(100deg,#13739d,#2c97c3); --shadow:0 12px 30px rgba(4,9,16,.38);}
+body.theme-mono.theme-sky button:focus-visible,
+body.theme-mono.theme-sky input:focus-visible{outline:3px solid rgba(19,115,157,.38);}
+body.theme-mono.theme-sky .petal,
+body.theme-mono.theme-sky .gp{background:linear-gradient(135deg,#d9eff9,#6ac0e2); opacity:.55;}
+body.theme-mono.theme-sky.night .petal,
+body.theme-mono.theme-sky.night .gp{background:linear-gradient(135deg,#13739d,#2c97c3); opacity:.35;}
+body.theme-mono.theme-sky .mark{background:linear-gradient(145deg,#13739d,#2c97c3); box-shadow:0 10px 22px rgba(14,87,122,.28),0 0 0 4px rgba(44,151,195,.16),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(5,36,52,.25);}
+body.theme-mono.theme-sky .mark svg circle{fill:#13739d;}
+body.theme-mono.theme-sky.night .mark{background:linear-gradient(145deg,#0e577a,#13739d); box-shadow:0 10px 22px rgba(0,0,0,.45),0 0 0 4px rgba(106,192,226,.12),inset 0 2px 0 rgba(255,255,255,.22);}
+body.theme-mono.theme-sky.night .mark svg circle{fill:#0e577a;}
+body.theme-mono.theme-sky .iconbtn{background:linear-gradient(var(--s),var(--s)) padding-box,linear-gradient(135deg,#b9e2f3,#6ac0e2) border-box; box-shadow:0 6px 16px rgba(9,56,80,.08),inset 0 1px 0 #ffffff;}
+body.theme-mono.theme-sky .iconbtn:hover{box-shadow:0 10px 20px rgba(9,56,80,.14);}
+body.theme-mono.theme-sky.night .iconbtn{background:linear-gradient(var(--s),var(--s)) padding-box,linear-gradient(135deg,#106389,#1b89b7) border-box; box-shadow:0 8px 18px rgba(0,0,0,.35);}
+body.theme-mono.theme-sky .brand .bsub{color:#0e577a; background:#d9eff9; border-color:#b9e2f3;}
+body.theme-mono.theme-sky.night .brand .bsub{color:#b9e2f3; background:#0a3f5a; border-color:#106186;}
+body.theme-mono.theme-sky.night .bname span,
+body.theme-mono.theme-sky.night .head.quest .gt,
+body.theme-mono.theme-sky.night .lbhead h3{background:linear-gradient(100deg,#b9e2f3,#6ac0e2); -webkit-background-clip:text; background-clip:text; color:transparent;}
+body.theme-mono.theme-sky .hero{background:linear-gradient(125deg,#ffffff 0%,#e5f4fb 52%,#d3edf8 100%); color:#093850; box-shadow:0 16px 36px rgba(9,56,80,.09),inset 0 0 0 2px rgba(255,255,255,.9);}
+body.theme-mono.theme-sky .hero:before{background:rgba(255,255,255,.75)}
+body.theme-mono.theme-sky .hero:after{background:rgba(106,192,226,.25)}
+body.theme-mono.theme-sky .hero h1 span{background:linear-gradient(100deg,#093850,#13739d); -webkit-background-clip:text; background-clip:text; color:transparent;}
+body.theme-mono.theme-sky .cta{background:linear-gradient(100deg,#0e577a,#13739d); color:#f6fbfe; animation:none; box-shadow:0 10px 22px rgba(9,56,80,.22);}
+body.theme-mono.theme-sky .hstat{background:rgba(255,255,255,.85); color:#0e577a; border:1px solid #b9e2f3;}
+body.theme-mono.theme-sky .bubble{background:#ffffff; color:#0e577a; box-shadow:0 6px 16px rgba(9,56,80,.12);}
+body.theme-mono.theme-sky.night .hero{background:linear-gradient(125deg,#083348 0%,#0a3f5a 52%,#0d4d6c 100%); color:#d9eff9; box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 0 0 1.5px rgba(106,192,226,.14);}
+body.theme-mono.theme-sky.night .hero p,
+body.theme-mono.theme-sky.night .hero .eyebrow{color:#b9e2f3}
+body.theme-mono.theme-sky.night .hero:before{background:rgba(106,192,226,.08)}
+body.theme-mono.theme-sky.night .hero:after{background:rgba(19,115,157,.18)}
+body.theme-mono.theme-sky.night .hero h1 span{background:linear-gradient(100deg,#d9eff9,#6ac0e2); -webkit-background-clip:text; background-clip:text; color:transparent;}
+body.theme-mono.theme-sky.night .cta{background:linear-gradient(100deg,#13739d,#2c97c3); color:#f6fbfe; box-shadow:0 10px 24px rgba(0,0,0,.35);}
+body.theme-mono.theme-sky.night .hstat{background:rgba(9,56,80,.65); color:#d2ecf7; border:1px solid #106186;}
+body.theme-mono.theme-sky.night .bubble{background:#0a3f5a; color:#d9eff9; box-shadow:0 6px 16px rgba(0,0,0,.35);}
+body.theme-mono.theme-sky .live-board{background:linear-gradient(145deg,#ffffff,#eaf6fc); border-color:#b9e2f3;}
+body.theme-mono.theme-sky.night .live-board{background:linear-gradient(145deg,#073045,#0a3a52); border-color:#0e5475;}
+body.theme-mono.theme-sky .live-lb-btn{background:linear-gradient(100deg,#0e577a,#13739d); color:#f6fbfe; box-shadow:0 5px 14px rgba(9,56,80,.18);}
+body.theme-mono.theme-sky.night .live-lb-btn{background:linear-gradient(100deg,#13739d,#2c97c3); color:#f6fbfe;}
+body.theme-mono.theme-sky .live-leader{background:var(--s); border-color:#b9e2f3;}
+body.theme-mono.theme-sky.night .live-leader{border-color:#0e5475;}
+body.theme-mono.theme-sky .live-card.top1{border-color:#2c97c3; background:linear-gradient(115deg,var(--s) 45%,#e3f3fa); box-shadow:0 8px 20px rgba(9,56,80,.1);}
+body.theme-mono.theme-sky.night .live-card.top1{border-color:#4bb0d7; background:linear-gradient(115deg,var(--s) 45%,#0b425d);}
+body.theme-mono.theme-sky .live-ico,
+body.theme-mono.theme-sky .pin-avatar,
+body.theme-mono.theme-sky .about-av,
+body.theme-mono.theme-sky .celeb-badge{background:linear-gradient(145deg,#d9eff9,#b9e2f3);}
+body.theme-mono.theme-sky.night .live-ico,
+body.theme-mono.theme-sky.night .pin-avatar,
+body.theme-mono.theme-sky.night .about-av,
+body.theme-mono.theme-sky.night .celeb-badge{background:linear-gradient(145deg,#0b4561,#0f5c80);}
+body.theme-mono.theme-sky .gate-line.l{background:linear-gradient(90deg,transparent,#6ac0e2,#13739d)}
+body.theme-mono.theme-sky .gate-line.r{background:linear-gradient(90deg,#13739d,#6ac0e2,transparent)}
+body.theme-mono.theme-sky .gate-pill{background:linear-gradient(120deg,#ffffff,#e1f2fa); border-color:#b9e2f3; box-shadow:0 8px 18px rgba(9,56,80,.08);}
+body.theme-mono.theme-sky.night .gate-pill{background:linear-gradient(120deg,#073045,#0a3f5a); border-color:#106186; box-shadow:0 8px 18px rgba(0,0,0,.32);}
+body.theme-mono.theme-sky .prog{background:linear-gradient(120deg,#ffffff,#e1f2fa); border-color:#b9e2f3; box-shadow:0 6px 16px rgba(9,56,80,.08);}
+body.theme-mono.theme-sky.night .prog{background:linear-gradient(120deg,#073045,#0a3f5a); border-color:#106186; box-shadow:0 6px 16px rgba(0,0,0,.3);}
+body.theme-mono.theme-sky .lesson{--c:#13739d; border-color:#b9e2f3; background:linear-gradient(160deg,#ffffff 32%,#e3f3fa);}
+body.theme-mono.theme-sky .lesson:nth-child(2){--c:#11668d}
+body.theme-mono.theme-sky .lesson:nth-child(3){--c:#0e577a}
+body.theme-mono.theme-sky .lesson:before{background:#b9e2f3!important; opacity:.32;}
+body.theme-mono.theme-sky .lesson .lico{background:linear-gradient(145deg,#ffffff,#d9eff9); box-shadow:0 5px 14px rgba(9,56,80,.1);}
+body.theme-mono.theme-sky .lesson .open{background:linear-gradient(100deg,#0e577a,#13739d); box-shadow:0 8px 16px rgba(9,56,80,.2);}
+body.theme-mono.theme-sky.night .lesson{--c:#4bb0d7; border-color:#0e5475; background:linear-gradient(160deg,#073045 32%,#0a3e58);}
+body.theme-mono.theme-sky.night .lesson:before{background:#0e577a!important; opacity:.35;}
+body.theme-mono.theme-sky.night .lesson .lico{background:linear-gradient(145deg,#0a3f5a,#0e577a); color:#d9eff9;}
+body.theme-mono.theme-sky.night .lesson .open{background:linear-gradient(100deg,#13739d,#2c97c3);}
+body.theme-mono.theme-sky .pn.l1,
+body.theme-mono.theme-sky .pn.l2,
+body.theme-mono.theme-sky .pn.l3{--c:#13739d}
+body.theme-mono.theme-sky .pn.on{background:linear-gradient(145deg,#0e577a,#13739d); color:#f6fbfe; box-shadow:0 8px 18px rgba(9,56,80,.25);}
+body.theme-mono.theme-sky.night .pn.on{background:linear-gradient(145deg,#13739d,#2c97c3); color:#f6fbfe;}
+body.theme-mono.theme-sky .pill{background:#d9eff9; color:#0e577a; border-color:#b9e2f3;}
+body.theme-mono.theme-sky.night .pill{background:#0b4561; color:#b9e2f3; border-color:#11668d;}
+body.theme-mono.theme-sky #lesson .exam#kotobaBtn,
+body.theme-mono.theme-sky #lesson .exam#materiBtn,
+body.theme-mono.theme-sky #lesson .exam#bacaMateriBtn{--c:#13739d}
+body.theme-mono.theme-sky .exam{--c:#13739d; background:linear-gradient(160deg,#ffffff 35%,#e3f3fa);}
+body.theme-mono.theme-sky.night .exam{--c:#4bb0d7; background:linear-gradient(160deg,#073045 35%,#0a3e58);}
+body.theme-mono.theme-sky .exam .ico{background:linear-gradient(145deg,#ffffff,#d9eff9);}
+body.theme-mono.theme-sky.night .exam .ico{background:linear-gradient(145deg,#0a3f5a,#0e577a);}
+body.theme-mono.theme-sky .choice.sel{background:linear-gradient(100deg,#0e577a,#13739d); color:#f6fbfe; box-shadow:0 6px 14px rgba(9,56,80,.22);}
+body.theme-mono.theme-sky.night .choice{background:#0a3f59; color:#d3edf8; border-color:#0f5d82;}
+body.theme-mono.theme-sky.night .choice.sel{background:linear-gradient(100deg,#13739d,#2c97c3); color:#f6fbfe; border-color:transparent;}
+body.theme-mono.theme-sky .primary,
+body.theme-mono.theme-sky .pgo,
+body.theme-mono.theme-sky .about-close-btn,
+body.theme-mono.theme-sky #fbNote .fbbtn{background:linear-gradient(100deg,#0e577a,#13739d); color:#f6fbfe; box-shadow:0 8px 18px rgba(9,56,80,.22);}
+body.theme-mono.theme-sky.night .primary,
+body.theme-mono.theme-sky.night .pgo,
+body.theme-mono.theme-sky.night .about-close-btn,
+body.theme-mono.theme-sky.night #fbNote .fbbtn{background:linear-gradient(100deg,#13739d,#2c97c3); color:#f6fbfe; box-shadow:0 8px 18px rgba(0,0,0,.35);}
+body.theme-mono.theme-sky .progress{background:#d2ecf8;}
+body.theme-mono.theme-sky.night .progress{background:#0a3b53;}
+body.theme-mono.theme-sky .progress span{background:linear-gradient(90deg,#6ac0e2,#13739d,#0e577a,#13739d); background-size:200% 100%;}
+body.theme-mono.theme-sky .qdot.cur{background:linear-gradient(135deg,#0e577a,#13739d); box-shadow:0 6px 14px rgba(9,56,80,.26);}
+body.theme-mono.theme-sky.night .qdot.cur{background:linear-gradient(135deg,#13739d,#2c97c3);}
+body.theme-mono.theme-sky #quiz .qcard{background:linear-gradient(180deg,var(--s) 0%,var(--s2) 100%);}
+body.theme-mono.theme-sky .qprompt-box{background:linear-gradient(135deg,#eaf6fc,#ddf0f9); border-color:#b9e2f3;}
+body.theme-mono.theme-sky.night .qprompt-box{background:linear-gradient(135deg,#09384f,#0b4460); border-color:#106186;}
+body.theme-mono.theme-sky .answer{background:#ffffff; border-color:#6ac0e2; color:#093850;}
+body.theme-mono.theme-sky .answer:focus{border-color:#0e577a; box-shadow:0 0 0 4px rgba(14,87,122,.16);}
+body.theme-mono.theme-sky.night .answer{background:#052636; border-color:#13719a; color:#d9eff9;}
+body.theme-mono.theme-sky.night .answer:focus{border-color:#67bee0; box-shadow:0 0 0 4px rgba(103,190,224,.2);}
+body.theme-mono.theme-sky .opt.chosen{border-color:#0e577a; background:#d9eff9; box-shadow:0 6px 14px rgba(9,56,80,.14);}
+body.theme-mono.theme-sky .opt.chosen:before{background:#0e577a; color:#ffffff;}
+body.theme-mono.theme-sky.night .opt{background:#0a3b53; color:#d3edf8; border-color:#0e5a7e;}
+body.theme-mono.theme-sky.night .opt.chosen{background:#0d5070; border-color:#6ac0e2;}
+body.theme-mono.theme-sky.night .navbtn{background:#0a3b53; color:#d3edf8; border-color:#0e5a7e;}
+body.theme-mono.theme-sky #quiz .navbtn.next,
+body.theme-mono.theme-sky.night #quiz .navbtn.next{background:linear-gradient(100deg,#0e577a,#13739d); color:#f6fbfe; box-shadow:0 8px 18px rgba(9,56,80,.24);}
+body.theme-mono.theme-sky.night #quiz .navbtn.next{background:linear-gradient(100deg,#13739d,#2c97c3);}
+body.theme-mono.theme-sky .lbig{background:linear-gradient(100deg,#0e577a,#13739d); box-shadow:0 12px 26px rgba(9,56,80,.28);}
+body.theme-mono.theme-sky.night .lbig{background:linear-gradient(100deg,#13739d,#2c97c3);}
+body.theme-mono.theme-sky .resultbox{background:linear-gradient(145deg,var(--s),var(--s2));}
+body.theme-mono.theme-sky .ring{background:conic-gradient(#0e577a calc(var(--p)*1%),#d2ecf8 0);}
+body.theme-mono.theme-sky.night .ring{background:conic-gradient(#6ac0e2 calc(var(--p)*1%),#0b425d 0);}
+body.theme-mono.theme-sky .fbtn.on{background:#0e577a; border-color:#0e577a; color:#f6fbfe;}
+body.theme-mono.theme-sky.night .fbtn.on{background:#13739d; border-color:#13739d; color:#f6fbfe;}
+body.theme-mono.theme-sky .xin{background:linear-gradient(135deg,#f6fbfe,#e1f2fa); border-color:#b9e2f3; color:#093850;}
+body.theme-mono.theme-sky.night .xin{background:linear-gradient(135deg,#09384f,#0b4562); border-color:#10658c; color:#d3edf8;}
+body.theme-mono.theme-sky .blank{color:#0e577a; border-bottom-color:#13739d;}
+body.theme-mono.theme-sky.night .blank{color:#b9e2f3; border-bottom-color:#6ac0e2;}
+body.theme-mono.theme-sky .hana-fab{background:linear-gradient(125deg,#ffffff,#e1f2fa); color:#093850; border-color:#b9e2f3; box-shadow:0 10px 24px rgba(9,56,80,.14),0 0 0 3px rgba(255,255,255,.85);}
+body.theme-mono.theme-sky .hana-fab-ico{background:linear-gradient(145deg,#d9eff9,#b9e2f3);}
+body.theme-mono.theme-sky.night .hana-fab{background:linear-gradient(125deg,#08344a,#0b4561); color:#d9eff9; border-color:#10658c; box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.06);}
+body.theme-mono.theme-sky.night .hana-fab-ico{background:linear-gradient(145deg,#0c4c6b,#10648a); color:#d9eff9;}
+body.theme-mono.theme-sky .ico-opt.sel{border-color:#0e577a; background:linear-gradient(155deg,#d9eff9,#eaf6fc); box-shadow:0 6px 14px rgba(9,56,80,.14),0 0 0 2px rgba(14,87,122,.18);}
+body.theme-mono.theme-sky.night .ico-opt.sel{border-color:#6ac0e2; background:linear-gradient(155deg,#0c4c6b,#0a3e58); box-shadow:0 8px 16px rgba(0,0,0,.35),0 0 0 2px rgba(106,192,226,.25);}
+body.theme-mono.theme-sky.night .ico-opt.sel .ico-nm{color:#d9eff9;}
+body.theme-mono.theme-sky #readerListView{--rd-ac:#13739d; --rd-ac2:#0e577a;}
+body.theme-mono.theme-sky.night #readerListView{--rd-ac:#63bde0; --rd-ac2:#2c97c3;}
+body.theme-mono.theme-sky #readerListView .rd-topic-card.rd-kotoba-hero-card{background:linear-gradient(135deg,#ffffff 0%,#eaf6fc 55%,#d9eff9 100%); border-color:#2c97c3; box-shadow:0 10px 24px rgba(9,56,80,.1);}
+body.theme-mono.theme-sky #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tnum{background:linear-gradient(90deg,#0e577a,#2c97c3); color:#f6fbfe;}
+body.theme-mono.theme-sky #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-ttitle{color:#093850;}
+body.theme-mono.theme-sky #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip{background:#eef8fc; border-color:#6ac0e2; color:#0e577a;}
+body.theme-mono.theme-sky.night #readerListView .rd-topic-card.rd-kotoba-hero-card{background:linear-gradient(135deg,#093951,#0b4562); border-color:#4bb0d7;}
+body.theme-mono.theme-sky.night #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-ttitle{color:#d9eff9;}
+body.theme-mono.theme-sky.night #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip{background:#073045; border-color:#13739d; color:#b9e2f3;}
+body.theme-mono.theme-sky #readerDetailView .kw-tgl.on{background:linear-gradient(100deg,#0e577a,#13739d); color:#f6fbfe; box-shadow:0 5px 12px rgba(9,56,80,.2);}
+body.theme-mono.theme-sky #readerDetailView .kw-row.b .kw-bub{background:linear-gradient(135deg,#0e577a,#13739d); color:#f6fbfe;}
+body.theme-mono.theme-sky #readerDetailView .kw-row.b .kw-bub:before{background:#13739d;}
+body.theme-mono.theme-sky #readerDetailView .kw-row.b .kw-who,
+body.theme-mono.theme-sky #readerDetailView .kw-row.b .kw-rom{color:#b9e2f3;}
+body.theme-mono.theme-sky #readerDetailView .rd-bunpou.hana-bunpou-clean{background:linear-gradient(155deg,#f6fbfe,#e3f3fa); border-color:#b9e2f3; box-shadow:0 8px 20px rgba(9,56,80,.06);}
+body.theme-mono.theme-sky.night #readerDetailView .rd-bunpou.hana-bunpou-clean{background:linear-gradient(145deg,#09384f,#0b425d); border-color:#106186;}
+body.theme-mono.theme-sky #readerDetailView .hana-part-label{color:#0e577a;}
+body.theme-mono.theme-sky.night #readerDetailView .hana-part-label{color:#b9e2f3;}
+body.theme-mono.theme-sky #readerDetailView .hana-pattern .rd-pat{color:#093850;}
+body.theme-mono.theme-sky.night #readerDetailView .hana-pattern .rd-pat{color:#d9eff9;}
+body.theme-mono.theme-sky #readerDetailView .hana-example-meaning{color:#13739d;}
+body.theme-mono.theme-sky.night #readerDetailView .hana-example-meaning{color:#6ac0e2;}
+html.theme-mono.theme-sky:not(.night),
+body.theme-mono.theme-sky:not(.night){--bg:#dcf0f9; --s:#f3fafd; --s2:#d2ecf7; --ink:#08344a; --muted:#1987b5; --line:#a4daf0; --pink:#2995c1; --pink2:#13719a; --purple:#1887b5; --grad:linear-gradient(100deg,#13719a,#2995c1); --shadow:0 8px 22px rgba(12,77,108,.13);}
+body.theme-mono.theme-sky:not(.night) .iconbtn{background:linear-gradient(var(--s),var(--s)) padding-box,linear-gradient(135deg,#9bd6ef,#67bee1) border-box; box-shadow:0 6px 14px rgba(12,77,108,.12),inset 0 1px 0 rgba(255,255,255,.7);}
+body.theme-mono.theme-sky:not(.night) .brand .bsub{background:#c9e8f6; border-color:#a4daf0; color:#0f5f84;}
+body.theme-mono.theme-sky:not(.night) .pill{background:#c9e8f6; border-color:#a4daf0; color:#0f5f84;}
+body.theme-mono.theme-sky:not(.night) .hero{background:linear-gradient(125deg,#f3fafd 0%,#dcf0f9 55%,#c6e7f6 100%); box-shadow:0 14px 32px rgba(12,77,108,.12),inset 0 0 0 2px rgba(255,255,255,.55);}
+body.theme-mono.theme-sky:not(.night) .hero:before{background:rgba(255,255,255,.5)}
+body.theme-mono.theme-sky:not(.night) .hstat{background:rgba(243,250,253,.9); border-color:#a4daf0; color:#0f5f84;}
+body.theme-mono.theme-sky:not(.night) .bubble{background:#f3fafd;color:#0f5f84}
+body.theme-mono.theme-sky:not(.night) .live-board{background:linear-gradient(145deg,#f3fafd,#dcf0f9); border-color:#a4daf0;}
+body.theme-mono.theme-sky:not(.night) .live-card.top1{background:linear-gradient(115deg,var(--s) 45%,#d2ecf7); border-color:#52b4db;}
+body.theme-mono.theme-sky:not(.night) .live-ico,
+body.theme-mono.theme-sky:not(.night) .pin-avatar,
+body.theme-mono.theme-sky:not(.night) .about-av,
+body.theme-mono.theme-sky:not(.night) .celeb-badge{background:linear-gradient(145deg,#dcf0f9,#b7e1f3);}
+body.theme-mono.theme-sky:not(.night) .gate-pill,
+body.theme-mono.theme-sky:not(.night) .prog{background:linear-gradient(120deg,#f3fafd,#d2ecf7); border-color:#a4daf0; box-shadow:0 6px 16px rgba(12,77,108,.1);}
+body.theme-mono.theme-sky:not(.night) .lesson,
+body.theme-mono.theme-sky:not(.night) .exam{background:linear-gradient(160deg,#f6fbfd 30%,#d8eef8); border-color:#a4daf0;}
+body.theme-mono.theme-sky:not(.night) .lesson .lico,
+body.theme-mono.theme-sky:not(.night) .exam .ico{background:linear-gradient(145deg,#f3fafd,#c6e7f6);}
+body.theme-mono.theme-sky:not(.night) .hana-fab{background:linear-gradient(125deg,#f3fafd,#d2ecf7); border-color:#a4daf0; box-shadow:0 10px 24px rgba(12,77,108,.16),0 0 0 3px rgba(243,250,253,.7);}
+body.theme-mono.theme-sky:not(.night) .answer{background:#f6fbfe;border-color:#67bee0}
+body.theme-mono.theme-sky:not(.night) .xin{background:linear-gradient(135deg,#f3fafd,#d2ecf7); border-color:#a4daf0;}
+body.theme-mono.theme-sky:not(.night) .qprompt-box{background:linear-gradient(135deg,#e5f4fb,#d2ecf7); border-color:#a4daf0;}
+body.theme-mono.theme-sky:not(.night) #readerListView .rd-topic-card.rd-kotoba-hero-card{background:linear-gradient(135deg,#f3fafd 0%,#e0f2fa 55%,#c9e8f6 100%); border-color:#52b4db;}
+body.theme-mono.theme-sky:not(.night) #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip{background:#e0f2fa; border-color:#67bee0;}
+body.theme-mono.theme-sky:not(.night) #readerDetailView .rd-bunpou.hana-bunpou-clean{background:linear-gradient(155deg,#f3fafd,#daeff9); border-color:#a4daf0;}
+body.theme-mono.theme-sky:not(.night) .cta,
+body.theme-mono.theme-sky:not(.night) .live-lb-btn,
+body.theme-mono.theme-sky:not(.night) .lesson .open,
+body.theme-mono.theme-sky:not(.night) .primary,
+body.theme-mono.theme-sky:not(.night) .pgo,
+body.theme-mono.theme-sky:not(.night) .about-close-btn,
+body.theme-mono.theme-sky:not(.night) #fbNote .fbbtn,
+body.theme-mono.theme-sky:not(.night) .lbig,
+body.theme-mono.theme-sky:not(.night) #quiz .navbtn.next,
+body.theme-mono.theme-sky:not(.night) .choice.sel,
+body.theme-mono.theme-sky:not(.night) .pn.on,
+body.theme-mono.theme-sky:not(.night) .qdot.cur,
+body.theme-mono.theme-sky:not(.night) #readerDetailView .kw-tgl.on{background:linear-gradient(100deg,#13719a,#2995c1); color:#f6fbfe; box-shadow:0 8px 18px rgba(19,113,154,.24);}
+body.theme-mono.theme-sky:not(.night) .progress span{background:linear-gradient(90deg,#67bee0,#2995c1,#13719a,#2995c1); background-size:200% 100%;}
+body.theme-mono.theme-sky:not(.night) .fbtn.on{background:#13719a; border-color:#13719a;}
+body.theme-mono.theme-sky .hn-badge{color: #ffffff;}
+html.theme-mono.theme-sky.night,
+body.theme-mono.theme-sky.night{--ink: #ffffff !important; --muted: #eef8fc !important; --purple: #e4f3fa !important; --line: #1479a4 !important;}
+body.theme-mono.theme-sky.night{color: #ffffff;}
+body.theme-mono.theme-sky.night .brand .bsub,
+body.theme-mono.theme-sky.night .pill,
+body.theme-mono.theme-sky.night .hero,
+body.theme-mono.theme-sky.night .hero p,
+body.theme-mono.theme-sky.night .hero .eyebrow,
+body.theme-mono.theme-sky.night .hstat,
+body.theme-mono.theme-sky.night .bubble,
+body.theme-mono.theme-sky.night .lesson .lico,
+body.theme-mono.theme-sky.night .choice,
+body.theme-mono.theme-sky.night .answer,
+body.theme-mono.theme-sky.night .opt,
+body.theme-mono.theme-sky.night .navbtn,
+body.theme-mono.theme-sky.night .xin,
+body.theme-mono.theme-sky.night .blank,
+body.theme-mono.theme-sky.night .hana-fab,
+body.theme-mono.theme-sky.night .hana-fab-ico,
+body.theme-mono.theme-sky.night .ico-opt.sel .ico-nm,
+body.theme-mono.theme-sky.night #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-ttitle,
+body.theme-mono.theme-sky.night #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip,
+body.theme-mono.theme-sky #readerDetailView .kw-row.b .kw-rom,
+body.theme-mono.theme-sky.night #readerDetailView .hana-part-label,
+body.theme-mono.theme-sky.night #readerDetailView .hana-pattern .rd-pat,
+body.theme-mono.theme-sky.night #readerDetailView .hana-example-meaning{color: #ffffff;}
+body.theme-mono.theme-sky.night .bname span,
+body.theme-mono.theme-sky.night .head.quest .gt,
+body.theme-mono.theme-sky.night .lbhead h3{background: linear-gradient(100deg, #ffffff, #def1fa); -webkit-background-clip: text; background-clip: text; color: transparent;}
+html.theme-mono.theme-sky:not(.night),
+body.theme-mono.theme-sky:not(.night){--ink: #031c28 !important; --muted: #0e577a !important; --purple: #0b405a !important;}
+body.theme-mono.theme-sky:not(.night){color: #031c28;}
+body.theme-mono.theme-sky:not(.night) .brand .bsub,
+body.theme-mono.theme-sky:not(.night) .pill,
+body.theme-mono.theme-sky:not(.night) .hero,
+body.theme-mono.theme-sky:not(.night) .hstat,
+body.theme-mono.theme-sky:not(.night) .bubble,
+body.theme-mono.theme-sky:not(.night) .answer,
+body.theme-mono.theme-sky:not(.night) .xin,
+body.theme-mono.theme-sky:not(.night) .blank,
+body.theme-mono.theme-sky:not(.night) .hana-fab,
+body.theme-mono.theme-sky:not(.night) #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-ttitle,
+body.theme-mono.theme-sky:not(.night) #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip,
+body.theme-mono.theme-sky:not(.night) #readerDetailView .hana-part-label,
+body.theme-mono.theme-sky:not(.night) #readerDetailView .hana-pattern .rd-pat,
+body.theme-mono.theme-sky:not(.night) #readerDetailView .hana-example-meaning{color: #031c28;}
+body.theme-mono.theme-sky .setup #begin{box-shadow: 0 10px 22px rgba(12,77,108, 0.3); -webkit-tap-highlight-color: transparent;}
+body.theme-mono.theme-sky.night .setup #begin{box-shadow: 0 10px 22px rgba(0,0,0, 0.5);}
+
+/* ===== BAGIAN 2: variabel & teks final Langit Biru ===== */
+/* SIANG — latar biru langit lembut, teks biru-malam pekat */
+html.theme-mono.theme-sky:not(.night),
+body.theme-mono.theme-sky:not(.night){
+  --bg:#e1f2fa;
+  --s:#f4fafd;
+  --s2:#cfe9f6;
+  --line:#a6d8ef;
+  --ink:#04202e !important;
+  --muted:#0a3c55 !important;
+  --purple:#0a3c55 !important;
+  --pink:#1786b4;
+  --pink2:#0f5e83;
+  --blue:#1786b4;
+  --lav:#1786b4;
+  --grad:linear-gradient(100deg,#0f5e83,#1786b4);
+  --shadow:0 8px 22px rgba(10,60,85,.16);
+}
+/* MALAM — biru malam, teks putih */
+html.theme-mono.theme-sky.night,
+body.theme-mono.theme-sky.night{
+  --bg:#04202e;
+  --s:#0a3247;
+  --s2:#0e4059;
+  --line:#1c5f80;
+  --ink:#ffffff !important;
+  --muted:#e1f2fa !important;
+  --purple:#98d5ee !important;
+  --pink:#4fb3da;
+  --pink2:#98d5ee;
+  --blue:#98d5ee;
+  --lav:#4fb3da;
+  --grad:linear-gradient(100deg,#0f5e83,#1786b4);
+  --shadow:0 12px 30px rgba(1,10,16,.5);
+}
+body.theme-sky:not(.night){color:#04202e}
+body.theme-sky.night{color:#ffffff}
+body.theme-sky button:focus-visible,
+body.theme-sky input:focus-visible{outline:3px solid rgba(23,134,180,.45)}
+
+/* tombol utama: biru laut, teks putih (jelas di siang maupun malam) */
+body.theme-sky .primary,
+body.theme-sky .pgo,
+body.theme-sky .about-close-btn,
+body.theme-sky #fbNote .fbbtn,
+body.theme-sky .cta,
+body.theme-sky .live-lb-btn,
+body.theme-sky .lesson .open,
+body.theme-sky #quiz .navbtn.next{
+  background:linear-gradient(100deg,#0f5e83,#1786b4);
+  color:#fff;
+}
+body.theme-sky .setup #begin{box-shadow:0 10px 22px rgba(10,60,85,.32)}
+body.theme-sky.night .setup #begin{box-shadow:0 10px 22px rgba(0,0,0,.5)}
+body.theme-sky .choice.sel,
+body.theme-sky .pn.on,
+body.theme-sky .qdot.cur,
+body.theme-sky .fbtn.on{
+  background:#1786b4;
+  border-color:#1786b4;
+  color:#fff;
+}
+/* tombol Mulai Belajar di sampul */
+body.theme-sky .newhero #browse{background:linear-gradient(100deg,#0f5e83,#1786b4);color:#fff;box-shadow:0 6px 16px rgba(10,60,85,.35)}
+body.theme-sky.night .newhero #browse{background:linear-gradient(100deg,#4fb3da,#98d5ee);color:#04202e}
+body.theme-sky.night .newhero #browse::before{background:rgba(4,32,46,.16)}
+body.theme-sky .nh-user .nh-meta>span:first-child{background:linear-gradient(100deg,#0f5e83,#1786b4);color:#fff}
+body.theme-sky.night .nh-user .nh-meta>span:first-child{background:linear-gradient(100deg,#4fb3da,#98d5ee);color:#04202e}
+/* progress bar */
+body.theme-sky .progress span{background:linear-gradient(90deg,#98d5ee,#4fb3da,#1786b4)}

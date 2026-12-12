@@ -1,0 +1,185 @@
+/* Hana Drill — lapisan visual tambahan Kotoba Gift.
+   Seluruh aturan dibatasi ke #hgSheet agar tidak mengubah komponen lain. */
+
+#hgSheet.hg-shade {
+  z-index: 10050;
+  padding: 0 0 env(safe-area-inset-bottom);
+  box-sizing: border-box;
+}
+
+#hgSheet .hg-sheet {
+  width: min(100%, 520px) !important;
+  max-height: min(89dvh, 820px) !important;
+  border-radius: 30px 30px 0 0 !important;
+  padding-top: 11px !important;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--pink2, #e0558f) 18%, transparent), transparent 42%),
+    radial-gradient(circle at 0% 40%, color-mix(in srgb, var(--purple, #8b7cf0) 10%, transparent), transparent 38%),
+    linear-gradient(165deg, var(--s, #fff) 0%, color-mix(in srgb, var(--s2, #f7f0f5) 52%, var(--s, #fff)) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--pink2, #e0558f) 28%, var(--line, #eadde6)) !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 -18px 54px rgba(24, 10, 36, .30) !important;
+}
+
+#hgSheet .hg-grab {
+  width: 48px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  margin-bottom: 13px !important;
+  background: color-mix(in srgb, var(--muted, #8d7b93) 32%, var(--line, #eadde6)) !important;
+}
+
+#hgSheet .hg-head {
+  gap: 13px !important;
+  padding: 5px 18px 15px !important;
+}
+
+#hgSheet .hg-hanko {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 18px !important;
+  font-size: 21px !important;
+  box-shadow: 0 9px 20px color-mix(in srgb, var(--pink2, #e0558f) 28%, transparent) !important;
+}
+
+#hgSheet .hg-eyebrow {
+  font-size: 9px !important;
+  letter-spacing: .14em !important;
+}
+
+#hgSheet .hg-head h3 {
+  font-size: 21px !important;
+  letter-spacing: -.025em !important;
+}
+
+#hgSheet .hg-sub {
+  font-size: 11px !important;
+}
+
+#hgSheet .hg-x {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 14px !important;
+  font-size: 14px !important;
+}
+
+#hgSheet .hg-body {
+  gap: 12px !important;
+  padding: 2px 16px 18px !important;
+  overscroll-behavior: contain;
+}
+
+#hgSheet .hg-sec {
+  padding: 7px 5px 0 !important;
+  font-size: 9px !important;
+  letter-spacing: .13em !important;
+}
+
+#hgSheet .hg-card {
+  padding: 14px !important;
+  border-radius: 23px !important;
+  box-shadow: 0 5px 16px rgba(45, 25, 60, .055) !important;
+}
+
+#hgSheet .hg-card.new {
+  border-width: 1.5px !important;
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--pink2, #e0558f) 15%, transparent) !important;
+}
+
+#hgSheet .hg-top {
+  gap: 11px !important;
+  margin-bottom: 11px !important;
+}
+
+#hgSheet .hg-av {
+  width: 39px !important;
+  height: 39px !important;
+  border: 2px solid color-mix(in srgb, var(--s, #fff) 78%, transparent) !important;
+}
+
+#hgSheet .hg-who b {
+  font-size: 13px !important;
+}
+
+#hgSheet .hg-who small,
+#hgSheet .hg-meta time {
+  font-size: 10px !important;
+}
+
+#hgSheet .hg-word {
+  padding: 13px !important;
+  border-radius: 19px !important;
+  gap: 12px !important;
+}
+
+#hgSheet .hg-jp {
+  font-size: clamp(22px, 6vw, 27px) !important;
+  letter-spacing: .015em;
+}
+
+#hgSheet .hg-read {
+  font-size: 12px !important;
+}
+
+#hgSheet .hg-mean {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+#hgSheet .hg-say {
+  width: 43px !important;
+  height: 43px !important;
+  border-radius: 15px !important;
+}
+
+#hgSheet .hg-bub,
+#hgSheet .hg-note {
+  line-height: 1.55 !important;
+}
+
+#hgSheet .hg-tag {
+  margin-top: 11px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
+#hgSheet .hg-state {
+  padding: 42px 20px 38px !important;
+  gap: 9px !important;
+}
+
+#hgSheet .hg-state-ico {
+  width: 86px !important;
+  height: 86px !important;
+  border-radius: 28px !important;
+  font-size: 39px !important;
+}
+
+#hgSheet .hg-state b {
+  font-size: 16px !important;
+}
+
+#hgSheet .hg-state small {
+  max-width: 290px !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
+#hgSheet .hg-foot {
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+}
+
+#hgSheet .hg-open {
+  min-height: 49px;
+  border-radius: 18px !important;
+  letter-spacing: .01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hgSheet *,
+  #hgSheet *::before,
+  #hgSheet *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

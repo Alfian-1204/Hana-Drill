@@ -1,0 +1,352 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff7fb"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hana Drill"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%23ffd6e7'/%3E%3Ctext x='64' y='84' font-size='68' text-anchor='middle'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%23ffd6e7'/%3E%3Ctext x='64' y='84' font-size='68' text-anchor='middle'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E"><title>Hana Drill — Ujian Lesson</title>
+<link rel="stylesheet" href="style.css?v=7.16"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="hero.css?v=13"><link rel="stylesheet" href="nav-bawah.css?v=5"><link rel="stylesheet" href="notif-gift.css?v=1"><link rel="stylesheet" href="tema-langit.css?v=1"><link rel="stylesheet" href="catatan-bunpou.css?v=2.1"><link rel="stylesheet" href="sampul.css?v=3"></head><body><div class="app">
+<header class="top"><div class="brand"><div class="mark"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="#fff"><path d="M0-3C-6-9-5-17 0-16C5-17 6-9 0-3Z"/><path d="M0-3C-6-9-5-17 0-16C5-17 6-9 0-3Z" transform="rotate(72)"/><path d="M0-3C-6-9-5-17 0-16C5-17 6-9 0-3Z" transform="rotate(144)"/><path d="M0-3C-6-9-5-17 0-16C5-17 6-9 0-3Z" transform="rotate(216)"/><path d="M0-3C-6-9-5-17 0-16C5-17 6-9 0-3Z" transform="rotate(288)"/></g><circle r="2.8" fill="#f06aa0"/></svg></div><div class="brandtxt"><div class="bname">HANA <span>DRILL</span></div><small class="bsub"><i></i>UJIAN LESSON</small></div></div><div class="actions"><button class="iconbtn" id="installBtn" title="Install di HP">📲</button><button class="iconbtn" id="homebtn" title="Beranda"><i class="fa-solid fa-house"></i></button><button class="iconbtn" id="profileBtn" title="Pengaturan"><i class="fa-solid fa-gear"></i></button></div></header>
+<section id="home" class="screen active"><div class="newhero"><div class="nh-cover"><div class="nh-tools"><button type="button" class="iconbtn" id="theme" title="Mode Siang/Malam">🌙</button><button type="button" class="iconbtn" id="nhBell" title="Notifikasi"><i class="fa-solid fa-bell"></i></button><button type="button" class="iconbtn" id="nhPalette" title="Custom Warna"><i class="fa-solid fa-palette"></i></button></div></div><div class="nh-body"><div class="nh-user"><span id="mascotAvatar">🦊</span><div><b id="nhName">Halo</b><div class="nh-meta"><span>Posisi Kamu: <strong id="nhRank">-</strong></span><span class="nh-chip"><i class="fa-solid fa-circle dot"></i><span id="nhStatus">Online</span></span></div></div></div><div class="nh-meta"><span class="nh-chip"><strong id="nhPoints">0</strong><small><i class="fa-solid fa-gem"></i> poin</small></span></div><div class="hstats" id="hstats"></div><button class="cta" id="browse"><i class="fa-solid fa-book-open"></i> Mulai Belajar</button></div><div class="nh-hidden" id="mascot"><div class="bubble" id="bubble"></div><span class="pad"></span></div></div>
+
+<!-- KARTU BERTUMPUK: PARTIKEL · BUNPOU · KOTOBA DASAR (logika di nav-bawah.js) -->
+<div class="hs-wrap" id="homeStack">
+ <div class="hs-stack" id="hsStack">
+  <article class="hs-card is-front" style="--p:0" data-hs="partikel" data-open="partikelScreen" role="group" aria-label="Partikel, kartu 1 dari 3">
+   <span class="hs-wm" aria-hidden="true">助</span>
+   <div class="hs-art" aria-hidden="true"><span class="hs-tile"><b>は</b></span><span class="hs-st hs-st1">✏️</span><span class="hs-st hs-st2">🌸</span><span class="hs-st hs-st3">✦</span></div>
+   <div class="hs-body"><div class="hs-eye">PARTIKEL · 助詞</div><h3 class="hs-title">Partikel</h3><p class="hs-sub">Perpustakaan &amp; Laboratorium · <b>12</b> kartu</p></div>
+   <div class="hs-foot">
+    <button type="button" class="hs-next" data-hs-next aria-label="Kartu berikutnya: Bunpou"><svg class="hs-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="hs-ring-bg" cx="24" cy="24" r="21"/><circle class="hs-ring-fg" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="33.3 100"/></svg><i class="fa-solid fa-arrow-right"></i></button>
+    <span class="hs-nexttxt">Berikutnya<b>Bunpou</b></span>
+    <button type="button" class="hs-open" data-hs-open>Buka <i class="fa-solid fa-arrow-right"></i></button>
+   </div>
+  </article>
+  <article class="hs-card" style="--p:1" data-hs="bunpou" data-open="bunpouScreen" role="group" aria-label="Bunpou, kartu 2 dari 3">
+   <span class="hs-wm" aria-hidden="true">文</span>
+   <div class="hs-art" aria-hidden="true"><span class="hs-tile"><b>文</b></span><span class="hs-st hs-st1">✏️</span><span class="hs-st hs-st2">🌸</span><span class="hs-st hs-st3">✦</span></div>
+   <div class="hs-body"><div class="hs-eye">BUNPOU · 文法</div><h3 class="hs-title">Bunpou</h3><p class="hs-sub">Belum ada materi · <b>0</b> pola kalimat</p></div>
+   <div class="hs-foot">
+    <button type="button" class="hs-next" data-hs-next aria-label="Kartu berikutnya: Kotoba Dasar"><svg class="hs-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="hs-ring-bg" cx="24" cy="24" r="21"/><circle class="hs-ring-fg" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="66.6 100"/></svg><i class="fa-solid fa-arrow-right"></i></button>
+    <span class="hs-nexttxt">Berikutnya<b>Kotoba Dasar</b></span>
+    <button type="button" class="hs-open" data-hs-open>Buka <i class="fa-solid fa-arrow-right"></i></button>
+   </div>
+  </article>
+  <article class="hs-card" style="--p:2" data-hs="kotodasar" data-open="kotobaDasarScreen" role="group" aria-label="Kotoba Dasar, kartu 3 dari 3">
+   <span class="hs-wm" aria-hidden="true">語</span>
+   <div class="hs-art" aria-hidden="true"><span class="hs-tile"><b>語</b></span><span class="hs-st hs-st1">✏️</span><span class="hs-st hs-st2">🌸</span><span class="hs-st hs-st3">✦</span></div>
+   <div class="hs-body"><div class="hs-eye">KOTOBA · 基本語彙</div><h3 class="hs-title">Kotoba Dasar</h3><p class="hs-sub">Angka, usia, tanggal, bulan, tahun &amp; hari</p></div>
+   <div class="hs-foot">
+    <button type="button" class="hs-next" data-hs-next aria-label="Kartu berikutnya: Partikel"><svg class="hs-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="hs-ring-bg" cx="24" cy="24" r="21"/><circle class="hs-ring-fg" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="100 100"/></svg><i class="fa-solid fa-arrow-right"></i></button>
+    <span class="hs-nexttxt">Berikutnya<b>Partikel</b></span>
+    <button type="button" class="hs-open" data-hs-open>Buka <i class="fa-solid fa-arrow-right"></i></button>
+   </div>
+  </article>
+ </div>
+</div>
+
+<!-- DIVIDER: GERBANG PETUALANGAN -->
+<div class="gate" aria-hidden="true"><span class="gate-line l"></span><div class="gate-pill"><span><i class="fa-solid fa-torii-gate"></i></span><span>Gerbang Petualangan Menanti</span><span class="gate-arrow">↓</span></div><span class="gate-line r"></span><i class="gp p1"></i><i class="gp p2"></i><i class="gp p3"></i></div>
+
+<div class="head quest"><div><h2><span class="qe"><i class="fa-solid fa-flag"></i></span> Pilih <span class="gt">Petualanganmu</span></h2><p>Setiap lesson memiliki bank soal tersendiri.</p></div><div class="prog" style="--p:25"><div class="prog-ring"><span><i class="fa-solid fa-spa"></i></span></div><div class="prog-txt"><b>3 / 12</b><small>AKTIF</small></div></div></div><div class="grid" id="lessonGrid"></div><div class="strip"><i class="fa-solid fa-seedling"></i> <b>Perjalanan 12 Lesson:</b> Lesson 1–3 sudah memiliki bank soal. Lesson 4–12 disiapkan dalam sistem yang sama dan akan aktif setelah materi sumbernya ditambahkan. Skor, tanggal/jam, status petunjuk, dan materi latihanmu tersimpan otomatis ke <i class="fa-solid fa-trophy"></i> PAPAN NILAI.</div><div class="footer">HANA DRILL · がんばろう！<i class="fa-solid fa-spa"></i><br>Dev by Alfian Ilato</div></section>
+<section id="lesson" class="screen"><div class="backline"><button class="back" data-go="home">← Beranda</button><div><h1 class="stitle" id="lessonTitle">LESSON 1</h1><p class="sub" id="lessonFocus"></p></div></div><div class="banner"><div class="big" id="lessonEmoji"><i class="fa-solid fa-spa"></i></div><div><h2 id="bannerTitle">Lesson 1</h2><p id="bannerDesc"></p></div></div><div class="exams"><button class="exam" id="kotobaBtn"><div class="ico"><i class="fa-solid fa-book"></i></div><h3>Ujian Kotoba</h3><p>Uji seluruh daftar kosakata pada lesson ini. Ketik jawaban dalam bahasa Jepang atau Indonesia sesuai arah ujian.</p><div class="foot" id="kotobaCount"></div></button><button class="exam" id="materiBtn"><div class="ico"><i class="fa-solid fa-pen-to-square"></i></div><h3>Ujian Materi</h3><p>Uji pola kalimat, ungkapan, partikel, dan penerapan materi berdasarkan contoh dari setiap materi lesson.</p><div class="foot" id="materiCount"></div></button></div><div class="setup hidden" id="setup"><h3 id="setupTitle"><i class="fa-solid fa-gear"></i> Atur Sesi Ujian</h3><div class="field"><label><i class="fa-solid fa-list-ol"></i> JUMLAH SOAL</label><div class="choices" id="counts"></div><div class="help" id="countHelp"></div></div><div class="field"><label><i class="fa-solid fa-compass"></i> ARAH SOAL</label><div class="choices" id="dirs"><button class="choice sel" data-dir="idjp">🇮🇩 Indonesia → Jepang</button><button class="choice" data-dir="jpid">🇯🇵 Jepang → Indonesia</button></div><div class="help" id="dirHelp">Pilih arah terjemahan atau dikte soal.</div><div class="help hidden" id="listenHelp">Mode Dengar: 🇮🇩 → 🇯🇵 = ketik kata/kalimat Jepang yang kamu dengar (dikte). 🇯🇵 → 🇮🇩 = ketik artinya dalam bahasa Indonesia.</div></div><div class="field"><label><i class="fa-solid fa-shuffle"></i> URUTAN SOAL</label><div class="choices" id="orders"><button class="choice sel" data-order="ordered"><i class="fa-solid fa-book-open"></i> Urut</button><button class="choice" data-order="random"><i class="fa-solid fa-dice"></i> Acak</button></div><div class="help" id="orderHelp">Urut mengikuti susunan materi dan kosakata sumber. Cocok untuk mengecek cakupan secara sistematis.</div></div><div class="field" id="typeField"><label><i class="fa-solid fa-keyboard"></i> TIPE SOAL</label><div class="choices" id="types"><button class="choice sel" data-type="typing"><i class="fa-solid fa-keyboard"></i> Mengetik</button><button class="choice" data-type="mcq"><i class="fa-solid fa-circle-dot"></i> Pilihan ganda</button><button class="choice" id="listenBtn" data-listen="1"><i class="fa-solid fa-headphones"></i> Dengar</button></div><div class="help" id="typeHelp">Ujian Kotoba selalu mengetik. Pilihan ganda hanya tersedia pada Ujian Materi.</div></div><div class="field" id="hintField"><label><i class="fa-solid fa-lightbulb"></i> PETUNJUK SOAL</label><div class="choices" id="hintModes"><button class="choice sel" data-hint="on"><i class="fa-solid fa-lightbulb"></i> Pakai Petunjuk</button><button class="choice" data-hint="off"><i class="fa-solid fa-fire"></i> Tanpa Petunjuk</button></div><div class="help" id="hintModeHelp">Petunjuk menampilkan panduan cara menjawab di tiap soal. Pilih Tanpa Petunjuk kalau kamu sudah percaya diri!</div></div><button class="primary" id="begin"><i class="fa-solid fa-spa"></i> Mulai Ujian</button></div></section>
+<section id="quiz" class="screen"><div class="backline"><button class="back exit-action" id="quit"><i class="fa-solid fa-xmark"></i> Keluar</button><div><h1 class="stitle" id="quizTitle">Ujian</h1><p class="sub" id="quizMeta"></p></div></div><div class="quizhead"><span id="progressText">SOAL 1 / 10</span><span id="answeredText">Terjawab: 0</span></div><div class="progress"><span id="progressFill"></span></div><div class="qcard"><div class="qtag" id="qTag"></div><div class="qprompt-box"><span class="qprompt-lbl" id="qPromptLbl">SOAL</span><h2 id="prompt"></h2></div><div class="qexplain-box" id="qExplainBox"><p class="qhint" id="hint"></p></div><div id="typing" class="type-wrap"><input class="answer" id="answer" autocomplete="off" autocapitalize="off" placeholder="Ketik jawabanmu di sini…"></div><div class="opts hidden" id="options"></div></div><div class="nav"><button class="navbtn" id="prev">← Back</button><button class="navbtn next" id="next">Next →</button></div><p class="help"><i class="fa-solid fa-lightbulb"></i> Jawaban dapat diperiksa pada evaluasi akhir. Gunakan tombol Back dan Next untuk berpindah soal.</p></section>
+<section id="result" class="screen"><div class="backline"><button class="back" id="resultHome"><i class="fa-solid fa-house"></i> Kembali ke Beranda</button><div><h1 class="stitle">Hasil Evaluasi</h1><p class="sub" id="resultSub"></p></div></div><div class="resultbox"><div class="eyebrow">HANA SCOREBOARD · 花スコアボード</div><div class="score" id="score">0%</div><h2 id="resultTitle"></h2><p id="resultMessage"></p></div><div class="stats"><div class="stat"><strong id="correct">0</strong><small>Benar</small></div><div class="stat"><strong id="wrong">0</strong><small>Salah</small></div><div class="stat"><strong id="total">0</strong><small>Total soal</small></div></div><div class="head"><div><h2>🔎 Pembahasan Setiap Soal</h2><p>Bandingkan jawabanmu dengan kunci jawaban.</p></div></div><div id="reviews"></div><div class="footer">Terus berlatih, sedikit demi sedikit menjadi mahir. <i class="fa-solid fa-spa"></i><br>Dev by Alfian Ilato</div></section>
+
+<!-- ===== HALAMAN KLASEMEN (kartu klasemen dipindah dari beranda, desain & id tetap) ===== -->
+<section id="klasemen" class="screen">
+<!-- LIVE LEADERBOARD -->
+<div class="live-board" id="liveBoard"><div class="live-top"><h3><i class="fa-solid fa-crown"></i> Klasemen Terkini</h3><button type="button" class="score-info-btn" data-score-info><i class="fa-solid fa-circle-info"></i> Cara hitung</button><div class="live-top-right"><span class="live-badge" id="liveBadge">LIVE</span><button type="button" class="live-lb-btn" id="openLbHomeBtn"><i class="fa-solid fa-trophy"></i> Lihat Papan Nilai</button></div></div><div class="live-leader" id="liveLeader">Memuat klasemen…</div><div class="live-grid" id="liveGrid"></div></div>
+</section>
+
+<!-- ===== HALAMAN PARTIKEL (Perpustakaan Partikel + Laboratorium Partikel, isi dipasang partikel.js ke #ptHost) ===== -->
+<section id="partikelScreen" class="screen"><div class="backline"><button type="button" class="back" data-hn-back>← Beranda</button><div><h1 class="stitle">Partikel <span class="hn-jp">助詞</span></h1><p class="sub">Perpustakaan &amp; Laboratorium Partikel</p></div></div><div id="ptHost"></div></section>
+
+<!-- ===== HALAMAN BUNPOU (kosong dulu) ===== -->
+<section id="bunpouScreen" class="screen"><div class="backline"><button type="button" class="back" data-hn-back>← Beranda</button><div><h1 class="stitle">Bunpou <span class="hn-jp">文法</span></h1><p class="sub">Pola kalimat &amp; tata bahasa</p></div></div><div class="hn-empty"><div class="hn-empty-ico">🌱</div><h3>Belum ada materi</h3><p>Halaman Bunpou masih kosong. Materinya akan ditambahkan di sini.</p></div></section>
+
+<!-- ===== HALAMAN KOTOBA DASAR (isi dipasang kotoba-dasar.js ke #kdHost) ===== -->
+<section id="kotobaDasarScreen" class="screen"><div class="backline"><button type="button" class="back" data-hn-back>← Beranda</button></div><div id="kdHost"></div></section>
+
+<!-- TOMBOL MELAYANG BERANDA: CATATAN BUNPOU BARU (logika di catatan-bunpou.js) -->
+<button type="button" class="hana-fab" id="bunpouFab" aria-label="Tambah catatan Bunpou baru">
+ <span class="bn-fab-back"></span>
+ <span class="bn-fab-pages"></span>
+ <span class="bn-fab-ribbon"></span>
+ <span class="bn-fab-cover"><span class="bn-fab-lab"><small>文法</small><b>Catatan<br>Bunpou</b></span></span>
+</button>
+</div>
+
+<!-- ===== MENU BAWAH (Home · Klasemen · Kotoba Saya · Setting) — logika di nav-bawah.js ===== -->
+<nav class="hana-nav" id="hanaNav" aria-label="Menu utama">
+ <div class="hn-back"><div class="hn-bar" id="hnBar"></div></div>
+ <button type="button" class="hn-bubble" id="hnBubble" aria-hidden="true" tabindex="-1"><i class="hn-bi on fa-solid fa-house"></i><i class="hn-bi fa-solid fa-trophy"></i><i class="hn-bi fa-solid fa-book-bookmark"></i><i class="hn-bi fa-solid fa-gear"></i></button>
+ <div class="hn-items">
+  <button type="button" class="hn-item on" data-tab="home" aria-current="page"><i class="fa-solid fa-house"></i><span class="l">Home</span></button>
+  <button type="button" class="hn-item" data-tab="klasemen"><i class="fa-solid fa-trophy"></i><span class="l">Klasemen</span></button>
+  <button type="button" class="hn-item" data-tab="kotoba"><i class="fa-solid fa-book-bookmark"></i><span class="l">Kotoba Saya</span><span class="hn-badge" id="hnBadge" hidden>0</span></button>
+  <button type="button" class="hn-item" data-tab="setting"><i class="fa-solid fa-gear"></i><span class="l">Setting</span></button>
+ </div>
+</nav>
+
+<!-- MODAL KONFIRMASI HAPUS RIWAYAT (KUSTOM) -->
+<div class="modal-shade" id="delLogModal" role="dialog" aria-modal="true" aria-labelledby="delLogTitle">
+ <div class="modal-card">
+  <div class="modal-flower">🗑️</div>
+  <h3 id="delLogTitle">Hapus papan riwayat?</h3>
+  <p id="delLogDesc">Papan riwayat yang dipilih akan dihapus permanen dari akunmu dan rekor papan akan disesuaikan.</p>
+  <div class="modal-actions">
+   <button type="button" class="modal-stay" id="cancelDelLog">Batal</button>
+   <button type="button" class="modal-leave" id="confirmDelLog">Ya, Hapus</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal-shade" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitTitle"><div class="modal-card"><div class="modal-flower"><i class="fa-solid fa-spa"></i></div><h3 id="exitTitle">Yakin ingin keluar dari ujian?</h3><p id="exitMessage">Kamu belum menyelesaikan seluruh soal. Jika keluar sekarang, jawaban pada sesi ini akan dihapus dan kamu akan kembali ke halaman Lesson. Kamu bisa melanjutkan ujian kapan saja dengan memulai sesi baru.</p><div class="modal-actions"><button class="modal-stay" id="stayExam">Lanjutkan Ujian</button><button class="modal-leave" id="leaveExam">Keluar ke Lesson</button></div></div></div>
+
+<div class="modal-shade" id="unfillModal" role="dialog" aria-modal="true" aria-labelledby="unfillTitle"><div class="modal-card"><div class="modal-flower"><i class="fa-solid fa-pen-to-square"></i></div><h3 id="unfillTitle">Masih ada soal kosong</h3><p id="unfillMessage"></p><div class="modal-actions"><button class="modal-stay" id="unfillFinish">Tetap Selesai</button><button class="modal-leave" id="unfillCheck">Cek Soal Kosong</button></div></div></div>
+
+<!-- ===== OVERLAY ANIMASI INTERAKTIF SUKSES ===== -->
+<div class="celebrate-overlay" id="celebOverlay">
+ <div class="celebrate-box">
+  <div class="celeb-badge" id="celebIcon"><i class="fa-solid fa-spa"></i></div>
+  <h3 id="celebTitle">Berhasil!</h3>
+  <p id="celebDesc">Selamat berlatih kembali.</p>
+ </div>
+</div>
+
+<!-- ===== MODAL AUTH: STEP 1 (PILIH AKUN / DAFTAR BARU) & STEP 2 (HALAMAN MASUKKAN PIN) ===== -->
+<div class="modal-shade" id="playerModal" role="dialog" aria-modal="true">
+ <div class="modal-card">
+  <div class="auth-top">
+   <span class="auth-pill" id="authModeBadge">🔐 HALAMAN LOGIN</span>
+   <button class="auth-close" id="authClose" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- STEP 1: PILIH USER TERDAFTAR ATAU DAFTAR BARU -->
+  <div id="authStepPick">
+   <div class="auth-head">
+    <h3 id="authPickTitle">Pilih Akun Pemain</h3>
+    <p id="authPickDesc">Tap akunmu di bawah untuk masuk dengan Hana PIN, atau buat akun baru.</p>
+   </div>
+   <div class="user-cards" id="pList"></div>
+   <button type="button" class="reg-toggle" id="toggleRegBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> Buat Akun Pemain Baru</button>
+   <div class="reg-box hidden" id="regBox">
+    <div class="field-lbl-row"><label class="field-lbl">1. Pilih Ikon Karakter</label><span class="scroll-hint-badge">↔ Geser</span></div>
+    <div class="icon-grid" id="iconGrid"></div>
+    <label class="field-lbl" for="regName">2. Nama Pemain</label>
+    <input class="ainput" id="regName" maxlength="20" autocomplete="off" placeholder="Misal: Alfian / Sarna…">
+    <label class="field-lbl" for="regPin">3. Buat Hana PIN (4–6 digit)</label>
+    <input class="ainput" type="password" inputmode="numeric" maxlength="6" id="regPin" autocomplete="off" placeholder="Masukkan PIN baru…">
+    <input class="ainput" type="password" inputmode="numeric" maxlength="6" id="regPin2" autocomplete="off" placeholder="Ulangi PIN baru…">
+    <div class="pin-err" id="regErr"></div>
+    <button type="button" class="pgo" id="regSubmit">Simpan Akun & Masuk <i class="fa-solid fa-spa"></i></button>
+   </div>
+   <button type="button" class="pskip hidden" id="pLogout">Keluar dari akun saat ini</button>
+  </div>
+
+  <!-- STEP 2: HALAMAN MASUKKAN PIN -->
+  <div id="authStepPin" class="pin-screen hidden">
+   <button type="button" class="pin-back" id="pinBackBtn">← Pilih akun lain</button>
+   <div class="pin-avatar" id="pinTargetIcon">🦊</div>
+   <div class="auth-head">
+    <h3 id="pinTargetName">Nama Pemain</h3>
+    <p id="pinTargetSub">Masukkan Hana PIN untuk membuka akun ini</p>
+   </div>
+   <div class="pin-dots" id="pinDots">
+    <span class="pdot"></span><span class="pdot"></span><span class="pdot"></span><span class="pdot"></span><span class="pdot"></span><span class="pdot"></span>
+   </div>
+   <input class="pin-real" type="password" inputmode="numeric" maxlength="6" id="pinVerifyInput" autocomplete="off" placeholder="••••">
+   <div class="pin-err" id="pinVerifyErr"></div>
+   <button type="button" class="pgo" id="pinVerifyBtn">Masuk Sekarang <i class="fa-solid fa-spa"></i></button>
+  </div>
+ </div>
+</div>
+
+<!-- ===== MODAL PENGATURAN AKUN (SESI + KELUAR + NAMA, IKON & PIN) ===== -->
+<div class="modal-shade" id="profileModal" role="dialog" aria-modal="true">
+ <div class="modal-card">
+  <div class="auth-top">
+   <span class="auth-pill"><i class="fa-solid fa-gear"></i> PENGATURAN</span>
+   <button class="auth-close" id="profileClose" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="profileNeedLogin" class="hidden" style="text-align:center;padding:12px 0">
+   <div style="font-size:42px;margin-bottom:8px">🔐</div>
+   <h3 style="margin:0 0 6px">Belum Login</h3>
+   <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px">Login terlebih dahulu untuk melihat sesi atau mengubah nama, ikon, dan PIN akunmu.</p>
+   <button type="button" class="pgo" id="profileGoLogin">Login Sekarang</button>
+  </div>
+  <div id="profileForm">
+   <div class="set-session-card">
+    <div class="set-session-left">
+     <div class="set-session-av" id="setSessionAv">🦊</div>
+     <div class="set-session-info">
+      <div class="set-session-name" id="setSessionName">Pemain</div>
+      <div class="set-session-st"><span class="set-sdot"></span><span>Sesi aktif · Tersimpan di akun</span></div>
+     </div>
+    </div>
+    <button type="button" class="sbtn out" id="setLogoutBtn">🚪 Keluar</button>
+   </div>
+
+   <div class="auth-head">
+    <div class="pin-avatar" id="profCurAvatar">🦊</div>
+    <h3 id="profCurName">Nama Pemain</h3>
+    <p>Ubah nama, ikon karakter, atau PIN keamanan akunmu</p>
+   </div>
+   <div class="field-lbl-row"><label class="field-lbl">Ikon Karakter</label><span class="scroll-hint-badge">↔ Geser</span></div>
+   <div class="icon-grid" id="profIconGrid"></div>
+   <label class="field-lbl" for="profNameInput">Nama Baru</label>
+   <input class="ainput" id="profNameInput" maxlength="20" autocomplete="off" placeholder="Nama pemain…">
+   <label class="field-lbl" for="profOldPin">PIN Saat Ini (wajib untuk ubah PIN)</label>
+   <input class="ainput" type="password" inputmode="numeric" maxlength="6" id="profOldPin" autocomplete="off" placeholder="Masukkan PIN lama…">
+   <label class="field-lbl" for="profNewPin">PIN Baru (opsional, kosongkan jika tidak diubah)</label>
+   <input class="ainput" type="password" inputmode="numeric" maxlength="6" id="profNewPin" autocomplete="off" placeholder="PIN baru (4–6 digit)…">
+   <input class="ainput" type="password" inputmode="numeric" maxlength="6" id="profNewPin2" autocomplete="off" placeholder="Ulangi PIN baru…">
+   <div class="pin-err" id="profErr"></div>
+   <button type="button" class="pgo" id="profSaveBtn">Simpan Perubahan Pengaturan <i class="fa-solid fa-wand-magic-sparkles"></i></button>
+  </div>
+ </div>
+</div>
+
+<!-- ===== MODAL 🏆 PAPAN NILAI (HANA SCOREBOARD) ===== -->
+<div class="modal-shade" id="lbModal" role="dialog" aria-modal="true">
+ <div class="modal-card">
+  <div class="lb-banner">
+   <div class="lbhead">
+    <div>
+     <h3><i class="fa-solid fa-trophy"></i> PAPAN NILAI</h3>
+     <div class="lb-sub">HANA SCOREBOARD · 花スコアボード</div><button type="button" class="score-info-btn" data-score-info><i class="fa-solid fa-circle-info"></i> Cara hitung</button>
+    </div>
+    <button class="lbx" id="lbClose" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+   </div>
+   <div class="lbme" id="lbMe"></div>
+  </div>
+  <div class="lbseg" id="lbModes"></div>
+  <div class="lbscroll" id="lbTabs"></div>
+  <div class="lbkinds" id="lbKinds"></div>
+  <div class="lbqtypes" id="lbQTypes"></div>
+  <div id="lbBanter"></div>
+  <div id="lbList"></div>
+  <button class="lbrefresh" id="lbRefresh">↻ Muat ulang</button>
+ </div>
+</div>
+
+<!-- ===== MODAL CARA HITUNG POIN ===== -->
+<div class="modal-shade" id="scoreInfoModal" role="dialog" aria-modal="true" aria-labelledby="scoreInfoTitle">
+ <div class="modal-card">
+  <div class="auth-top"><span class="auth-pill"><i class="fa-solid fa-spa"></i> CARA HITUNG</span><button type="button" class="auth-close" id="scoreInfoClose" title="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="si-hero"><h3 id="scoreInfoTitle">1 jawaban benar<br>= <span>1 poin</span></h3></div>
+  <ul class="si-list">
+  <li><span class="si-ico">⭐</span><div><b>Hasil terbaik saja</b><small>Main berulang tidak menumpuk poin.</small></div></li>
+  <li><span class="si-ico"><i class="fa-solid fa-trophy"></i></span><div><b>Papan Skor</b><small>Poin terbanyak dalam satu sesi, per lesson dan jenis ujian.</small></div></li>
+  <li><span class="si-ico"><i class="fa-solid fa-crown"></i></span><div><b>Klasemen</b><small>Poin terbaik semua lesson (Kotoba + Materi) dijumlahkan.</small></div></li>
+  <li><span class="si-ico">⚖️</span><div><b>Kalau seri</b><small>Akurasi lebih tinggi menang, lalu yang Tanpa Petunjuk.</small></div></li>
+  </ul>
+  <div class="si-ex"><div class="win"><span>🥇 29 benar dari 40</span><b>29 poin</b></div><div><span>🥈 4 benar dari 5</span><b>4 poin</b></div></div>
+  <p class="si-tip"><i class="fa-solid fa-lightbulb"></i> Mau naik peringkat? Ambil soal lebih banyak.</p>
+  <button type="button" class="about-close-btn" id="scoreInfoOk">Paham! がんばろう <i class="fa-solid fa-spa"></i></button>
+ </div>
+</div>
+
+<script src="lesson1.js?v=7.15"></script>
+<script src="lesson2.js?v=7.15"></script>
+<script src="lesson3.js?v=7.15"></script>
+<script src="app.js?v=7.16"></script>
+<script src="tambahan.js?v=7.15"></script>
+<script>
+/* PERSIST LOGIN SESSION ACROSS APP RESTARTS UNTIL EXPLICIT LOGOUT */
+(function(){
+ var AUTH_KEY='hana_auth_v7';
+ try{
+  var saved=localStorage.getItem(AUTH_KEY);
+  if(saved&&!sessionStorage.getItem(AUTH_KEY))sessionStorage.setItem(AUTH_KEY,saved);
+  var origSet=Storage.prototype.setItem;
+  var origRem=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k,v){
+   origSet.call(this,k,v);
+   if(this===sessionStorage&&k===AUTH_KEY){try{origSet.call(localStorage,k,v)}catch(_){}}
+  };
+  Storage.prototype.removeItem=function(k){
+   origRem.call(this,k);
+   if(this===sessionStorage&&k===AUTH_KEY){try{origRem.call(localStorage,k)}catch(_){}}
+  };
+ }catch(_){}
+})();
+</script>
+<script src="hana-db.js?v=1.0"></script>
+<script src="papan.js?v=7.17"></script>
+<script src="custom-warna.js?v=2.2"></script>
+<script src="materi1.js?v=7.15"></script>
+<script src="materi2.js?v=7.15"></script>
+<script src="materi3.js?v=7.15"></script>
+<script src="materi-ui.js?v=7.15"></script>
+<script src="kotoba-pribadi.js?v=7.18"></script>
+<script src="kotoba-dasar.js?v=1.3"></script><script src="partikel-data.js?v=1.2"></script><script src="partikel.js?v=1.5"></script><script src="bunpou-data.js?v=1.0"></script><script src="bunpou.js?v=1.1"></script><script src="nav-bawah.js?v=2"></script><script src="catatan-bunpou.js?v=2.2"></script>
+
+<div class="nh-sheet" id="nhNotifModal"><div class="nh-box"><h3>Notifikasi</h3><p id="nhNotif"></p><button data-close>Tutup</button></div></div>
+<div class="nh-sheet" id="nhColorModal"><div class="nh-box nh-theme-box">
+ <div class="nh-theme-head"><span class="nh-theme-title cv-title"><span class="cv-title-ico">🎨</span><span class="cv-title-txt">Custom Warna &amp; Sampul</span></span><button type="button" class="nh-x" data-close aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
+ <span class="scroll-hint-badge nh-sync">☁️ Sync Akun</span>
+ <p class="nh-note hidden" id="nhThemeLogin">Login dulu untuk memilih dan menyimpan warna akunmu.</p>
+ <div class="theme-cards" id="themeVariantList">
+     <button type="button" class="tcard sel" data-tvar="sakura">
+      <div class="tcard-head">
+       <span class="tcard-title"><i class="fa-solid fa-spa"></i> Sakura Classic</span>
+       <span class="tcard-check">✓</span>
+      </div>
+      <div class="tcard-swatches">
+       <i style="background:#fff7fb"></i>
+       <i style="background:#ffd6e7"></i>
+       <i style="background:#ed78a8"></i>
+       <i style="background:#8b7cf0"></i>
+       <i style="background:#33253a"></i>
+      </div>
+      <div class="tcard-desc">Nuansa merah muda sakura bawaan Hana Drill.</div>
+     </button>
+     <button type="button" class="tcard" data-tvar="mono">
+      <div class="tcard-head">
+       <span class="tcard-title">🪨 Monokrom Slate</span>
+       <span class="tcard-check">✓</span>
+      </div>
+      <div class="tcard-swatches">
+       <i style="background:#f5f8fb"></i>
+       <i style="background:#d9e2ec"></i>
+       <i style="background:#8ea2b9"></i>
+       <i style="background:#3d5370"></i>
+       <i style="background:#1c2736"></i>
+      </div>
+      <div class="tcard-desc">Fresh &amp; Clean (Light) · Midnight Slate (Night). Tanpa aksen pink, adem di mata.</div>
+     </button>
+     <button type="button" class="tcard" data-tvar="sky">
+      <div class="tcard-head">
+       <span class="tcard-title">🌤️ Langit Biru</span>
+       <span class="tcard-check">✓</span>
+      </div>
+      <div class="tcard-swatches">
+       <i style="background:#e1f2fa"></i>
+       <i style="background:#98d5ee"></i>
+       <i style="background:#4fb3da"></i>
+       <i style="background:#1786b4"></i>
+       <i style="background:#04202e"></i>
+      </div>
+      <div class="tcard-desc">Palet Langit: dari biru langit lembut sampai biru malam. Segar, tenang, tanpa aksen pink.</div>
+     </button>
+    </div>
+ <div class="cv-picker hidden" id="cvPicker">
+  <div class="cv-divider">🖼️ Sampul Beranda</div>
+  <button type="button" class="cv-opt sel" id="cvDefault">
+   <div class="cv-row"><span>🌸 Sampul Bawaan</span><span class="cv-check">✓</span></div>
+   <div class="cv-duo">
+    <span class="cv-thumb" style="background-image:url(images/cover-light.webp)"><small>☀️ Terang</small></span>
+    <span class="cv-thumb" style="background-image:url(images/cover-night.webp)"><small>🌙 Gelap</small></span>
+   </div>
+  </button>
+  <div class="cv-opt" id="cvCustom">
+   <div class="cv-row"><span>✨ Sampul Kesukaanmu</span><span class="cv-check">✓</span></div>
+   <div class="cv-duo">
+    <button type="button" class="cv-thumb" id="cvLight"><span class="cv-plus">＋</span><small>☀️ Terang</small></button>
+    <button type="button" class="cv-thumb" id="cvDark"><span class="cv-plus">＋</span><small>🌙 <span id="cvDarkTag">Opsional</span></small></button>
+   </div>
+  </div>
+  <p class="cv-tip"><span>💡</span><span>Pakai gambar <b>landscape</b> (mendatar). Cukup 1 gambar terang, versi gelap dibuat otomatis. Sampul hanya berlaku di akunmu.</span></p>
+  <input type="file" id="cvFile" accept="image/*" hidden>
+ </div>
+ <button type="button" class="nh-primary" id="nhThemeSave">Simpan</button>
+ <button type="button" data-close>Batal</button>
+</div></div>
+<script src="sampul.js?v=1"></script><script src="hero.js?v=9"></script><script src="segarkan.js?v=2"></script><script src="ikon.js?v=1"></script><script src="notif-gift.js?v=1"></script></body></html>

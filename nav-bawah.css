@@ -1,0 +1,687 @@
+/* Hana Drill — nav-bawah.css
+   1) Menu bawah (Home · Klasemen · Kotoba Saya · Setting)
+   2) Kartu bertumpuk di beranda (Partikel · Bunpou · Kotoba Dasar)
+   3) Halaman kosong Partikel / Bunpou
+   Semua warna memakai variabel tema (--pink, --pink2, --purple, --s, --line, --ink, --muted, --grad),
+   jadi otomatis ikut tema pilihan akun (Sakura / Monokrom) dan mode siang / malam. */
+
+@property --hn-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 12.5%;
+}
+
+:root {
+  --hn-h: 68px;
+  --hn-gap: 10px;
+  --hn-notch: 29px;
+}
+
+/* ============================ MENU BAWAH ============================ */
+.hana-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--hn-gap) + env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 520px);
+  height: var(--hn-h);
+  transform: translate(-50%, 0);
+  z-index: 55;
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s;
+}
+.hn-back {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 8px 16px rgba(70, 40, 90, 0.2));
+}
+body.night .hn-back {
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+.hn-bar {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pink) 6%, var(--s)),
+    var(--s)
+  );
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  --hn-x: 12.5%;
+  -webkit-mask-image: radial-gradient(
+    circle var(--hn-notch) at var(--hn-x) 0px,
+    transparent calc(var(--hn-notch) - 0.7px),
+    #000 var(--hn-notch)
+  );
+  mask-image: radial-gradient(
+    circle var(--hn-notch) at var(--hn-x) 0px,
+    transparent calc(var(--hn-notch) - 0.7px),
+    #000 var(--hn-notch)
+  );
+  transition: --hn-x 0.42s cubic-bezier(0.3, 1.15, 0.4, 1);
+}
+.hn-bubble {
+  position: absolute;
+  top: -23px;
+  left: 12.5%;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--pink2) 38%, transparent),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.28);
+  pointer-events: auto;
+  transition: left 0.42s cubic-bezier(0.3, 1.15, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.hn-bi {
+  position: absolute;
+  font-size: 19px;
+  opacity: 0;
+  transform: scale(0.4) rotate(-35deg);
+  transition: opacity 0.2s, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.hn-bi.on {
+  opacity: 1;
+  transform: none;
+}
+.hn-items {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: auto;
+}
+.hn-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 2px 0;
+  background: transparent;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.hn-item i {
+  font-size: 19px;
+  line-height: 1;
+  transition: opacity 0.2s, transform 0.3s, color 0.2s;
+}
+.hn-item .l {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.hn-item:active i {
+  transform: scale(0.88);
+}
+.hn-item.on i {
+  opacity: 0;
+  transform: translateY(10px) scale(0.6);
+}
+.hn-item.on .l {
+  color: var(--ink);
+  font-weight: 900;
+}
+.hn-badge {
+  position: absolute;
+  top: 9px;
+  left: calc(50% + 7px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--bad);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  box-shadow: 0 0 0 2px var(--s);
+}
+.hn-badge[hidden] {
+  display: none;
+}
+body.theme-mono .hn-badge {
+  color: #fff;
+}
+
+/* nav disembunyikan saat ujian berlangsung & saat keyboard terbuka */
+body[data-screen="quiz"] .hana-nav,
+body.hn-kb .hana-nav {
+  transform: translate(-50%, 170%);
+  opacity: 0;
+}
+body[data-screen="quiz"] .hana-nav *,
+body.hn-kb .hana-nav * {
+  pointer-events: none !important;
+}
+
+/* ruang untuk nav di bawah konten, FAB "Tentang Hana", dan toast */
+body:not([data-screen="quiz"]) .app {
+  padding-bottom: calc(46px + var(--hn-h) + var(--hn-gap) + env(safe-area-inset-bottom));
+}
+body .hana-fab {
+  bottom: calc(var(--hn-h) + var(--hn-gap) + 14px + env(safe-area-inset-bottom));
+}
+body:not([data-screen="quiz"]) .toast {
+  bottom: calc(var(--hn-h) + var(--hn-gap) + 18px + env(safe-area-inset-bottom));
+}
+
+/* ======================= KARTU BERTUMPUK BERANDA ======================= */
+.hs-wrap {
+  margin: 14px 0 6px;
+  min-height: 248px;
+}
+.hs-stack {
+  position: relative;
+  display: grid;
+  padding-bottom: 24px;
+  touch-action: pan-y;
+}
+.hs-card {
+  --p: 0;
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: 226px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 16px;
+  border-radius: 28px;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.16), transparent 46%),
+    linear-gradient(
+      125deg,
+      color-mix(in srgb, var(--pink2) 62%, #1d1631),
+      color-mix(in srgb, var(--purple) 52%, #1d1631)
+    );
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--pink2) 22%, transparent);
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--p) * 11px)) scale(calc(1 - var(--p) * 0.055));
+  z-index: calc(10 - var(--p));
+  transition: transform 0.45s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+.hs-card:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: calc(var(--p) * 0.17);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.hs-card > * {
+  transition: opacity 0.2s;
+}
+.hs-card:not(.is-front) > * {
+  opacity: 0;
+  pointer-events: none;
+}
+.hs-card.notrans,
+.hs-card.notrans > * {
+  transition: none !important;
+}
+.hs-card.fly {
+  z-index: 30;
+  animation: hsFly 0.36s cubic-bezier(0.5, 0, 0.8, 0.6) forwards;
+}
+.hs-card.fly > * {
+  opacity: 1 !important;
+}
+.hs-card.fly:after {
+  opacity: 0 !important;
+}
+@keyframes hsFly {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-118%) rotate(-9deg);
+    opacity: 0;
+  }
+}
+
+.hs-wm {
+  position: absolute;
+  right: -6px;
+  bottom: -26px;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 150px;
+  line-height: 1;
+  font-weight: 900;
+  color: #fff;
+  opacity: 0.06;
+  pointer-events: none;
+}
+.hs-art {
+  position: absolute;
+  right: 18px;
+  top: 16px;
+  width: 112px;
+  height: 112px;
+  pointer-events: none;
+}
+.hs-tile {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  width: 76px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #2b2540;
+  transform: rotate(7deg);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+.hs-tile b {
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 900;
+}
+.hs-tile:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: #efe3c9;
+  transform: rotate(-10deg) translate(-7px, 3px);
+}
+.hs-tile:after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid #cfd5df;
+  background: transparent;
+}
+.hs-st {
+  position: absolute;
+  line-height: 1;
+}
+.hs-st1 {
+  right: 0;
+  bottom: 2px;
+  font-size: 30px;
+  transform: rotate(35deg);
+}
+.hs-st2 {
+  left: 2px;
+  bottom: 18px;
+  font-size: 22px;
+}
+.hs-st3 {
+  left: 8px;
+  top: 6px;
+  font-size: 14px;
+  color: #ffe08a;
+}
+.hs-body {
+  position: relative;
+  z-index: 1;
+  max-width: 60%;
+}
+.hs-eye {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: #ffe08a;
+}
+.hs-title {
+  margin: 10px 0 6px;
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #fff;
+}
+.hs-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.hs-sub b {
+  color: #ffe08a;
+  font-weight: 900;
+}
+.hs-foot {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hs-next {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  margin-left: 6px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  background: #fff;
+  color: color-mix(in srgb, var(--purple) 75%, #000);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  -webkit-tap-highlight-color: transparent;
+}
+.hs-next:active {
+  transform: scale(0.92);
+}
+.hs-ring {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 62px;
+  height: 62px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.hs-ring circle {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.hs-ring-bg {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+.hs-ring-fg {
+  stroke: #fff;
+}
+.hs-nexttxt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.2;
+}
+.hs-nexttxt b {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+  white-space: nowrap;
+}
+.hs-open {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  -webkit-tap-highlight-color: transparent;
+}
+.hs-open:active {
+  transform: scale(0.95);
+}
+@media (max-width: 380px) {
+  .hs-art {
+    width: 96px;
+    right: 10px;
+  }
+  .hs-tile {
+    width: 70px;
+    height: 88px;
+  }
+  .hs-tile b {
+    font-size: 38px;
+  }
+  .hs-title {
+    font-size: 23px;
+  }
+  .hs-open {
+    padding: 10px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-card,
+  .hn-bar,
+  .hn-bubble,
+  .hn-bi,
+  .hana-nav {
+    transition: none !important;
+  }
+  .hs-card.fly {
+    animation-duration: 0.01s;
+  }
+}
+
+/* ======================= HALAMAN KOSONG ======================= */
+.hn-jp {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  vertical-align: middle;
+  background: var(--grad);
+  color: #fff;
+}
+.hn-empty {
+  margin-top: 8px;
+  padding: 38px 20px;
+  text-align: center;
+  border-radius: 26px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--pink) 9%, var(--s)),
+    color-mix(in srgb, var(--purple) 8%, var(--s))
+  );
+  border: 2px dashed var(--line);
+}
+.hn-empty-ico {
+  font-size: 46px;
+  line-height: 1;
+}
+.hn-empty h3 {
+  margin: 12px 0 6px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.hn-empty p {
+  margin: 0 auto;
+  max-width: 300px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ======================= REVISI 2 ======================= */
+/* (1+2) Header (logo, tulisan, tombol beranda & setting) dihapus: menu bawah sudah ada.
+   Elemennya tetap ada di DOM (tersembunyi) karena papan.js masih memakainya. */
+.top {
+  display: none !important;
+}
+body .app {
+  padding-top: 0;
+}
+/* Sampul beranda: rapat ke tepi kiri, kanan, dan atas layar */
+:root {
+  --app-px: 10px;
+}
+@media (min-width: 651px) {
+  :root {
+    --app-px: 14px;
+  }
+}
+#home .newhero {
+  margin-left: calc(var(--app-px) * -1);
+  margin-right: calc(var(--app-px) * -1);
+  margin-top: 0;
+  border-radius: 0 0 32px 32px;
+}
+#home .nh-cover {
+  border-radius: 0 0 32px 32px;
+}
+
+/* (4) Kotoba Dasar ikut warna tema pilihan akun */
+#kdHost .kd-card,
+#kdOverlay,
+#kdOverlay * {
+  --ac: var(--pink2) !important;
+}
+#kdHost .kd-card:nth-child(even) {
+  --ac: var(--purple) !important;
+}
+body.night .kd-go,
+body.night .kd-no {
+  color: #12101f;
+}
+
+/* (5) Monokrom Slate — teks MALAM putih semua, teks SIANG hitam pekat (kontras jelas, tidak bikin mata pegel) */
+
+/* --- MALAM: semua teks putih --- */
+html.theme-mono.night,
+body.theme-mono.night {
+  --ink: #ffffff !important;
+  --muted: #f1f5f9 !important;
+  --purple: #e8eef6 !important;
+  --line: #4a5b6e !important;
+}
+body.theme-mono.night {
+  color: #ffffff;
+}
+/* teks yang sebelumnya diberi warna abu-abu tetap (hardcode) di style.css */
+body.theme-mono.night .brand .bsub,
+body.theme-mono.night .pill,
+body.theme-mono.night .hero,
+body.theme-mono.night .hero p,
+body.theme-mono.night .hero .eyebrow,
+body.theme-mono.night .hstat,
+body.theme-mono.night .bubble,
+body.theme-mono.night .lesson .lico,
+body.theme-mono.night .choice,
+body.theme-mono.night .answer,
+body.theme-mono.night .opt,
+body.theme-mono.night .navbtn,
+body.theme-mono.night .xin,
+body.theme-mono.night .blank,
+body.theme-mono.night .hana-fab,
+body.theme-mono.night .hana-fab-ico,
+body.theme-mono.night .ico-opt.sel .ico-nm,
+body.theme-mono.night #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-ttitle,
+body.theme-mono.night #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip,
+body.theme-mono #readerDetailView .kw-row.b .kw-rom,
+body.theme-mono.night #readerDetailView .hana-part-label,
+body.theme-mono.night #readerDetailView .hana-pattern .rd-pat,
+body.theme-mono.night #readerDetailView .hana-example-meaning {
+  color: #ffffff;
+}
+body.theme-mono.night .bname span,
+body.theme-mono.night .head.quest .gt,
+body.theme-mono.night .lbhead h3 {
+  background: linear-gradient(100deg, #ffffff, #e5ebf3);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- SIANG: teks hitam pekat, abu-abu dibuat lebih gelap --- */
+html.theme-mono:not(.night),
+body.theme-mono:not(.night) {
+  --ink: #0b1220 !important;
+  --muted: #334155 !important;
+  --purple: #1e2f47 !important;
+}
+body.theme-mono:not(.night) {
+  color: #0b1220;
+}
+body.theme-mono:not(.night) .brand .bsub,
+body.theme-mono:not(.night) .pill,
+body.theme-mono:not(.night) .hero,
+body.theme-mono:not(.night) .hstat,
+body.theme-mono:not(.night) .bubble,
+body.theme-mono:not(.night) .answer,
+body.theme-mono:not(.night) .xin,
+body.theme-mono:not(.night) .blank,
+body.theme-mono:not(.night) .hana-fab,
+body.theme-mono:not(.night) #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-ttitle,
+body.theme-mono:not(.night) #readerListView .rd-topic-card.rd-kotoba-hero-card .rd-tchip,
+body.theme-mono:not(.night) #readerDetailView .hana-part-label,
+body.theme-mono:not(.night) #readerDetailView .hana-pattern .rd-pat,
+body.theme-mono:not(.night) #readerDetailView .hana-example-meaning {
+  color: #0b1220;
+}
+
+/* ======================= REVISI 3 ======================= */
+/* Tombol "Mulai Ujian" di sheet Atur Sesi Ujian tidak lagi tertutup menu bawah.
+   Penyebabnya: sheet berada di dalam .app (z-index 2), sedangkan menu bawah z-index 55 di luar .app,
+   jadi menu bawah selalu di atas sheet. Solusinya: beri ruang sebesar menu bawah di bawah tombol. */
+.setup #begin {
+  margin-bottom: calc(var(--hn-h) + var(--hn-gap) + 16px + env(safe-area-inset-bottom));
+}
+/* Tombol Mulai Ujian: di Monokrom Slate bayangannya ikut slate (sebelumnya masih glow merah muda dari style.css) */
+body.theme-mono .setup #begin {
+  box-shadow: 0 10px 22px rgba(35, 55, 85, 0.3);
+  -webkit-tap-highlight-color: transparent;
+}
+body.theme-mono.night .setup #begin {
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
+}
+
+
+
+/* ===== FIX INTERAKSI MENU BAWAH =====
+   Pastikan tombol navigasi berada di atas dekorasi dan area menu menerima sentuhan.
+   Tampilan, ukuran, animasi, dan fungsi tab tidak diubah. */
+.hana-nav {
+  z-index: 60;
+  pointer-events: none;
+}
+.hana-nav .hn-back {
+  pointer-events: none;
+}
+.hana-nav .hn-items {
+  z-index: 2;
+  pointer-events: auto;
+}
+.hana-nav .hn-item {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.hana-nav .hn-bubble {
+  z-index: 4;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+body[data-screen="quiz"] .hana-nav,
+body.hn-kb .hana-nav,
+body[data-screen="quiz"] .hana-nav *,
+body.hn-kb .hana-nav * {
+  pointer-events: none !important;
+}
