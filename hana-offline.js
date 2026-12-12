@@ -1,4 +1,4 @@
-/* Hana Drill — hana-offline.js (v1.0)
+/* Hana Drill — hana-offline.js (v1.1)
    Cek dasar saat Gemini gagal. Berdiri sendiri: catatan-bunpou.js tidak diubah.
    Cara kerja: menyadap permintaan ke model Gemini TERAKHIR. Kalau gagal dan ada
    kesalahan yang dikenali, hasil cek lokal dikirim dengan format jawaban Gemini.
@@ -52,12 +52,14 @@ function jawaban(init){
  try{
   const salah=cek(JSON.parse(init.body).contents[0].parts[0].text);
   if(!salah.length)return null;
+  const baris=JSON.parse(init.body).contents[0].parts[0].text.split('\n').map(l=>/^(\d+)\| (.*\S.*)$/.exec(l)).filter(Boolean);
+  const semuaSalah=baris.every(b=>salah.some(x=>x.baris===+b[1]));
   const hasil={
-   verdict:'sebagian',
-   ringkasan:'⚠️ CEK DASAR (offline), bukan koreksi penuh Gemini. Bagian lain belum tentu benar.',
+   verdict:semuaSalah?'salah':'sebagian',
+   ringkasan:'🌙 Cek kilat Hana: baru pola dasar yang diperiksa, bagian lain belum tentu benar.',
    apresiasi:'',
    kesalahan:salah,
-   saran:['Kalau kuota sudah pulih, tekan Ubah, ubah sedikit tulisannya, lalu Periksa lagi.']
+   saran:['Mau diperiksa lengkap? Besok tekan Ubah, ubah sedikit tulisanmu, lalu Periksa lagi.']
   };
   return new Response(JSON.stringify({candidates:[{content:{parts:[{text:JSON.stringify(hasil)}]}}]}),
    {status:200,headers:{'Content-Type':'application/json'}});
@@ -77,4 +79,34 @@ window.fetch=async function(url,init){
  if(res.status===429||res.status===404||res.status>=500)return jawaban(init)||res;
  return res;
 };
+
+/* ---------- Tolak pertanyaan saat tombol Periksa ditekan ---------- */
+const TANYA=/^\s*(mana (yang|yg)|apa (bedanya|beda|perbedaan|artinya|arti)|apakah|gimana|bagaimana (cara|bilang)|kenapa|mengapa|boleh (tanya|nanya)|tolong (jelaskan|jelasin))(?![a-z])/i;
+let toastTimer=0;
+document.addEventListener('click',e=>{
+ if(!(e.target.closest&&e.target.closest('#bnActions [data-act="saveCheck"]')))return;
+ const ta=document.querySelector('#bnLive textarea.bn-body');
+ /* baris bertanda ":" dianggap judul penjelasan, bukan pertanyaan */
+ if(!ta||!ta.value.split('\n').some(l=>TANYA.test(l)&&l.indexOf(':')<0))return;
+ e.stopPropagation();e.preventDefault();
+ const t=document.getElementById('bnToast');
+ if(!t)return;
+ t.textContent='Tulis catatan bunpou-mu, bukan pertanyaan 🌸';
+ t.classList.add('on');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2600);
+},true);
+
+/* ---------- Ganti pesan teknis jadi suara Hana ---------- */
+const PESAN=[
+ [/Kuota harian/i,'Hana kelelahan hari ini 🌙 Besok kita lanjut lagi ya. Catatanmu sudah aman tersimpan.'],
+ [/Kuota per menit/i,'Hana butuh napas sebentar 🍵 Coba lagi sekitar 1 menit ya.'],
+ [/terhubung/i,'Hana tidak bisa dihubungi 📡 Cek internetmu ya.'],
+ [/Gemini/i,'Hana lagi bingung 💭 Coba periksa lagi sebentar lagi ya.']
+];
+new MutationObserver(()=>{
+ document.querySelectorAll('#bnNote .bn-notice.err').forEach(el=>{
+  const p=PESAN.find(x=>x[0].test(el.textContent));
+  if(p&&el.textContent!==p[1])el.textContent=p[1];
+ });
+}).observe(document.body||document.documentElement,{childList:true,subtree:true});
 })();
