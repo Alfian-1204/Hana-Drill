@@ -998,255 +998,6 @@
     return Array.from(map.values());
   }
 
-  // [jpA, romajiA, artiA, jpB, romajiB, artiB]
-  const DIALOG = {
-    どこ: [
-      "すみません、さかいでんきは どこですか。",
-      "Sumimasen, Sakai Denki wa doko desu ka.",
-      "Permisi, Sakai Denki di mana?",
-      "あそこです。",
-      "Asoko desu.",
-      "Di sebelah sana.",
-    ],
-    ここ: [
-      "トイレは どこですか。",
-      "Toire wa doko desu ka.",
-      "Toiletnya di mana?",
-      "ここです。",
-      "Koko desu.",
-      "Di sini.",
-    ],
-    そこ: [
-      "わたしの かばんは どこですか。",
-      "Watashi no kaban wa doko desu ka.",
-      "Tas saya di mana?",
-      "そこです。",
-      "Soko desu.",
-      "Di situ.",
-    ],
-    あそこ: [
-      "エレベーターは どこですか。",
-      "Erebeetaa wa doko desu ka.",
-      "Liftnya di mana?",
-      "あそこです。",
-      "Asoko desu.",
-      "Di sebelah sana.",
-    ],
-    いつ: [
-      "おたんじょうびは いつですか。",
-      "Otanjoubi wa itsu desu ka.",
-      "Kapan ulang tahunmu?",
-      "しがつ ようかです。",
-      "Shigatsu youka desu.",
-      "Tanggal 8 April.",
-    ],
-    なに: [
-      "しゅみは なにですか。",
-      "Shumi wa nani desu ka.",
-      "Hobimu apa?",
-      "どくしょです。",
-      "Dokusho desu.",
-      "Membaca.",
-    ],
-    なん: [
-      "これは なんですか。",
-      "Kore wa nan desu ka.",
-      "Ini apa?",
-      "めいしです。",
-      "Meishi desu.",
-      "Kartu nama.",
-    ],
-    なまえ: [
-      "おなまえは？",
-      "Onamae wa?",
-      "Siapa nama Anda?",
-      "アルフィアンです。",
-      "Arufian desu.",
-      "Saya Alfian.",
-    ],
-    めいし: [
-      "これは わたしの めいしです。",
-      "Kore wa watashi no meishi desu.",
-      "Ini kartu nama saya.",
-      "ありがとうございます。",
-      "Arigatou gozaimasu.",
-      "Terima kasih.",
-    ],
-    あくしゅ: [
-      "あくしゅを しましょう。",
-      "Akushu o shimashou.",
-      "Ayo jabat tangan.",
-      "ええ、よろしくおねがいします。",
-      "Ee, yoroshiku onegaishimasu.",
-      "Ya, mohon bantuannya.",
-    ],
-    わたし: [
-      "わたしは アルフィアンです。",
-      "Watashi wa Arufian desu.",
-      "Saya Alfian.",
-      "わたしは サラです。",
-      "Watashi wa Sara desu.",
-      "Saya Sarah.",
-    ],
-    しゅみ: [
-      "しゅみは なんですか。",
-      "Shumi wa nan desu ka.",
-      "Hobimu apa?",
-      "わたしの しゅみは どくしょです。",
-      "Watashi no shumi wa dokusho desu.",
-      "Hobi saya membaca.",
-    ],
-    たんじょうび: [
-      "たんじょうびは いつですか。",
-      "Tanjoubi wa itsu desu ka.",
-      "Ulang tahunmu kapan?",
-      "ごがつ いつかです。",
-      "Gogatsu itsuka desu.",
-      "Tanggal 5 Mei.",
-    ],
-    さい: [
-      "なんさいですか。",
-      "Nansai desu ka.",
-      "Umur berapa?",
-      "にじゅうごさいです。",
-      "Nijuugosai desu.",
-      "25 tahun.",
-    ],
-    さん: [
-      "あのかたは どなたですか。",
-      "Ano kata wa donata desu ka.",
-      "Siapa beliau?",
-      "たなかさんです。",
-      "Tanaka-san desu.",
-      "Pak/Bu Tanaka.",
-    ],
-    がつ: [
-      "なんがつですか。",
-      "Nangatsu desu ka.",
-      "Bulan apa?",
-      "しがつです。",
-      "Shigatsu desu.",
-      "April.",
-    ],
-    か: [
-      "なんにちですか。",
-      "Nannichi desu ka.",
-      "Tanggal berapa?",
-      "みっかです。",
-      "Mikka desu.",
-      "Tanggal 3.",
-    ],
-    おしごと: [
-      "おしごとは なんですか。",
-      "Oshigoto wa nan desu ka.",
-      "Apa pekerjaan Anda?",
-      "かいしゃいんです。",
-      "Kaishain desu.",
-      "Pegawai perusahaan.",
-    ],
-    せんせい: [
-      "あのかたは せんせいですか。",
-      "Ano kata wa sensei desu ka.",
-      "Apakah beliau guru?",
-      "はい、にほんごの せんせいです。",
-      "Hai, Nihongo no sensei desu.",
-      "Ya, guru bahasa Jepang.",
-    ],
-    はい: [
-      "がくせいですか。",
-      "Gakusei desu ka.",
-      "Apakah kamu pelajar?",
-      "はい、そうです。",
-      "Hai, sou desu.",
-      "Ya, betul.",
-    ],
-    いいえ: [
-      "せんせいですか。",
-      "Sensei desu ka.",
-      "Apakah Anda guru?",
-      "いいえ、ちがいます。",
-      "Iie, chigaimasu.",
-      "Tidak, bukan.",
-    ],
-  };
-  const JOBS = "きょうし かいしゃいん しゃいん がくせい".split(" ");
-  const HOBBY =
-    "スポーツ サッカー テニス すいえい えいが おんがく どくしょ りょこう りょうり".split(
-      " "
-    );
-  const SCHOOL = "こうこう だいがく にほんごがっこう".split(" ");
-
-  function buildDialog(item) {
-    const w = clean(item.jp);
-    const ro = /^[a-z]/i.test(item.reading || "") ? item.reading : w;
-    const arti = item.idMean || "";
-    const pack = (d) => [
-      { jp: d[0], ro: d[1], id: d[2] },
-      { jp: d[3], ro: d[4], id: d[5] },
-    ];
-    if (DIALOG[w]) return { lines: pack(DIALOG[w]), ro };
-    if (w.length > 1) {
-      for (const n of lessonNums())
-        for (const e of guideEntries(n)) {
-          const k = e.kaiwa || [];
-          const i = k.findIndex((l) => String(l.jp || "").includes(w));
-          if (i < 0 || k.length < 2) continue;
-          const pair = i + 1 < k.length ? [k[i], k[i + 1]] : [k[i - 1], k[i]];
-          return {
-            lines: pair.map((l) => ({ jp: l.jp, ro: l.romaji, id: l.id })),
-            ro,
-          };
-        }
-    }
-    if (JOBS.includes(w))
-      return {
-        lines: pack([
-          "おしごとは なんですか。",
-          "Oshigoto wa nan desu ka.",
-          "Apa pekerjaan Anda?",
-          `わたしは ${w}です。`,
-          `Watashi wa ${ro} desu.`,
-          `Saya ${arti.toLowerCase()}.`,
-        ]),
-        ro,
-      };
-    if (HOBBY.includes(w))
-      return {
-        lines: pack([
-          "しゅみは なんですか。",
-          "Shumi wa nan desu ka.",
-          "Hobimu apa?",
-          `${w}です。`,
-          `${ro} desu.`,
-          `${arti}.`,
-        ]),
-        ro,
-      };
-    if (SCHOOL.includes(w))
-      return {
-        lines: pack([
-          `${w}の がくせいですか。`,
-          `${ro} no gakusei desu ka.`,
-          `Kamu siswa ${arti}?`,
-          "はい、そうです。",
-          "Hai, sou desu.",
-          "Ya, betul.",
-        ]),
-        ro,
-      };
-    return {
-      lines: pack([
-        `「${w}」は どういう いみですか。`,
-        `"${ro}" wa dou iu imi desu ka.`,
-        `Apa arti "${ro}"?`,
-        `「${arti}」という いみです。`,
-        `"${arti}" to iu imi desu.`,
-        `Artinya "${arti}".`,
-      ]),
-      ro,
-    };
-  }
-
   function mark(text, key) {
     const safe = esc(text || "");
     const k = esc(key || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1255,103 +1006,147 @@
       : safe;
   }
 
+  // ===== GEMINI AI (API key disimpan di HP masing-masing, TIDAK di kode) =====
+  const AI_KEY = "hana_gemini_key";
+  const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  const aiBusy = new Set(),
+    aiErr = {};
+  const aiSig = (it) => it.jp + "|" + it.idMean;
+  const getAiKey = () => {
+    try {
+      return localStorage.getItem(AI_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  };
+
+  async function askGemini(item) {
+    const prompt = `Kamu guru bahasa Jepang untuk pemula (JLPT N5) asal Indonesia. Kotoba: "${item.jp}" | bacaan: "${item.reading || "-"}" | arti: "${ item.idMean }" | catatan: "${item.note || "-"}" 1. Buat percakapan 2 baris antara Pembicara A dan B yang natural, masuk akal, saling nyambung, tata bahasa N5, sopan (desu/masu). Kotoba wajib dipakai sesuai artinya, minimal di satu baris. 2. Buat cara mengingat dalam bahasa Indonesia santai: plesetan bunyi atau asosiasi yang menghubungkan BUNYI kotoba dengan ARTINYA, 2-3 kalimat. Jangan mengarang asal-usul kata. Balas HANYA JSON: {"lines":[{"jp":"kana/kanji N5","romaji":"","id":"arti Indonesia","hl":"potongan persis di jp yang merupakan kotoba, atau kosong","hlro":"potongan persis di romaji, atau kosong"}],"tip":""}`;
+    let last = "Gagal menghubungi Gemini.";
+    for (const model of AI_MODELS) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": getAiKey(),
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" },
+          }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        last = `(${res.status}) ${ (data.error && data.error.message) || res.statusText }`;
+        if ([404, 429, 500, 503].includes(res.status)) continue;
+        break;
+      }
+      const parts =
+        (((data.candidates || [])[0] || {}).content || {}).parts || [];
+      const out = JSON.parse(
+        parts
+          .filter((x) => !x.thought)
+          .map((x) => x.text || "")
+          .join("")
+      );
+      if (
+        !Array.isArray(out.lines) ||
+        out.lines.length < 2 ||
+        !out.lines.every((l) => l.jp && l.romaji && l.id)
+      )
+        throw new Error("Format jawaban AI tidak sesuai.");
+      return {
+        sig: aiSig(item),
+        lines: out.lines.slice(0, 2),
+        tip: String(out.tip || ""),
+      };
+    }
+    throw new Error(last);
+  }
+
+  async function generateAi(item) {
+    if (aiBusy.has(item.id) || !getAiKey()) return;
+    aiBusy.add(item.id);
+    delete aiErr[item.id];
+    try {
+      const ai = await askGemini(item);
+      await persistList(
+        itemsCache.map((it) =>
+          it.id === item.id ? Object.assign({}, it, { ai }) : it
+        )
+      );
+    } catch (e) {
+      aiErr[item.id] = String((e && e.message) || e);
+    }
+    aiBusy.delete(item.id);
+    const fresh = itemsCache.find((it) => it.id === item.id);
+    if (fresh && detailItemId === item.id) openDetailModal(fresh);
+  }
+
+  const aiBtn = (act, label) =>
+    `<button type="button" class="mk-ai-btn" data-mk-ai="${act}">${label}</button>`;
+
   function chatHtml(item) {
-    const d = buildDialog(item);
-    const w = clean(item.jp);
-    const ro = clean(d.ro) === d.ro ? d.ro : d.ro.replace(/^[-~～]/, "");
+    const ai = item.ai && item.ai.sig === aiSig(item) ? item.ai : null;
+    let status = "";
+    if (!getAiKey()) status = aiBtn("key", "🔑 Pasang API key Gemini");
+    else if (aiErr[item.id])
+      status =
+        `<div class="mk-dm-txt">⚠️ ${esc(aiErr[item.id])}</div>` +
+        aiBtn("redo", "Coba lagi") +
+        aiBtn("key", "🔑 Ganti key");
+    else if (!ai) {
+      status = '<div class="mk-dm-txt">⏳ AI sedang membuat kaiwa…</div>';
+      setTimeout(() => generateAi(item), 0);
+    }
+    if (!ai) return status;
     return (
       '<div class="mk-wa">' +
-      d.lines
+      ai.lines
         .map(
           (l, i) =>
             `<div class="mk-wa-b ${i ? "b" : "a"}"><small>Pembicara ${ i ? "B" : "A" }</small>` +
-            `<div class="mk-wa-jp">${mark( l.jp, w )}</div><div class="mk-wa-ro">${mark(l.ro, ro)}</div>` +
+            `<div class="mk-wa-jp">${mark( l.jp, l.hl )}</div><div class="mk-wa-ro">${mark(l.romaji, l.hlro)}</div>` +
             `<div class="mk-wa-id">${esc(l.id)}</div>` +
             `<button type="button" data-mk-dm-say="${esc( l.jp )}">🔊 Putar</button></div>`
         )
         .join("") +
-      "</div>"
+      "</div>" +
+      (status || aiBtn("redo", "🔄 Buat ulang") + aiBtn("key", "🔑 Ganti key"))
     );
   }
-
-  const TIPS = {
-    どこ: "DOKO → “DOKOh sih barangnya?” Buat nanya tempat.",
-    ここ: "Pola ko-so-a-do: KOko = dekat aku.",
-    そこ: "Pola ko-so-a-do: SOko = dekat lawan bicara.",
-    あそこ: "Pola ko-so-a-do: ASOko = jauh dari kita berdua.",
-    いつ: "ITSU → “ITU kapan?”",
-    なまえ: "NAMAE mirip “NAMA eh”.",
-    わたし: "WATASHI → “WAh, TAS-ku SIh”, punya saya.",
-    めいし: "MEISHI → “Mei, ISI datamu di kartu nama”.",
-    あくしゅ: "AKUSHU → “AKU SHUka salaman”.",
-    すみません: "SUMIMASEN → “SUMI, MAaf ya, SEN-ggol”.",
-    せんせい: "SENSEI, sudah akrab di film bela diri: guru.",
-    がくせい: "GAKU-SEI: GAKU (belajar) + SEI (orang/murid).",
-    しゅみ: "SHUMI → “SUMIngah banget kalau lagi hobi”.",
-  };
-  const KANJI = {
-    名: "nama",
-    刺: "tusuk",
-    握: "genggam",
-    手: "tangan",
-    私: "saya",
-    前: "depan",
-    日: "hari/matahari",
-    本: "asal/buku",
-    学: "belajar",
-    生: "hidup/murid",
-    先: "lebih dulu",
-    校: "sekolah",
-    高: "tinggi",
-    大: "besar",
-    会: "bertemu",
-    社: "perusahaan",
-    員: "anggota",
-    教: "mengajar",
-    師: "ahli",
-    音: "bunyi",
-    楽: "senang",
-    映: "memantulkan",
-    画: "gambar",
-    読: "membaca",
-    書: "tulisan",
-    水: "air",
-    泳: "berenang",
-    旅: "bepergian",
-    行: "pergi",
-    料: "bahan",
-    理: "mengatur",
-    誕: "lahir",
-    何: "apa",
-  };
 
   function tipHtml(item) {
-    const w = clean(item.jp);
-    const mora = w.match(/.[ゃゅょャュョぁぃぅぇぉァィゥェォ]?/g) || [];
-    const hv = Object.values((window.HANA && window.HANA.V) || {}).flat();
-    const row = hv.find((r) => clean(r[1]) === w || r[0] === item.jp);
-    const kanji = Array.from(row ? row[0] : w).filter((c) => KANJI[c]);
-    const tips = [];
-    if (TIPS[w]) tips.push("💡 " + TIPS[w]);
-    if (kanji.length)
-      tips.push(
-        `🈶 ${row ? row[0] : w}: ` +
-          kanji.map((c) => `${c} = ${KANJI[c]}`).join(", ")
-      );
-    if (/^[ァ-ヶー]+$/.test(w))
-      tips.push("🔤 Katakana: kata serapan, cari bunyi Inggris aslinya.");
-    tips.push(
-      `👏 Tepuk tiap suku: ${mora.join(" · ")} (${mora.length} ketukan)`
-    );
-    tips.push(
-      `🎭 Bayangkan adegan “${item.idMean}”, lalu tirukan chat di atas 3x tanpa lihat romaji.`
-    );
+    const ai = item.ai && item.ai.sig === aiSig(item) ? item.ai : null;
     return (
       '<div class="mk-dm-txt">' +
-      tips.map((t) => "<p>" + esc(t) + "</p>").join("") +
+      esc(ai ? ai.tip : "Muncul bersama kaiwa dari AI.") +
       "</div>"
     );
   }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mk-ai]");
+    if (!b) return;
+    const item = itemsCache.find((it) => it.id === detailItemId);
+    if (!item) return;
+    if (b.getAttribute("data-mk-ai") === "key") {
+      const k = window.prompt(
+        "Tempel API key Gemini (hanya disimpan di HP ini):",
+        ""
+      );
+      if (!k || !k.trim()) return;
+      try {
+        localStorage.setItem(AI_KEY, k.trim());
+      } catch (_) {}
+    }
+    delete aiErr[item.id];
+    openDetailModal(item);
+    generateAi(item);
+  });
 
   function openImport() {
     let m = $("mkImportModal");
@@ -1433,7 +1228,7 @@
 
   const autoCss = document.createElement("style");
   autoCss.textContent =
-    ".mk-wa{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:14px;background:#e9dfd3}.mk-wa-b{max-width:88%;padding:8px 12px;border-radius:14px;color:#111b21;text-align:left;box-shadow:0 1px 2px #0003}.mk-wa-b.a{align-self:flex-start;background:#fff;border-top-left-radius:2px}.mk-wa-b.b{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}.mk-wa-b small{font-weight:700;color:#008069}.mk-wa-jp{font-size:16px;font-weight:700}.mk-wa-ro{font-size:12px;font-style:italic;opacity:.75}.mk-wa-id{font-size:13px;margin:3px 0}.mk-wa button{border:0;border-radius:99px;padding:4px 10px;background:#0000000f;color:#111b21;cursor:pointer}.mk-hl{color:#e11d2e}.mk-im-list{max-height:40vh;overflow:auto;text-align:left;margin:6px 0}.mk-im-row{display:flex;gap:10px;align-items:center;padding:6px 0;text-align:left}";
+    ".mk-wa{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:14px;background:#e9dfd3}.mk-wa-b{max-width:88%;padding:8px 12px;border-radius:14px;color:#111b21;text-align:left;box-shadow:0 1px 2px #0003}.mk-wa-b.a{align-self:flex-start;background:#fff;border-top-left-radius:2px}.mk-wa-b.b{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}.mk-wa-b small{font-weight:700;color:#008069}.mk-wa-jp{font-size:16px;font-weight:700}.mk-wa-ro{font-size:12px;font-style:italic;opacity:.75}.mk-wa-id{font-size:13px;margin:3px 0}.mk-wa button{border:0;border-radius:99px;padding:4px 10px;background:#0000000f;color:#111b21;cursor:pointer}.mk-hl{color:#e11d2e}.mk-ai-btn{margin:8px 8px 0 0;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--s);color:inherit;cursor:pointer}.mk-im-list{max-height:40vh;overflow:auto;text-align:left;margin:6px 0}.mk-im-row{display:flex;gap:10px;align-items:center;padding:6px 0;text-align:left}";
   document.head.appendChild(autoCss);
 
   function dmPanel(cls, icon, label, bodyHtml) {
