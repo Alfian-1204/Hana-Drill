@@ -1006,23 +1006,47 @@
       : safe;
   }
 
-  // ===== GEMINI AI (API key disimpan di HP masing-masing, TIDAK di kode) =====
+  // ===== KAIWA HANA (tersimpan permanen di Firebase: kaiwaAI/) =====
   const AI_KEY = "hana_gemini_key";
   const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-  const aiBusy = new Set(),
-    aiErr = {};
+  const kMem = {},
+    kBusy = new Set(),
+    kErr = {};
   const aiSig = (it) => it.jp + "|" + it.idMean;
-  const getAiKey = () => {
+  const kId = (it) =>
+    btoa(unescape(encodeURIComponent(aiSig(it))))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=/g, "");
+  const isOwner = () =>
+    String(getUserLabel()).trim().toLowerCase() === "alfian";
+  const localKey = () => {
     try {
       return localStorage.getItem(AI_KEY) || "";
     } catch (_) {
       return "";
     }
   };
+  const noLabel = (t) =>
+    String(t || "").replace(/^\s*(?:pembicara\s*)?[ABＡＢ]\s*[:：]\s*/i, "");
+  function valid(a) {
+    if (!a || !Array.isArray(a.lines) || a.lines.length < 2) return null;
+    const lines = a.lines
+      .slice(0, 2)
+      .map((l) =>
+        Object.assign({}, l, {
+          jp: noLabel(l.jp),
+          romaji: noLabel(l.romaji),
+          id: noLabel(l.id),
+        })
+      );
+    return lines.every((l) => /[ぁ-んァ-ヶ一-龯]/.test(l.jp))
+      ? Object.assign({}, a, { lines })
+      : null;
+  }
 
-  async function askGemini(item) {
-    const prompt = `Kamu guru bahasa Jepang untuk pemula (JLPT N5) asal Indonesia. Kotoba: "${item.jp}" | bacaan: "${item.reading || "-"}" | arti: "${ item.idMean }" | catatan: "${item.note || "-"}" 1. Buat percakapan 2 baris antara Pembicara A dan B yang natural, masuk akal, saling nyambung, tata bahasa N5, sopan (desu/masu). Kotoba wajib dipakai sesuai artinya, minimal di satu baris. 2. Buat cara mengingat dalam bahasa Indonesia santai: plesetan bunyi atau asosiasi yang menghubungkan BUNYI kotoba dengan ARTINYA, 2-3 kalimat. Jangan mengarang asal-usul kata. Balas HANYA JSON: {"lines":[{"jp":"kana/kanji N5","romaji":"","id":"arti Indonesia","hl":"potongan persis di jp yang merupakan kotoba, atau kosong","hlro":"potongan persis di romaji, atau kosong"}],"tip":""}`;
-    let last = "Gagal menghubungi Gemini.";
+  async function askGemini(item, key) {
+    const prompt = `Kamu guru bahasa Jepang N5 untuk orang Indonesia. Kotoba: "${ item.jp }", bacaan "${item.reading || "-"}", arti "${item.idMean}". Buat percakapan 2 baris yang natural dan nyambung (desu/masu), memakai kotoba sesuai artinya. Field "jp" WAJIB huruf Jepang, tanpa label pembicara. Buat cara mengingat yang sopan (tanpa kata jorok): "bunyi" = kata/frasa Indonesia yang bunyinya mirip kotoba, "tip" = cerita 1-2 kalimat yang menyambungkan bunyi itu ke artinya. Jangan mengarang asal-usul kata. Balas JSON saja: {"lines":[{"jp":"","romaji":"","id":"","hl":"bagian jp berisi kotoba","hlro":"bagian romaji berisi kotoba"}],"bunyi":"","tip":""}`;
     for (const model of AI_MODELS) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -1030,7 +1054,7 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-goog-api-key": getAiKey(),
+            "x-goog-api-key": key,
           },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
@@ -1038,171 +1062,306 @@
           }),
         }
       );
-      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        last = `(${res.status}) ${ (data.error && data.error.message) || res.statusText }`;
         if ([404, 429, 500, 503].includes(res.status)) continue;
-        break;
+        throw new Error(res.status);
       }
-      const parts =
-        (((data.candidates || [])[0] || {}).content || {}).parts || [];
-      const out = JSON.parse(
-        parts
-          .filter((x) => !x.thought)
-          .map((x) => x.text || "")
-          .join("")
-      );
-      if (
-        !Array.isArray(out.lines) ||
-        out.lines.length < 2 ||
-        !out.lines.every((l) => l.jp && l.romaji && l.id)
-      )
-        throw new Error("Format jawaban AI tidak sesuai.");
-      return {
-        sig: aiSig(item),
-        lines: out.lines.slice(0, 2),
-        tip: String(out.tip || ""),
-      };
-    }
-    throw new Error(last);
-  }
-
-  async function generateAi(item) {
-    if (aiBusy.has(item.id) || !getAiKey()) return;
-    aiBusy.add(item.id);
-    delete aiErr[item.id];
-    try {
-      const ai = await askGemini(item);
-      await persistList(
-        itemsCache.map((it) =>
-          it.id === item.id ? Object.assign({}, it, { ai }) : it
+      const data = await res.json();
+      const out = valid(
+        JSON.parse(
+          data.candidates[0].content.parts
+            .filter((x) => !x.thought)
+            .map((x) => x.text || "")
+            .join("")
         )
       );
-    } catch (e) {
-      aiErr[item.id] = String((e && e.message) || e);
+      if (out) return out;
     }
-    aiBusy.delete(item.id);
+    throw new Error("sibuk");
+  }
+
+  async function loadKaiwa(item, redo) {
+    const k = kId(item);
+    if (kBusy.has(k)) return;
+    kBusy.add(k);
+    delete kErr[k];
+    try {
+      let out = null;
+      if (!redo) {
+        out = valid(
+          await fbPathRequest("kaiwaAI/" + k, "GET").catch(() => null)
+        );
+        if (
+          !out &&
+          item.ai &&
+          item.ai.sig === aiSig(item) &&
+          (out = valid(item.ai))
+        )
+          await fbPathRequest("kaiwaAI/" + k, "PUT", out).catch(() => {});
+      }
+      if (!out) {
+        const key =
+          localKey() ||
+          (await fbPathRequest("kaiwaAI/_key", "GET").catch(() => ""));
+        if (!key) throw new Error("nokey");
+        out = await askGemini(item, key);
+        await fbPathRequest("kaiwaAI/" + k, "PUT", out).catch(() =>
+          showToastTooltip(
+            "⚠️ Kaiwa belum tersimpan di Firebase (cek rules).",
+            false
+          )
+        );
+      }
+      kMem[k] = out;
+    } catch (e) {
+      kErr[k] = String(e.message || e);
+    }
+    kBusy.delete(k);
     const fresh = itemsCache.find((it) => it.id === item.id);
     if (fresh && detailItemId === item.id) openDetailModal(fresh);
   }
 
-  const aiBtn = (act, label) =>
-    `<button type="button" class="mk-ai-btn" data-mk-ai="${act}">${label}</button>`;
-
-  function chatHtml(item) {
-    const ai = item.ai && item.ai.sig === aiSig(item) ? item.ai : null;
-    let status = "";
-    if (!getAiKey()) status = aiBtn("key", "🔑 Pasang API key Gemini");
-    else if (aiErr[item.id])
-      status =
-        `<div class="mk-dm-txt">⚠️ ${esc(aiErr[item.id])}</div>` +
-        aiBtn("redo", "Coba lagi") +
-        aiBtn("key", "🔑 Ganti key");
-    else if (!ai) {
-      status = '<div class="mk-dm-txt">⏳ AI sedang membuat kaiwa…</div>';
-      setTimeout(() => generateAi(item), 0);
-    }
-    if (!ai) return status;
-    return (
-      '<div class="mk-wa">' +
-      ai.lines
-        .map(
-          (l, i) =>
-            `<div class="mk-wa-b ${i ? "b" : "a"}"><small>Pembicara ${ i ? "B" : "A" }</small>` +
-            `<div class="mk-wa-jp">${mark( l.jp, l.hl )}</div><div class="mk-wa-ro">${mark(l.romaji, l.hlro)}</div>` +
-            `<div class="mk-wa-id">${esc(l.id)}</div>` +
-            `<button type="button" data-mk-dm-say="${esc( l.jp )}">🔊 Putar</button></div>`
+  function mark(text, key) {
+    const safe = esc(text || "");
+    const k = esc(key || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return k
+      ? safe.replace(
+          new RegExp(k, "gi"),
+          '<b class="mk-hl" data-hx="word">$&</b>'
         )
-        .join("") +
-      "</div>" +
-      (status || aiBtn("redo", "🔄 Buat ulang") + aiBtn("key", "🔑 Ganti key"))
-    );
+      : safe;
   }
 
-  function tipHtml(item) {
-    const ai = item.ai && item.ai.sig === aiSig(item) ? item.ai : null;
+  const btnH = (act, label, cls) =>
+    `<button type="button" class="hx-btn ${ cls || "" }" data-hx="${act}">${label}</button>`;
+
+  function kaiwaHtml(item) {
+    const k = kId(item),
+      a = kMem[k],
+      err = kErr[k];
+    if (!a && !err) {
+      setTimeout(() => loadKaiwa(item), 0);
+    }
+    if (kBusy.has(k) || (!a && !err))
+      return '<div class="hx-load"><i>🌸</i><p>Hana sedang memproses kaiwa…</p><div><span></span><span></span><span></span></div></div>';
+    if (err === "nokey")
+      return `<div class="hx-load"><i>🔒</i><p>${ isOwner() ? "Kunci Hana belum dipasang. Pasang lewat tombol Setelan Hana di Kotoba Saya." : "Hana belum bisa membuat kaiwa karena Alfian belum mengizinkan." }</p></div>`;
+    if (!a)
+      return (
+        '<div class="hx-load"><i>🥀</i><p>Hana belum berhasil membuat kaiwa.</p>' +
+        btnH("redo", "Coba lagi") +
+        "</div>"
+      );
     return (
-      '<div class="mk-dm-txt">' +
-      esc(ai ? ai.tip : "Muncul bersama kaiwa dari AI.") +
+      '<div class="hx-chat">' +
+      a.lines
+        .map(
+          (l, i) =>
+            `<div class="hx-row ${i ? "b" : "a"}"><span class="hx-ava">${ i ? "👩" : "🧑" }</span><div class="hx-bub" data-hx="say" data-i="${i}"><div class="hx-jp">${mark( l.jp, l.hl )}</div><div class="hx-ro">${mark( l.romaji, l.hlro )}</div><div class="hx-id">${esc( l.id )}</div><small>🔊 ketuk untuk dengar</small></div></div>`
+        )
+        .join("") +
+      '</div><div class="hx-bar">' +
+      btnH("all", "▶ Putar semua", "pri") +
+      btnH("hide", "👁 Arti") +
+      btnH("redo", "🔄 Ulang") +
       "</div>"
     );
   }
 
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-mk-ai]");
-    if (!b) return;
-    const item = itemsCache.find((it) => it.id === detailItemId);
+  function openDetailModal(item) {
     if (!item) return;
-    if (b.getAttribute("data-mk-ai") === "key") {
-      const k = window.prompt(
-        "Tempel API key Gemini (hanya disimpan di HP ini):",
-        ""
-      );
-      if (!k || !k.trim()) return;
-      try {
-        localStorage.setItem(AI_KEY, k.trim());
-      } catch (_) {}
-    }
-    delete aiErr[item.id];
-    openDetailModal(item);
-    generateAi(item);
-  });
+    detailItemId = item.id;
+    const modal = ensureDetailModal(),
+      card = $("mkDmCard"),
+      a = kMem[kId(item)];
+    const extra = [item.note, item.giftNote]
+      .filter(Boolean)
+      .map((t) => `<p class="hx-note">📝 ${esc(t)}</p>`)
+      .join("");
+    card.innerHTML =
+      `<div class="hx-hero"><span class="hx-wm">語</span><small>✦ KOTOBA HARI INI ✦</small><h2>${esc( item.jp )}</h2>` +
+      (item.reading ? `<em>${esc(item.reading)}</em>` : "") +
+      `<p>${esc(item.idMean)}</p><div><span>${esc(getItemIcon(item))} ${esc( getItemTagName(item) )}</span>${btnH("word", "🔊 Dengar")}</div></div>` +
+      `<div class="hx-body"><h4>💬 Kaiwa</h4>${kaiwaHtml(item)}` +
+      (a
+        ? `<h4>💡 Cara Mengingat</h4><div class="hx-memo"><div class="hx-eq"><b>${esc( a.bunyi || item.reading || item.jp )}</b><i>➜</i><b>${esc(item.idMean)}</b></div><p>${esc( a.tip )}</p></div>`
+        : "") +
+      extra +
+      "</div>";
+    modal.classList.add("open");
+  }
 
-  function openImport() {
-    let m = $("mkImportModal");
+  function playLines(lines, from) {
+    try {
+      speechSynthesis.cancel();
+      lines.forEach((l, n) => {
+        const u = new SpeechSynthesisUtterance(l.jp);
+        u.lang = "ja-JP";
+        u.rate = 0.9;
+        const el = () =>
+          document.querySelector(`.hx-bub[data-i="${from + n}"]`);
+        u.onstart = () => el() && el().classList.add("talk");
+        u.onend = () => el() && el().classList.remove("talk");
+        speechSynthesis.speak(u);
+      });
+    } catch (_) {}
+  }
+
+  function sheet(id, html) {
+    let m = $(id);
     if (!m) {
       m = document.createElement("div");
-      m.id = "mkImportModal";
+      m.id = id;
       m.className = "modal-shade";
       m.style.zIndex = "10007";
+      m.onclick = (e) => e.target === m && m.classList.remove("open");
       document.body.appendChild(m);
     }
-    const opts = lessonNums()
-      .map((n) => `<option value="${n}">Lesson ${n}</option>`)
-      .join("");
-    m.innerHTML = `<div class="modal-card"><h3>📥 Ambil dari Kotoba List</h3><select class="ainput" id="mkImL">${opts}</select><select class="ainput" id="mkImG"></select><label class="mk-im-row"><input type="checkbox" id="mkImAll"> <b>Pilih semua</b></label><div class="mk-im-list" id="mkImList"></div><button type="button" class="mk-submit" id="mkImAdd">Tambahkan</button><button type="button" class="modal-stay" id="mkImX">Tutup</button></div>`;
-    let words = [],
-      shown = [];
-    const have = () => new Set(itemsCache.map((it) => clean(it.jp)));
-    const list = () => {
-      const g = $("mkImG").value,
-        owned = have();
-      shown = words.filter((x) => !g || x.group === g);
-      $("mkImAll").checked = false;
-      $("mkImList").innerHTML =
-        shown
-          .map(
-            (x, i) =>
-              `<label class="mk-im-row"><input type="checkbox" value="${i}" ${ owned.has(clean(x.jp)) ? "disabled" : "" }> <span><b>${esc(x.jp)}</b> ${esc(x.reading)}<br><small>${esc( x.idMean )}${ owned.has(clean(x.jp)) ? " · sudah ada" : "" }</small></span></label>`
-          )
-          .join("") || "Belum ada kotoba di lesson ini.";
+    m.innerHTML = `<div class="hx-sheet">${html}</div>`;
+    m.classList.add("open");
+    return m;
+  }
+
+  async function openKey() {
+    if (!isOwner()) return;
+    const shared = await fbPathRequest("kaiwaAI/_key", "GET").catch(() => "");
+    const m = sheet(
+      "hxKey",
+      `<h3>🔑 Setelan Hana</h3><input type="password" class="hx-inp" id="hxKeyInp" placeholder="API key Gemini" value="${esc( localKey() || shared || "" )}"><label class="hx-pick"><input type="checkbox" id="hxShare" ${ shared ? "checked" : "" }><span><b>Izinkan akun lain</b><small>Key disimpan di Firebase dan bisa dibaca siapa pun yang tahu alamat database. Pakai key gratis tanpa billing.</small></span></label><div class="hx-bar">${btnH( "close", "Tutup" )}<button type="button" class="hx-btn pri" id="hxKeySave">Simpan</button></div>`
+    );
+    $("hxKeySave").onclick = async () => {
+      const v = $("hxKeyInp").value.trim();
+      try {
+        localStorage.setItem(AI_KEY, v);
+      } catch (_) {}
+      try {
+        await fbPathRequest(
+          "kaiwaAI/_key",
+          "PUT",
+          $("hxShare").checked ? v : ""
+        );
+        m.classList.remove("open");
+        showToastTooltip("✅ Setelan Hana tersimpan", true);
+      } catch (_) {
+        showToastTooltip("⚠️ Gagal simpan ke Firebase.", false);
+      }
     };
-    const lesson = () => {
-      words = lessonWords($("mkImL").value);
-      $("mkImG").innerHTML =
-        '<option value="">Semua materi</option>' +
-        Array.from(new Set(words.map((x) => x.group)))
-          .map((g) => `<option value="${esc(g)}">${esc(g)}</option>`)
-          .join("");
-      list();
+  }
+
+  async function openBulk() {
+    const users = await fetchRegisteredUsers();
+    const tags = Array.from(new Set(itemsCache.map(getItemTagName)));
+    const radios = (name, arr) =>
+      `<div class="hx-chips">${arr .map( (x, i) => `<label><input type="radio" name="${name}" value="${esc(x[0])}" ${ i ? "" : "checked" }><span>${esc(x[1])}</span></label>` ) .join("")}</div>`;
+    const m = sheet(
+      "hxBulk",
+      `<h3>🎁 Kirim Massal</h3><h4>Pilih tag</h4>${radios( "hxt", tags.map((t) => [ t, `${t} · ${itemsCache.filter((i) => getItemTagName(i) === t).length}`, ]) )}<h4>Kirim ke</h4>${ users.length ? radios( "hxu", users.map((u) => [u.key, u.avatar + " " + u.name]) ) : "<p>Belum ada user lain.</p>" }<div class="hx-bar">${btnH( "close", "Tutup" )}<button type="button" class="hx-btn pri" id="hxSend">Kirim</button></div>`
+    );
+    $("hxSend").onclick = async () => {
+      const t = m.querySelector('[name="hxt"]:checked'),
+        uk = m.querySelector('[name="hxu"]:checked');
+      const to = uk && users.find((u) => u.key === uk.value);
+      if (!t || !to) return;
+      const data = {};
+      itemsCache
+        .filter((i) => getItemTagName(i) === t.value)
+        .forEach((it, n) => {
+          const giftId = "g_" + Date.now() + "_" + n;
+          data[giftId] = {
+            giftId,
+            jp: it.jp,
+            reading: it.reading || "",
+            source: it.source || "Lainnya",
+            sourceIcon: getItemIcon(it),
+            idMean: it.idMean,
+            note: it.note || "",
+            example: it.example || "",
+            mnemonic: it.mnemonic || "",
+            giftNote: "",
+            fromKey: getUserKey(),
+            fromName: getUserLabel(),
+            toKey: to.key,
+            toName: to.name,
+            sentAt: Date.now(),
+          };
+        });
+      $("hxSend").disabled = true;
+      try {
+        await fbPathRequest(
+          "kotobaGifts/" + encodeURIComponent(to.key),
+          "PATCH",
+          data
+        );
+        m.classList.remove("open");
+        showToastTooltip(
+          `🎁 ${Object.keys(data).length} kotoba dikirim ke ${to.name}!`,
+          true
+        );
+      } catch (_) {
+        $("hxSend").disabled = false;
+        showToastTooltip("⚠️ Gagal mengirim. Cek koneksi.", false);
+      }
     };
-    $("mkImL").onchange = lesson;
-    $("mkImG").onchange = list;
-    $("mkImAll").onchange = (e) =>
-      m
-        .querySelectorAll("#mkImList input:not(:disabled)")
-        .forEach((c) => (c.checked = e.target.checked));
-    $("mkImX").onclick = () => m.classList.remove("open");
-    $("mkImAdd").onclick = async () => {
-      const picked = Array.from(
-        m.querySelectorAll("#mkImList input:checked")
-      ).map((c, i) => {
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-hx]");
+    if (!b) return;
+    const act = b.getAttribute("data-hx");
+    if (act === "close")
+      return b.closest(".modal-shade").classList.remove("open");
+    if (act === "manage") return openTagSheet(null, null);
+    if (act === "bulk") return openBulk();
+    if (act === "key") return openKey();
+    const item = itemsCache.find((it) => it.id === detailItemId);
+    if (!item) return;
+    const a = kMem[kId(item)];
+    if (act === "word") speakWord(item.jp);
+    else if (act === "say") playLines([a.lines[+b.dataset.i]], +b.dataset.i);
+    else if (act === "all") playLines(a.lines, 0);
+    else if (act === "hide") $("mkDmCard").classList.toggle("hx-noid");
+    else if (act === "redo") {
+      delete kMem[kId(item)];
+      loadKaiwa(item, true);
+      openDetailModal(item);
+    }
+  });
+
+  function openImport(lesson, group) {
+    const nums = lessonNums();
+    lesson = lesson || nums[0];
+    const words = lessonWords(lesson),
+      owned = new Set(itemsCache.map((it) => clean(it.jp)));
+    const shown = words.filter((x) => !group || x.group === group);
+    const chips = (cls, arr, cur) =>
+      `<div class="hx-scroll ${cls}">${arr .map( (x) => `<button type="button" class="hx-btn ${ x[0] === cur ? "pri" : "" }" data-v="${esc(x[0])}">${esc(x[1])}</button>` ) .join("")}</div>`;
+    const m = sheet(
+      "hxImport",
+      `<h3>📥 Ambil dari Kotoba List</h3>${chips( "les", nums.map((n) => [n, "Lesson " + n]), lesson )}${chips( "grp", [["", "Semua materi"]].concat( Array.from(new Set(words.map((x) => x.group))).map((g) => [g, g]) ), group || "" )}<label class="hx-pick all"><input type="checkbox" id="hxAll"><span><b>Pilih semua</b></span></label><div class="hx-list">${shown .map( (x, i) => `<label class="hx-pick"><input type="checkbox" class="w" value="${i}" ${ owned.has(clean(x.jp)) ? "disabled" : "" }><span><b>${esc(x.jp)} <em>${esc(x.reading)}</em></b><small>${esc( x.idMean )}${ owned.has(clean(x.jp)) ? " · ✓ sudah ada" : "" }</small></span></label>` ) .join("")}</div><div class="hx-bar">${btnH( "close", "Tutup" )}<button type="button" class="hx-btn pri" id="hxAdd">Tambahkan</button></div>`
+    );
+    m.querySelector(".les").onclick = (e) =>
+      e.target.dataset.v && openImport(e.target.dataset.v);
+    m.querySelector(".grp").onclick = (e) =>
+      e.target.dataset.v !== undefined &&
+      openImport(lesson, e.target.dataset.v);
+    const picked = () => Array.from(m.querySelectorAll(".w:checked"));
+    m.onchange = (e) => {
+      if (e.target.id === "hxAll")
+        m.querySelectorAll(".w:not(:disabled)").forEach(
+          (c) => (c.checked = e.target.checked)
+        );
+      $("hxAdd").textContent = picked().length
+        ? `Tambahkan (${picked().length})`
+        : "Tambahkan";
+    };
+    $("hxAdd").onclick = async () => {
+      const add = picked().map((c, i) => {
         const x = shown[+c.value];
         return {
           id: "kw_" + Date.now() + "_" + i,
           jp: x.jp,
           reading: x.reading,
-          source: "Lesson " + $("mkImL").value,
+          source: "Lesson " + lesson,
           sourceIcon: "🌸",
           idMean: x.idMean,
           note: "",
@@ -1211,16 +1370,11 @@
           createdAt: Date.now(),
         };
       });
-      if (!picked.length) return;
+      if (!add.length) return;
       m.classList.remove("open");
-      await persistList([...picked, ...itemsCache]);
-      showToastTooltip(
-        `🌸 ${picked.length} kotoba ditambahkan ke Kotoba Saya!`,
-        true
-      );
+      await persistList([...add, ...itemsCache]);
+      showToastTooltip(`🌸 ${add.length} kotoba ditambahkan!`, true);
     };
-    lesson();
-    m.classList.add("open");
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("#mkImport")) openImport();
@@ -1228,7 +1382,7 @@
 
   const autoCss = document.createElement("style");
   autoCss.textContent =
-    ".mk-wa{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:14px;background:#e9dfd3}.mk-wa-b{max-width:88%;padding:8px 12px;border-radius:14px;color:#111b21;text-align:left;box-shadow:0 1px 2px #0003}.mk-wa-b.a{align-self:flex-start;background:#fff;border-top-left-radius:2px}.mk-wa-b.b{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}.mk-wa-b small{font-weight:700;color:#008069}.mk-wa-jp{font-size:16px;font-weight:700}.mk-wa-ro{font-size:12px;font-style:italic;opacity:.75}.mk-wa-id{font-size:13px;margin:3px 0}.mk-wa button{border:0;border-radius:99px;padding:4px 10px;background:#0000000f;color:#111b21;cursor:pointer}.mk-hl{color:#e11d2e}.mk-ai-btn{margin:8px 8px 0 0;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--s);color:inherit;cursor:pointer}.mk-im-list{max-height:40vh;overflow:auto;text-align:left;margin:6px 0}.mk-im-row{display:flex;gap:10px;align-items:center;padding:6px 0;text-align:left}";
+    ".mk-dm-card{padding:0!important}.mk-hl{color:#e11d48;background:linear-gradient(transparent 55%,#fecdd3 55%);cursor:pointer}.hx-hero{position:relative;overflow:hidden;text-align:center;padding:26px 18px 20px;color:#fff;background:linear-gradient(145deg,#1e2a47,#4c5f8c 60%,#c2668a)}.hx-hero h2{font-size:46px;margin:8px 0 0;color:#fff}.hx-hero em{display:block;opacity:.8}.hx-hero p{font-size:18px;font-weight:700;margin:6px 0 12px}.hx-hero small{letter-spacing:3px;font-size:10px}.hx-hero div{display:flex;gap:8px;justify-content:center;align-items:center}.hx-hero div span,.hx-hero .hx-btn{background:#ffffff26;color:#fff;border:1px solid #fff5;border-radius:99px;padding:7px 13px}.hx-wm{position:absolute;right:-10px;bottom:-30px;font-size:140px;opacity:.09}.hx-body{padding:4px 14px 20px;text-align:left}.hx-row{display:flex;gap:7px;margin:10px 0;animation:hxin .45s both}.hx-row.b{flex-direction:row-reverse;animation-delay:.35s}.hx-ava{font-size:26px}.hx-bub{max-width:82%;padding:10px 13px;border-radius:4px 18px 18px 18px;background:#fff;color:#111b21;box-shadow:0 4px 14px #0002;cursor:pointer;transition:transform .15s}.b .hx-bub{background:#d9fdd3;border-radius:18px 4px 18px 18px}.hx-bub:active{transform:scale(.97)}.hx-bub.talk{outline:3px solid #25d366;transform:scale(1.02)}.hx-jp{font-size:17px;font-weight:700}.hx-ro,.hx-bub small{font-size:12px;opacity:.65}.hx-id{font-size:13px}.hx-noid .hx-id{filter:blur(5px)}.hx-load{text-align:center;padding:18px}.hx-load i{display:inline-block;font-size:34px;font-style:normal;animation:hxspin 2s linear infinite}.hx-load i+p{font-weight:700}.hx-load span{display:inline-block;width:9px;height:9px;margin:3px;border-radius:50%;background:#e879a0;animation:hxdot .9s infinite alternate}.hx-load span:nth-child(2){animation-delay:.3s}.hx-load span:nth-child(3){animation-delay:.6s}.hx-memo{border-radius:18px;padding:14px;background:#fff6cf;color:#3b2f0b;transform:rotate(-.6deg);box-shadow:0 6px 16px #0002}.hx-eq{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center}.hx-eq b{background:#fff;border-radius:12px;padding:8px 12px}.hx-eq i{font-size:22px;font-style:normal}.hx-note{font-size:13px}.hx-sheet{width:min(440px,94vw);max-height:86vh;overflow:auto;padding:18px;border-radius:26px;background:var(--s,#fff);color:inherit;text-align:left}.hx-sheet h3{margin:0 0 10px;text-align:center}.hx-btn{border:1px solid var(--line,#ccd);background:var(--s,#fff);color:inherit;border-radius:14px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}.hx-btn.pri,.mk-duo button.pri{background:linear-gradient(135deg,#3d5370,#63789c);color:#fff;border:0}.hx-bar{display:flex;gap:8px;margin-top:12px}.hx-bar>*{flex:1}.hx-scroll{display:flex;gap:7px;overflow-x:auto;padding:4px 0}.hx-scroll button{white-space:nowrap;font-size:12px}.hx-list{max-height:36vh;overflow:auto}.hx-pick{display:flex;gap:11px;align-items:center;padding:10px 12px;margin:6px 0;border:1.5px solid var(--line,#ccd);border-radius:16px}.hx-pick input,.hx-chips input{accent-color:#3d5370;width:20px;height:20px;flex:none}.hx-pick:has(:checked){border-color:#3d5370;background:#3d537018}.hx-pick:has(:disabled){opacity:.5}.hx-pick small{display:block}.hx-inp{width:100%;box-sizing:border-box;padding:12px;border-radius:14px;border:1.5px solid var(--line,#ccd);background:transparent;color:inherit}.hx-chips{display:flex;flex-wrap:wrap;gap:7px}.hx-chips input{position:absolute;opacity:0}.hx-chips span{display:block;padding:9px 13px;border-radius:99px;border:1.5px solid var(--line,#ccd)}.hx-chips :checked+span{background:#3d5370;color:#fff}.mk-duo,.mk-tools{display:flex;gap:10px;margin-top:10px}.mk-duo button,.mk-tools button{flex:1;padding:12px 8px;font-size:13px}.mk-tools{margin:0 0 10px}.mk-hgrid{grid-auto-rows:auto!important}.mk-item{min-height:0!important;height:auto!important}.mk-learn{align-self:flex-end;margin:8px 0 0 auto;display:block;border:0;border-radius:99px;padding:7px 14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3d5370,#c2668a);cursor:pointer}.mk-tagbox-hint{font-weight:800!important}@keyframes hxin{from{opacity:0;transform:translateY(12px)}}@keyframes hxspin{to{transform:rotate(360deg)}}@keyframes hxdot{to{transform:translateY(-8px);opacity:.4}}";
   document.head.appendChild(autoCss);
 
   function dmPanel(cls, icon, label, bodyHtml) {
@@ -1281,103 +1435,6 @@
     });
 
     return modal;
-  }
-
-  function openDetailModal(item) {
-    if (!item) return;
-    detailItemId = item.id;
-    const modal = ensureDetailModal();
-    const card = $("mkDmCard");
-    if (!card) return;
-
-    const tagName = getItemTagName(item);
-    const tagIcon = getItemIcon(item);
-    const note = String(item.note || "").trim();
-    const example = String(item.example || "").trim();
-    const mnemonic = String(item.mnemonic || "").trim();
-    const giftNote = String(item.giftNote || "").trim();
-
-    const panels = [];
-    if (note) {
-      panels.push(
-        dmPanel(
-          "p-note",
-          "💬",
-          "KONTEKS &amp; CATATAN",
-          '<div class="mk-dm-txt">' + esc(note) + "</div>"
-        )
-      );
-    }
-    panels.push(dmPanel("p-kaiwa", "🗣️", "ILUSTRASI KAIWA", chatHtml(item)));
-    if (example) {
-      panels.push(
-        dmPanel(
-          "p-kaiwa",
-          "🗣️",
-          "KAIWA BUATANMU",
-          '<div class="mk-dm-dialog">' + exampleHtml(example) + "</div>"
-        )
-      );
-    }
-    panels.push(dmPanel("p-ingat", "💡", "CARA MENGINGAT", tipHtml(item)));
-    if (mnemonic) {
-      panels.push(
-        dmPanel(
-          "p-ingat",
-          "💡",
-          "CATATAN INGATANMU",
-          '<div class="mk-dm-txt">' + esc(mnemonic) + "</div>"
-        )
-      );
-    }
-    if (giftNote) {
-      panels.push(
-        dmPanel(
-          "p-gift",
-          "💌",
-          "PESAN KIRIMAN",
-          '<div class="mk-dm-txt">' + esc(giftNote) + "</div>"
-        )
-      );
-    }
-    card.innerHTML =
-      '<div class="mk-dm-pat" aria-hidden="true">' +
-      seigaihaSvg() +
-      "</div>" +
-      '<div class="mk-dm-head">' +
-      '<div class="mk-dm-eyebrow">KOTOBA YANG DIBAHAS · 語彙</div>' +
-      '<div class="mk-dm-jprow"><span class="mk-dm-jp">' +
-      esc(item.jp) +
-      "</span>" +
-      (item.reading
-        ? '<span class="mk-dm-read">(' + esc(item.reading) + ")</span>"
-        : "") +
-      "</div>" +
-      '<div class="mk-dm-mean">' +
-      esc(item.idMean) +
-      "</div>" +
-      '<div class="mk-dm-chips">' +
-      '<span class="mk-dm-chip fill"><span class="mk-dm-chip-ico">' +
-      esc(tagIcon) +
-      "</span><span>" +
-      esc(tagName) +
-      "</span></span>" +
-      '<button type="button" class="mk-dm-chip line" data-mk-dm-say="' +
-      esc(item.jp) +
-      '">🔊 Dengar</button>' +
-      "</div>" +
-      (item.isGifted && item.fromName
-        ? '<div class="mk-dm-from">🎁 Kiriman dari ' +
-          esc(item.fromName) +
-          "</div>"
-        : "") +
-      "</div>" +
-      '<div class="mk-dm-body">' +
-      panels.join("") +
-      "</div>";
-
-    card.scrollTop = 0;
-    modal.classList.add("open");
   }
 
   function closeDetailModal() {
@@ -2229,17 +2286,11 @@
       '<span class="mk-stat-pill">🏷️ ' +
       tagList.length +
       " tag</span>" +
-      (top
-        ? '<span class="mk-stat-pill">' +
-          esc(top.icon) +
-          " " +
-          esc(top.name) +
-          ": " +
-          top.count +
-          "</span>"
+      (isOwner()
+        ? '<button type="button" class="mk-stat-pill" data-hx="key">⚙️ Setelan Hana</button>'
         : "") +
       "</div>" +
-      '<button type="button" class="mk-quiz-btn" id="mkOpenSpotBtn">🎲 Latihan Acak</button>';
+      '<div class="mk-duo"><button type="button" class="hx-btn" id="mkImport">📥 Kotoba List</button><button type="button" class="hx-btn pri" id="mkOpenSpotBtn">🎲 Latihan Acak</button></div>';
 
     const btn = $("mkOpenSpotBtn");
     if (btn) {
@@ -2285,7 +2336,6 @@
       '<div id="mkStatsStrip" class="mk-stats-strip"></div>' +
       "</div>" +
       '<div id="mkSpotlight" class="mk-spot-card" style="display:none;"></div>' +
-      '<button type="button" class="mk-submit" id="mkImport" style="margin-bottom:12px">📥 Ambil dari Kotoba List</button>' +
       '<form id="mkForm" class="mk-form-card">' +
       '<div class="mk-form-top">' +
       '<div class="mk-form-title">✨ Catat Kotoba Baru</div>' +
@@ -2313,7 +2363,7 @@
       '<div class="mk-tagbox">' +
       '<div class="mk-tagbox-top">' +
       '<span class="mk-tagbox-lbl">🏷️ TAG KOTOBA · タグ</span>' +
-      '<span class="mk-tagbox-hint">tulis bebas</span>' +
+      '<span class="mk-tagbox-hint">Tulis Bebas</span>' +
       "</div>" +
       '<div class="mk-tag-row">' +
       '<button type="button" class="mk-tag-ico-btn" id="mkTagIconBtn" title="Pilih ikon tag">' +
@@ -2325,12 +2375,7 @@
       '<div class="mk-tag-quick" id="mkTagQuick"></div>' +
       "</div>" +
       '<input type="text" id="mkId" class="mk-inp" placeholder="Arti Indonesia (cth: pemicu)" required>' +
-      '<label class="mk-fld-lbl" for="mkNote">💬 KONTEKS & CATATAN</label>' +
-      '<textarea id="mkNote" class="mk-ta" rows="3" placeholder="Nuansa pemakaian, kapan dipakai, lawan bicara (opsional)…"></textarea>' +
-      '<label class="mk-fld-lbl" for="mkExample">🗣️ CONTOH ILUSTRASI KAIWA</label>' +
-      '<textarea id="mkExample" class="mk-ta" rows="3" placeholder="Contoh percakapan, satu baris per ucapan. Format dialog: A: … lalu B: … (opsional)"></textarea>' +
-      '<label class="mk-fld-lbl" for="mkMnemonic">💡 CARA MENGINGAT</label>' +
-      '<textarea id="mkMnemonic" class="mk-ta" rows="2" placeholder="Jembatan keledai, plesetan, atau asosiasi biar gampang ingat (opsional)…"></textarea>' +
+      '<input type="hidden" id="mkNote"><input type="hidden" id="mkExample"><input type="hidden" id="mkMnemonic">' +
       '<button type="submit" class="mk-submit">Simpan ke Kotoba Saya 🌸</button>' +
       "</div>" +
       "</form>" +
@@ -2341,8 +2386,9 @@
       "</div>" +
       '<div id="mkFilters" class="mk-filter-bar"></div>' +
       "</div>" +
+      '<div class="mk-tools"><button type="button" class="hx-btn" data-hx="manage">⚙️ Kelola Tag</button><button type="button" class="hx-btn pri" data-hx="bulk">🎁 Kirim Massal</button></div>' +
       '<div id="mkScrollHint" class="mk-scroll-hint" style="display:none;">' +
-      "<span>↔ Geser kiri / kanan · Tap kartu untuk detail</span>" +
+      "<span>↔ Geser kiri / kanan · Tekan Pelajari untuk detail</span>" +
       '<span id="mkFilteredCount"></span>' +
       "</div>" +
       '<div id="mkList" class="mk-hgrid"></div>';
@@ -2667,9 +2713,7 @@
               "</button>"
           )
           .join("") +
-        '<button type="button" class="mk-chip mk-chip-manage" data-mk-manage="1" title="Hapus / kelola tag">' +
-        '<span class="mk-chip-ico">⚙️</span><span>Kelola Tag</span>' +
-        "</button>"
+        ""
     );
 
     // Pilihan cepat tag di form
@@ -2813,10 +2857,6 @@
         return (
           '<div class="mk-item' +
           (it.isGifted ? " gifted" : "") +
-          '" data-mk-open="' +
-          esc(it.id) +
-          '" role="button" tabindex="0" aria-label="Buka detail kotoba ' +
-          esc(it.jp) +
           '">' +
           giftBadgeHtml +
           '<div class="mk-item-bar">' +
@@ -2851,6 +2891,9 @@
           '<div class="mk-mean">' +
           esc(it.idMean) +
           "</div>" +
+          '<button type="button" class="mk-learn" data-mk-open="' +
+          esc(it.id) +
+          '">Pelajari →</button>' +
           "</div>"
         );
       })
