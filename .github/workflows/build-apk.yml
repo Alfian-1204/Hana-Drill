@@ -1,0 +1,754 @@
+name: Build APK Hana Bunpou
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buat proyek Android
+        run: |
+          set -e
+          mkdir -p android/app
+          cat > android/app/build.gradle.kts <<'HANA_EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.alfian.hanabunpou"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.alfian.hanabunpou"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              signingConfigs {
+                  create("hana") {
+                      storeFile = file("hana.keystore")
+                      storePassword = "hanabunpou"
+                      keyAlias = "hana"
+                      keyPassword = "hanabunpou"
+                  }
+              }
+
+              buildTypes {
+                  getByName("release") {
+                      isMinifyEnabled = false
+                      signingConfig = signingConfigs.getByName("hana")
+                  }
+              }
+
+              lint {
+                  checkReleaseBuilds = false
+                  abortOnError = false
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          HANA_EOF
+          mkdir -p android/app/src/main
+          cat > android/app/src/main/AndroidManifest.xml <<'HANA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+              <application
+                  android:allowBackup="false"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode|density">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <service
+                      android:name=".BubbleService"
+                      android:exported="false"
+                      android:foregroundServiceType="specialUse">
+                      <property
+                          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                          android:value="floating_bubble" />
+                  </service>
+              </application>
+          </manifest>
+          HANA_EOF
+          mkdir -p android/app/src/main/java/com/alfian/hanabunpou
+          cat > android/app/src/main/java/com/alfian/hanabunpou/BookView.kt <<'HANA_EOF'
+          package com.alfian.hanabunpou
+
+          import android.content.Context
+          import android.graphics.Canvas
+          import android.graphics.LinearGradient
+          import android.graphics.Paint
+          import android.graphics.Path
+          import android.graphics.RectF
+          import android.graphics.Shader
+          import android.graphics.Typeface
+          import android.view.View
+
+          /** Gambar buku "Catatan Bunpou" (sama bentuknya dengan tombol di beranda Hana Drill). */
+          class BookView(ctx: Context) : View(ctx) {
+
+              private val d = ctx.resources.displayMetrics.density
+              private val s = 62f * d / 82f
+              private val pad = 6f * d
+              val wPx = (82f * s + 2f * pad).toInt()
+              val hPx = (116f * s + 2f * pad).toInt()
+              private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+              init {
+                  setLayerType(LAYER_TYPE_SOFTWARE, null)
+              }
+
+              override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                  setMeasuredDimension(wPx, hPx)
+              }
+
+              override fun onDraw(c: Canvas) {
+                  c.save()
+                  c.translate(pad, pad)
+                  c.scale(s, s)
+
+                  // sampul belakang
+                  p.reset(); p.isAntiAlias = true
+                  p.color = 0xFF9E3768.toInt()
+                  p.setShadowLayer(10f, 0f, 4f, 0x66000000)
+                  c.drawRoundRect(RectF(4f, 5f, 82f, 108f), 7f, 7f, p)
+                  p.clearShadowLayer()
+
+                  // tumpukan halaman
+                  p.color = 0xFFFFFDF6.toInt()
+                  c.drawRoundRect(RectF(8f, 6f, 79f, 105f), 4f, 4f, p)
+                  p.color = 0xFFCFC8B8.toInt()
+                  for (i in 0..3) {
+                      val x = 72f + i * 2f
+                      c.drawRect(x, 8f, x + 0.8f, 103f, p)
+                  }
+                  for (i in 0..3) {
+                      val y = 97f + i * 2.2f
+                      c.drawRect(14f, y, 76f, y + 0.8f, p)
+                  }
+
+                  // pita pembatas
+                  val ribbon = Path()
+                  ribbon.moveTo(55f, 92f); ribbon.lineTo(65f, 92f); ribbon.lineTo(65f, 114f)
+                  ribbon.lineTo(60f, 108f); ribbon.lineTo(55f, 114f); ribbon.close()
+                  p.color = 0xFFD2434F.toInt()
+                  c.drawPath(ribbon, p)
+
+                  // sampul depan
+                  p.shader = LinearGradient(
+                      0f, 0f, 74f, 99f,
+                      intArrayOf(0xFFE98FB6.toInt(), 0xFFD94F8A.toInt(), 0xFFA83A68.toInt()),
+                      floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
+                  )
+                  c.drawRoundRect(RectF(0f, 0f, 74f, 99f), 6f, 6f, p)
+                  p.shader = null
+
+                  // punggung buku
+                  p.color = 0x40000000
+                  c.save(); c.clipRect(0f, 0f, 13f, 99f)
+                  c.drawRoundRect(RectF(0f, 0f, 74f, 99f), 6f, 6f, p)
+                  c.restore()
+                  p.color = 0x33FFFFFF
+                  c.drawRect(11f, 0f, 12f, 99f, p)
+
+                  // garis emas
+                  p.style = Paint.Style.STROKE; p.strokeWidth = 1f
+                  p.color = 0xD9F5D482.toInt()
+                  c.drawRoundRect(RectF(16f, 4f, 70f, 95f), 4f, 4f, p)
+                  p.style = Paint.Style.FILL
+
+                  // label judul
+                  p.color = 0xFFFFFFFF.toInt()
+                  p.setShadowLayer(3f, 0f, 1f, 0x40000000)
+                  c.drawRoundRect(RectF(19f, 16f, 67f, 75f), 4f, 4f, p)
+                  p.clearShadowLayer()
+
+                  p.textAlign = Paint.Align.CENTER
+                  p.typeface = Typeface.DEFAULT_BOLD
+                  p.color = 0xFFD94F8A.toInt(); p.textSize = 10f
+                  c.drawText("文法", 43f, 33f, p)
+                  p.color = 0xFF33253A.toInt(); p.textSize = 10.5f
+                  c.drawText("Catatan", 43f, 49f, p)
+                  c.drawText("Bunpou", 43f, 62f, p)
+
+                  c.restore()
+              }
+          }
+          HANA_EOF
+          mkdir -p android/app/src/main/java/com/alfian/hanabunpou
+          cat > android/app/src/main/java/com/alfian/hanabunpou/BubbleService.kt <<'HANA_EOF'
+          package com.alfian.hanabunpou
+
+          import android.animation.ValueAnimator
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.app.Service
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.content.res.Configuration
+          import android.graphics.PixelFormat
+          import android.graphics.drawable.Icon
+          import android.os.Build
+          import android.os.IBinder
+          import android.provider.Settings
+          import android.view.Gravity
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.ViewConfiguration
+          import android.view.WindowManager
+          import kotlin.math.hypot
+
+          class BubbleService : Service() {
+
+              companion object {
+                  const val CH = "hana_bubble"
+                  const val ACT_STOP = "com.alfian.hanabunpou.STOP"
+                  @Volatile var inst: BubbleService? = null
+
+                  fun setVisible(v: Boolean) {
+                      inst?.view?.visibility = if (v) View.VISIBLE else View.INVISIBLE
+                  }
+              }
+
+              private lateinit var wm: WindowManager
+              var view: BookView? = null
+              private var lp: WindowManager.LayoutParams? = null
+              private var anim: ValueAnimator? = null
+              private var side = "r"
+              private var yRatio = 0.6f
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onCreate() {
+                  super.onCreate()
+                  inst = this
+                  wm = getSystemService(WINDOW_SERVICE) as WindowManager
+                  val p = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                  side = p.getString("side", "r") ?: "r"
+                  yRatio = p.getFloat("y", 0.6f)
+              }
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  startFg()
+                  if (intent?.action == ACT_STOP) {
+                      getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                          .edit().putBoolean(MainActivity.KEY_ON, false).apply()
+                      removeBubble()
+                      stopForeground(STOP_FOREGROUND_REMOVE)
+                      stopSelf()
+                      return START_NOT_STICKY
+                  }
+                  if (!Settings.canDrawOverlays(this)) {
+                      stopForeground(STOP_FOREGROUND_REMOVE)
+                      stopSelf()
+                      return START_NOT_STICKY
+                  }
+                  addBubble()
+                  return START_STICKY
+              }
+
+              private fun startFg() {
+                  val nm = getSystemService(NotificationManager::class.java)
+                  nm.createNotificationChannel(
+                      NotificationChannel(CH, "Bubble Buku Bunpou", NotificationManager.IMPORTANCE_LOW)
+                  )
+                  val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                  val open = PendingIntent.getActivity(
+                      this, 0,
+                      Intent(this, MainActivity::class.java)
+                          .putExtra(MainActivity.EXTRA_OPEN, true)
+                          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                      flags
+                  )
+                  val stop = PendingIntent.getService(
+                      this, 1,
+                      Intent(this, BubbleService::class.java).setAction(ACT_STOP),
+                      flags
+                  )
+                  val n = Notification.Builder(this, CH)
+                      .setSmallIcon(R.drawable.ic_stat)
+                      .setContentTitle("Buku Bunpou aktif")
+                      .setContentText("Tap bubble buku untuk membuka catatan")
+                      .setContentIntent(open)
+                      .setOngoing(true)
+                      .addAction(
+                          Notification.Action.Builder(
+                              Icon.createWithResource(this, R.drawable.ic_stat), "Matikan bubble", stop
+                          ).build()
+                      )
+                      .build()
+                  if (Build.VERSION.SDK_INT >= 34) {
+                      startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                  } else {
+                      startForeground(1, n)
+                  }
+              }
+
+              private fun place(l: WindowManager.LayoutParams, w: Int, h: Int) {
+                  val dm = resources.displayMetrics
+                  val m = (8 * dm.density).toInt()
+                  l.x = if (side == "l") m else dm.widthPixels - w - m
+                  val maxY = (dm.heightPixels - h).coerceAtLeast(0)
+                  l.y = (yRatio * maxY).toInt()
+              }
+
+              private fun addBubble() {
+                  if (view != null) return
+                  val v = BookView(this)
+                  val w = v.wPx
+                  val h = v.hPx
+                  val l = WindowManager.LayoutParams(
+                      w, h,
+                      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                      PixelFormat.TRANSLUCENT
+                  )
+                  l.gravity = Gravity.TOP or Gravity.START
+                  place(l, w, h)
+                  v.visibility = if (MainActivity.foreground) View.INVISIBLE else View.VISIBLE
+
+                  val slop = ViewConfiguration.get(this).scaledTouchSlop
+                  var downX = 0f
+                  var downY = 0f
+                  var startX = 0
+                  var startY = 0
+                  var moved = false
+                  v.setOnTouchListener { _, e ->
+                      val dm = resources.displayMetrics
+                      when (e.actionMasked) {
+                          MotionEvent.ACTION_DOWN -> {
+                              anim?.cancel()
+                              downX = e.rawX; downY = e.rawY
+                              startX = l.x; startY = l.y
+                              moved = false
+                              true
+                          }
+                          MotionEvent.ACTION_MOVE -> {
+                              val dx = e.rawX - downX
+                              val dy = e.rawY - downY
+                              if (!moved && hypot(dx, dy) > slop) moved = true
+                              if (moved) {
+                                  l.x = (startX + dx.toInt()).coerceIn(0, (dm.widthPixels - w).coerceAtLeast(0))
+                                  l.y = (startY + dy.toInt()).coerceIn(0, (dm.heightPixels - h).coerceAtLeast(0))
+                                  try { wm.updateViewLayout(v, l) } catch (_: Exception) {}
+                              }
+                              true
+                          }
+                          MotionEvent.ACTION_UP -> {
+                              if (moved) snap(v, l, w, h) else openBunpou()
+                              true
+                          }
+                          MotionEvent.ACTION_CANCEL -> {
+                              if (moved) snap(v, l, w, h)
+                              true
+                          }
+                          else -> false
+                      }
+                  }
+
+                  try {
+                      wm.addView(v, l)
+                      view = v
+                      lp = l
+                  } catch (_: Exception) {
+                      stopSelf()
+                  }
+              }
+
+              private fun snap(v: View, l: WindowManager.LayoutParams, w: Int, h: Int) {
+                  val dm = resources.displayMetrics
+                  val m = (8 * dm.density).toInt()
+                  side = if (l.x + w / 2 < dm.widthPixels / 2) "l" else "r"
+                  val target = if (side == "l") m else dm.widthPixels - w - m
+                  val maxY = (dm.heightPixels - h).coerceAtLeast(1)
+                  yRatio = (l.y.toFloat() / maxY).coerceIn(0f, 1f)
+                  getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                      .edit().putString("side", side).putFloat("y", yRatio).apply()
+                  anim?.cancel()
+                  anim = ValueAnimator.ofInt(l.x, target).apply {
+                      duration = 220
+                      addUpdateListener {
+                          l.x = it.animatedValue as Int
+                          try { wm.updateViewLayout(v, l) } catch (_: Exception) {}
+                      }
+                      start()
+                  }
+              }
+
+              private fun openBunpou() {
+                  startActivity(
+                      Intent(this, MainActivity::class.java)
+                          .putExtra(MainActivity.EXTRA_OPEN, true)
+                          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                  )
+              }
+
+              private fun removeBubble() {
+                  anim?.cancel()
+                  view?.let {
+                      try { wm.removeView(it) } catch (_: Exception) {}
+                  }
+                  view = null
+                  lp = null
+              }
+
+              override fun onConfigurationChanged(newConfig: Configuration) {
+                  super.onConfigurationChanged(newConfig)
+                  val v = view
+                  val l = lp
+                  if (v != null && l != null) {
+                      v.post {
+                          place(l, v.wPx, v.hPx)
+                          try { wm.updateViewLayout(v, l) } catch (_: Exception) {}
+                      }
+                  }
+              }
+
+              override fun onDestroy() {
+                  removeBubble()
+                  inst = null
+                  super.onDestroy()
+              }
+          }
+          HANA_EOF
+          mkdir -p android/app/src/main/java/com/alfian/hanabunpou
+          cat > android/app/src/main/java/com/alfian/hanabunpou/MainActivity.kt <<'HANA_EOF'
+          package com.alfian.hanabunpou
+
+          import android.Manifest
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.view.View
+          import android.webkit.CookieManager
+          import android.webkit.ValueCallback
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+
+          class MainActivity : Activity() {
+
+              companion object {
+                  const val BASE_URL = "https://alfian-1204.github.io/Hana-Drill/"
+                  const val EXTRA_OPEN = "open_bunpou"
+                  const val PREFS = "hana_bubble"
+                  const val KEY_ON = "on"
+                  @Volatile var foreground = false
+                  private const val REQ_FILE = 101
+                  private const val REQ_NOTIF = 102
+                  private const val JS_OPEN =
+                      "(function(){var p=document.getElementById('bnPage');if(p&&p.classList.contains('open'))return;" +
+                      "var f=document.getElementById('bunpouFab');if(f)f.click();})();"
+              }
+
+              private lateinit var web: WebView
+              private var pageLoaded = false
+              private var fileCb: ValueCallback<Array<Uri>>? = null
+              private var askedOverlay = false
+              private var askedNotif = false
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  window.statusBarColor = 0xFFFFF7FB.toInt()
+                  @Suppress("DEPRECATION")
+                  window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+
+                  web = WebView(this)
+                  setContentView(web)
+
+                  val s = web.settings
+                  s.javaScriptEnabled = true
+                  s.domStorageEnabled = true
+                  s.mediaPlaybackRequiresUserGesture = false
+                  s.allowFileAccess = false
+                  CookieManager.getInstance().setAcceptCookie(true)
+
+                  web.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                          val u = request.url
+                          if (u.host == "alfian-1204.github.io") return false
+                          try {
+                              startActivity(Intent(Intent.ACTION_VIEW, u))
+                          } catch (_: Exception) {
+                          }
+                          return true
+                      }
+
+                      override fun onPageFinished(view: WebView, url: String) {
+                          pageLoaded = true
+                      }
+                  }
+
+                  web.webChromeClient = object : WebChromeClient() {
+                      override fun onShowFileChooser(
+                          webView: WebView,
+                          callback: ValueCallback<Array<Uri>>,
+                          params: FileChooserParams
+                      ): Boolean {
+                          fileCb?.onReceiveValue(null)
+                          fileCb = callback
+                          return try {
+                              startActivityForResult(params.createIntent(), REQ_FILE)
+                              true
+                          } catch (e: Exception) {
+                              fileCb = null
+                              false
+                          }
+                      }
+                  }
+
+                  val wantOpen = intent?.getBooleanExtra(EXTRA_OPEN, false) == true
+                  if (!wantOpen) setBubbleOn(true)
+                  web.loadUrl(if (wantOpen) BASE_URL + "?open=bunpou" else BASE_URL)
+              }
+
+              override fun onNewIntent(intent: Intent) {
+                  super.onNewIntent(intent)
+                  setIntent(intent)
+                  if (intent.getBooleanExtra(EXTRA_OPEN, false)) {
+                      if (pageLoaded) web.evaluateJavascript(JS_OPEN, null)
+                      else web.loadUrl(BASE_URL + "?open=bunpou")
+                  } else {
+                      setBubbleOn(true)
+                  }
+              }
+
+              override fun onStart() {
+                  super.onStart()
+                  foreground = true
+                  BubbleService.setVisible(false)
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  ensureBubble()
+              }
+
+              override fun onStop() {
+                  super.onStop()
+                  foreground = false
+                  BubbleService.setVisible(true)
+              }
+
+              override fun onDestroy() {
+                  try {
+                      web.destroy()
+                  } catch (_: Exception) {
+                  }
+                  super.onDestroy()
+              }
+
+              @Suppress("DEPRECATION")
+              override fun onBackPressed() {
+                  if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+              }
+
+              @Suppress("DEPRECATION")
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+                  if (requestCode == REQ_FILE) {
+                      fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+                      fileCb = null
+                      return
+                  }
+                  super.onActivityResult(requestCode, resultCode, data)
+              }
+
+              private fun setBubbleOn(on: Boolean) {
+                  getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply()
+              }
+
+              private fun ensureBubble() {
+                  val on = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_ON, true)
+                  if (!on) return
+
+                  if (Build.VERSION.SDK_INT >= 33 && !askedNotif &&
+                      checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                  ) {
+                      askedNotif = true
+                      requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+                  }
+
+                  if (!Settings.canDrawOverlays(this)) {
+                      if (!askedOverlay) {
+                          askedOverlay = true
+                          AlertDialog.Builder(this)
+                              .setTitle("Izin tampil di atas aplikasi lain")
+                              .setMessage(
+                                  "Supaya buku Bunpou bisa mengambang di layar, aktifkan izin " +
+                                      "\"Tampil di atas aplikasi lain\" untuk Hana Bunpou, lalu kembali ke aplikasi ini."
+                              )
+                              .setPositiveButton("Buka Pengaturan") { _, _ ->
+                                  startActivity(
+                                      Intent(
+                                          Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                          Uri.parse("package:$packageName")
+                                      )
+                                  )
+                              }
+                              .setNegativeButton("Nanti", null)
+                              .show()
+                      }
+                      return
+                  }
+
+                  if (BubbleService.inst == null) {
+                      startForegroundService(Intent(this, BubbleService::class.java))
+                  }
+              }
+          }
+          HANA_EOF
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_fg.xml <<'HANA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#D94F8A" android:pathData="M32,26L76,26L76,82L32,82Z" />
+              <path android:fillColor="#A83A68" android:pathData="M32,26L40,26L40,82L32,82Z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M45,36L70,36L70,62L45,62Z" />
+              <path android:fillColor="#D2434F" android:pathData="M60,82L66,82L66,93L63,90L60,93Z" />
+          </vector>
+          HANA_EOF
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat.xml <<'HANA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M6,3L19,3L19,21L6,21Z M9,6L9,12L16,12L16,6Z" android:fillType="evenOdd" />
+          </vector>
+          HANA_EOF
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'HANA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_bg" />
+              <foreground android:drawable="@drawable/ic_fg" />
+          </adaptive-icon>
+          HANA_EOF
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/colors.xml <<'HANA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_bg">#FFE4F0</color>
+          </resources>
+          HANA_EOF
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/strings.xml <<'HANA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Hana Bunpou</string>
+          </resources>
+          HANA_EOF
+          mkdir -p android
+          cat > android/build.gradle.kts <<'HANA_EOF'
+          plugins {
+              id("com.android.application") version "8.2.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.22" apply false
+          }
+          HANA_EOF
+          mkdir -p android
+          cat > android/gradle.properties <<'HANA_EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=false
+          kotlin.code.style=official
+          HANA_EOF
+          mkdir -p android
+          cat > android/settings.gradle.kts <<'HANA_EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "HanaBunpou"
+          include(":app")
+          HANA_EOF
+          echo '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' | base64 -d > android/app/hana.keystore
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build APK
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Siapkan file APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk HanaBunpou.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanaBunpou-apk
+          path: HanaBunpou.apk
+
+      - name: Terbitkan ke Releases (link unduhan tetap)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Hana Bunpou APK (terbaru)
+          files: HanaBunpou.apk
