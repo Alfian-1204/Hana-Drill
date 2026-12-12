@@ -1,4 +1,4 @@
-/* Hana Drill — kotoba-pribadi.js Catatan kosakata pribadi per user (akun + PIN), tersimpan lokal & sync Firebase. Revisi: Grid 2-2-1 Form Profil (tetap 2 kolom di HP), Hero & Pilihan Karakter Estetik, Ringkasan satu kartu terpadu, & Tombol Aksi Kartu Kotoba satu grup sejajar. Revisi Tag: kategori diganti TAG bebas tulis + ikon pilihan user (bernuansa Jepang), chip filter dinamis ikut nama & ikon tag, select tag kustom (bottom sheet) saat edit kartu, teks isi KONTEKS & CATATAN tidak bold. Data lama (string "Film / Anime" dst) tetap terbaca. Revisi Hapus Tag: tag bisa dihapus lewat sheet tag / tombol Kelola; kartu pada tag itu dipindah ke "Lainnya" (kotoba tidak ikut terhapus). */
+/* Hana Drill — kotoba-pribadi.js Catatan kosakata pribadi per user (akun + PIN), tersimpan lokal & sync Firebase. Revisi: Grid 2-2-1 Form Profil (tetap 2 kolom di HP), Hero & Pilihan Karakter Estetik, Ringkasan satu kartu terpadu, & Tombol Aksi Kartu Kotoba satu grup sejajar. Revisi Tag: kategori diganti TAG bebas tulis + ikon pilihan user (bernuansa Jepang), chip filter dinamis ikut nama & ikon tag, select tag kustom (bottom sheet) saat edit kartu, teks isi KONTEKS & CATATAN tidak bold. Data lama (string "Film / Anime" dst) tetap terbaca. Revisi Hapus Tag: tag bisa dihapus lewat sheet tag / tombol Kelola; kartu pada tag itu dipindah ke "Lainnya" (kotoba tidak ikut terhapus). Revisi Detail Kotoba: kartu daftar hanya menampilkan kata Jepang, bacaan & arti; tap kartu membuka modal detail (Konteks & Catatan, Contoh Ilustrasi Kaiwa, Cara Mengingat) dengan tombol tutup di pojok kanan atas. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) =>
@@ -93,6 +93,7 @@
   let editingId = null;
   let pendingDeleteId = null;
   let pendingGiftItem = null;
+  let detailItemId = null;
   let pushedHistory = false;
   let spotlightItem = null;
   let spotlightRevealed = false;
@@ -512,6 +513,8 @@
               sourceIcon: g.sourceIcon || "",
               idMean: g.idMean,
               note: g.note || "",
+              example: g.example || "",
+              mnemonic: g.mnemonic || "",
               giftNote: g.giftNote || "",
               fromName: g.fromName || "Teman Hana Drill",
               fromKey: g.fromKey || "",
@@ -643,6 +646,7 @@
     seenSpotlightIds.clear();
     closeDeleteModal();
     closeGiftModal();
+    closeDetailModal();
     closeTagSheet();
     closeTagDelModal();
     showScreen("home");
@@ -809,6 +813,8 @@
         sourceIcon: getItemIcon(pendingGiftItem),
         idMean: pendingGiftItem.idMean,
         note: pendingGiftItem.note || "",
+        example: pendingGiftItem.example || "",
+        mnemonic: pendingGiftItem.mnemonic || "",
         giftNote: (msgInp && msgInp.value.trim()) || "",
         fromKey: getUserKey(),
         fromName: getUserLabel(),
@@ -902,6 +908,224 @@
 
   function closeGiftModal() {
     const modal = $("mkGiftModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  // ===== MODAL DETAIL KOTOBA (muncul saat kartu di-tap) =====
+  // Pola gelombang seigaiha (hiasan header). Warna isi & garis ikut tema lewat CSS variable.
+  function seigaihaSvg() {
+    const rows = [
+      [-8, [16]],
+      [0, [0, 32]],
+      [8, [16]],
+      [16, [0, 32]],
+      [24, [16]],
+    ];
+    const radii = [16, 12, 8, 4];
+    let circles = "";
+    rows.forEach((row) => {
+      row[1].forEach((cx) => {
+        radii.forEach((r, i) => {
+          circles +=
+            '<circle cx="' +
+            cx +
+            '" cy="' +
+            row[0] +
+            '" r="' +
+            r +
+            '" style="fill:' +
+            (i === 0 ? "var(--s)" : "none") +
+            ';stroke:var(--mk-gold);stroke-width:1.1"/>';
+        });
+      });
+    });
+    return (
+      '<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<defs><pattern id="mkSgPat" width="32" height="16" patternUnits="userSpaceOnUse">' +
+      circles +
+      "</pattern></defs>" +
+      '<rect width="100%" height="100%" fill="url(#mkSgPat)"/>' +
+      "</svg>"
+    );
+  }
+
+  // Contoh kaiwa: baris berawalan "A:" / "B:" tampil sebagai dialog, baris lain tampil biasa
+  function exampleHtml(text) {
+    return String(text || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((ln) => {
+        const m = ln.match(/^([A-Za-zＡ-Ｚａ-ｚ])\s*[:：]\s*(.+)$/);
+        return m
+          ? '<div class="mk-dm-line"><span class="mk-dm-spk">' +
+              esc(m[1].toUpperCase()) +
+              '</span><span class="mk-dm-say">' +
+              esc(m[2]) +
+              "</span></div>"
+          : '<div class="mk-dm-line plain"><span class="mk-dm-say">' +
+              esc(ln) +
+              "</span></div>";
+      })
+      .join("");
+  }
+
+  function dmPanel(cls, icon, label, bodyHtml) {
+    return (
+      '<section class="mk-dm-panel ' +
+      cls +
+      '"><div class="mk-dm-lbl"><span class="mk-dm-dia">◆</span><span class="mk-dm-lico">' +
+      icon +
+      "</span><span>" +
+      label +
+      "</span></div>" +
+      bodyHtml +
+      "</section>"
+    );
+  }
+
+  function ensureDetailModal() {
+    let modal = $("mkDetailModal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "mkDetailModal";
+    modal.className = "modal-shade mk-dm-shade";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Detail kotoba");
+    modal.style.zIndex = "10006";
+
+    modal.innerHTML =
+      '<div class="mk-dm-wrap">' +
+      '<div class="mk-dm-frame"></div>' +
+      '<div class="mk-dm-card" id="mkDmCard"></div>' +
+      '<button type="button" class="mk-dm-x" id="mkDmClose" aria-label="Tutup" title="Tutup">✕</button>' +
+      "</div>";
+
+    document.body.appendChild(modal);
+
+    $("mkDmClose").onclick = closeDetailModal;
+    modal.onclick = (e) => {
+      if (e.target === modal) closeDetailModal();
+    };
+    $("mkDmCard").onclick = (e) => {
+      const s = e.target.closest("[data-mk-dm-say]");
+      if (s) speakWord(s.getAttribute("data-mk-dm-say") || "");
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        closeDetailModal();
+      }
+    });
+
+    return modal;
+  }
+
+  function openDetailModal(item) {
+    if (!item) return;
+    detailItemId = item.id;
+    const modal = ensureDetailModal();
+    const card = $("mkDmCard");
+    if (!card) return;
+
+    const tagName = getItemTagName(item);
+    const tagIcon = getItemIcon(item);
+    const note = String(item.note || "").trim();
+    const example = String(item.example || "").trim();
+    const mnemonic = String(item.mnemonic || "").trim();
+    const giftNote = String(item.giftNote || "").trim();
+
+    const panels = [];
+    if (note) {
+      panels.push(
+        dmPanel(
+          "p-note",
+          "💬",
+          "KONTEKS &amp; CATATAN",
+          '<div class="mk-dm-txt">' + esc(note) + "</div>"
+        )
+      );
+    }
+    if (example) {
+      panels.push(
+        dmPanel(
+          "p-kaiwa",
+          "🗣️",
+          "CONTOH ILUSTRASI KAIWA",
+          '<div class="mk-dm-dialog">' + exampleHtml(example) + "</div>"
+        )
+      );
+    }
+    if (mnemonic) {
+      panels.push(
+        dmPanel(
+          "p-ingat",
+          "💡",
+          "CARA MENGINGAT",
+          '<div class="mk-dm-txt">' + esc(mnemonic) + "</div>"
+        )
+      );
+    }
+    if (giftNote) {
+      panels.push(
+        dmPanel(
+          "p-gift",
+          "💌",
+          "PESAN KIRIMAN",
+          '<div class="mk-dm-txt">' + esc(giftNote) + "</div>"
+        )
+      );
+    }
+    if (!note && !example && !mnemonic) {
+      panels.unshift(
+        '<div class="mk-dm-empty">Belum ada konteks, contoh kaiwa, atau cara mengingat untuk kotoba ini. Tap ✏️ di kartunya untuk menambahkan.</div>'
+      );
+    }
+
+    card.innerHTML =
+      '<div class="mk-dm-pat" aria-hidden="true">' +
+      seigaihaSvg() +
+      "</div>" +
+      '<div class="mk-dm-head">' +
+      '<div class="mk-dm-eyebrow">KOTOBA YANG DIBAHAS · 語彙</div>' +
+      '<div class="mk-dm-jprow"><span class="mk-dm-jp">' +
+      esc(item.jp) +
+      "</span>" +
+      (item.reading
+        ? '<span class="mk-dm-read">(' + esc(item.reading) + ")</span>"
+        : "") +
+      "</div>" +
+      '<div class="mk-dm-mean">' +
+      esc(item.idMean) +
+      "</div>" +
+      '<div class="mk-dm-chips">' +
+      '<span class="mk-dm-chip fill"><span class="mk-dm-chip-ico">' +
+      esc(tagIcon) +
+      "</span><span>" +
+      esc(tagName) +
+      "</span></span>" +
+      '<button type="button" class="mk-dm-chip line" data-mk-dm-say="' +
+      esc(item.jp) +
+      '">🔊 Dengar</button>' +
+      "</div>" +
+      (item.isGifted && item.fromName
+        ? '<div class="mk-dm-from">🎁 Kiriman dari ' +
+          esc(item.fromName) +
+          "</div>"
+        : "") +
+      "</div>" +
+      '<div class="mk-dm-body">' +
+      panels.join("") +
+      "</div>";
+
+    card.scrollTop = 0;
+    modal.classList.add("open");
+  }
+
+  function closeDetailModal() {
+    detailItemId = null;
+    const modal = $("mkDetailModal");
     if (modal) modal.classList.remove("open");
   }
 
@@ -1163,6 +1387,8 @@
       sourceIcon: g("sourceIcon"),
       idMean: g("idMean"),
       note: g("note"),
+      example: g("example"),
+      mnemonic: g("mnemonic"),
     };
   }
 
@@ -1175,7 +1401,9 @@
       const el = card.querySelector('[data-f="' + f + '"]');
       if (el) el.value = v;
     };
-    ["jp", "reading", "idMean", "note"].forEach((f) => setV(f, snap[f]));
+    ["jp", "reading", "idMean", "note", "example", "mnemonic"].forEach((f) =>
+      setV(f, snap[f])
+    );
     let src = snap.source;
     let ic = snap.sourceIcon;
     if (tagKey(src) === deletedKey) {
@@ -1517,6 +1745,48 @@
       ".mk-gift-lbl{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;}" +
       ".mk-gift-send{background:var(--grad);color:#fff;font-weight:900;border-radius:17px;padding:14px 10px;font-size:13px;}" +
       ".mk-del-confirm{background:linear-gradient(100deg,#e0556f,#c84d68);color:#fff;font-weight:900;border-radius:17px;padding:14px 10px;font-size:13px;}" +
+      /* ===== Modal Detail Kotoba (tap kartu): bingkai emas, tombol tutup di pojok kanan atas ===== */
+      ".mk-item[data-mk-open]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s;}" +
+      ".mk-item[data-mk-open]:active{transform:scale(.985);}" +
+      ".mk-item[data-mk-open]:focus-visible{outline:3px solid color-mix(in srgb,var(--pink) 55%,transparent);outline-offset:2px;}" +
+      ".mk-fld-lbl{display:block;margin:2px 2px -3px;font-size:10px;font-weight:900;letter-spacing:.07em;color:var(--purple);}" +
+      ".mk-dm-shade{--mk-gold:color-mix(in srgb,#c9a24f 55%,transparent);}" +
+      ".mk-dm-wrap{position:relative;display:flex;flex-direction:column;width:min(100%,400px);max-height:88vh;max-height:88dvh;filter:drop-shadow(0 22px 38px rgba(16,8,24,.38));animation:mkDmIn .22s cubic-bezier(.2,.9,.3,1) both;}" +
+      "@keyframes mkDmIn{from{opacity:0;transform:translateY(14px) scale(.96);}to{opacity:1;transform:none;}}" +
+      ".mk-dm-frame{position:absolute;inset:0;border-radius:30px;background:linear-gradient(145deg,#ecd9a2,#c49d4b 48%,#ead599);-webkit-mask:radial-gradient(circle at calc(100% - 26px) 26px,transparent 33.5px,#000 34.5px);mask:radial-gradient(circle at calc(100% - 26px) 26px,transparent 33.5px,#000 34.5px);}" +
+      ".mk-dm-card{position:relative;flex:1 1 auto;min-height:0;margin:2.5px;border-radius:27.5px;background:var(--s);color:var(--ink);text-align:left;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask:radial-gradient(circle at calc(100% - 23.5px) 23.5px,transparent 36px,#000 37px);mask:radial-gradient(circle at calc(100% - 23.5px) 23.5px,transparent 36px,#000 37px);}" +
+      ".mk-dm-card::-webkit-scrollbar{display:none;}" +
+      ".mk-dm-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s);color:var(--ink);border:2px solid #d4b366;box-shadow:0 4px 10px rgba(80,52,8,.18);font-size:15px;font-weight:900;line-height:1;z-index:2;}" +
+      ".mk-dm-pat{position:absolute;left:0;right:0;top:0;height:190px;pointer-events:none;opacity:.6;-webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 100%);mask-image:linear-gradient(180deg,#000 10%,transparent 100%);}" +
+      ".mk-dm-head{position:relative;padding:18px 18px 6px;}" +
+      ".mk-dm-eyebrow{padding-right:50px;font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--muted);}" +
+      ".mk-dm-jprow{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-top:8px;padding-right:50px;}" +
+      ".mk-dm-jp{font-size:30px;font-weight:900;line-height:1.25;color:var(--ink);word-break:break-word;}" +
+      ".mk-dm-read{font-size:15px;font-weight:700;color:var(--purple);}" +
+      ".mk-dm-mean{margin-top:4px;font-size:18px;font-weight:800;line-height:1.35;color:var(--ink);word-break:break-word;}" +
+      ".mk-dm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}" +
+      ".mk-dm-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;}" +
+      ".mk-dm-chip.fill{background:var(--purple);color:var(--s);}" +
+      ".mk-dm-chip.fill span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+      ".mk-dm-chip.line{background:transparent;color:var(--ink);border:1.5px solid var(--line);}" +
+      ".mk-dm-from{margin-top:11px;font-size:11.5px;font-weight:800;color:var(--purple);}" +
+      ".mk-dm-body{position:relative;display:grid;gap:12px;padding:14px 18px 22px;}" +
+      ".mk-dm-panel{padding:13px 15px 14px;border-radius:18px;background:color-mix(in srgb,var(--purple) 9%,var(--s));border:1px solid color-mix(in srgb,var(--purple) 20%,var(--line));border-left:4px solid var(--purple);}" +
+      ".mk-dm-panel.p-kaiwa{background:color-mix(in srgb,var(--pink) 9%,var(--s));border-color:color-mix(in srgb,var(--pink) 22%,var(--line));border-left-color:var(--pink2);}" +
+      ".mk-dm-panel.p-ingat{background:color-mix(in srgb,#d9b24f 11%,var(--s));border-color:color-mix(in srgb,#d9b24f 28%,var(--line));border-left-color:#c9a24f;}" +
+      ".mk-dm-panel.p-gift{background:color-mix(in srgb,var(--s2) 70%,var(--s));border-left-color:var(--muted);}" +
+      ".mk-dm-lbl{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:10.5px;font-weight:900;letter-spacing:.09em;color:var(--muted);}" +
+      ".mk-dm-dia{font-size:8px;color:var(--purple);}" +
+      ".p-kaiwa .mk-dm-dia{color:var(--pink2);}.p-ingat .mk-dm-dia{color:#c9a24f;}" +
+      ".mk-dm-lico{font-size:13px;line-height:1;}" +
+      ".mk-dm-txt{font-size:14px;font-weight:400;line-height:1.6;color:var(--ink);white-space:pre-line;word-break:break-word;}" +
+      ".mk-dm-dialog{display:grid;gap:8px;}" +
+      ".mk-dm-line{display:flex;align-items:flex-start;gap:9px;}" +
+      ".mk-dm-spk{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--pink2);color:var(--s);font-size:11px;font-weight:900;}" +
+      ".mk-dm-line:nth-child(even) .mk-dm-spk{background:var(--purple);}" +
+      ".mk-dm-say{flex:1;min-width:0;font-size:14px;font-weight:400;line-height:1.55;color:var(--ink);word-break:break-word;}" +
+      ".mk-dm-line.plain .mk-dm-say{padding-left:2px;}" +
+      ".mk-dm-empty{padding:14px 15px;border-radius:18px;border:1.5px dashed var(--line);font-size:12.5px;font-weight:600;line-height:1.6;color:var(--muted);text-align:center;}" +
       ".mk-empty{background:var(--s);border:1.5px dashed var(--line);border-radius:22px;padding:24px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;}";
     document.head.appendChild(st);
   }
@@ -1554,20 +1824,16 @@
     const rdEl = $("mkReading");
     const tagEl = $("mkTagName");
     const idEl = $("mkId");
-    const ntEl = $("mkNote");
-
     const prevJp = $("mkPrevJp");
     const prevRd = $("mkPrevReading");
     const prevSrc = $("mkPrevSource");
     const prevId = $("mkPrevMean");
-    const prevNt = $("mkPrevNote");
     if (!prevJp || !prevId) return;
 
     const jv = jpEl ? jpEl.value.trim() : "";
     const rv = rdEl ? rdEl.value.trim() : "";
     const tv = tagEl ? cleanTagName(tagEl.value) : "";
     const iv = idEl ? idEl.value.trim() : "";
-    const nv = ntEl ? ntEl.value.trim() : "";
 
     prevJp.textContent = jv || "きっかけ";
     if (prevRd) {
@@ -1577,12 +1843,6 @@
       prevSrc.textContent = formTagIcon + " " + (tv || "Tag kotoba");
     }
     prevId.textContent = iv ? `✨ ${iv}` : "✨ Pratinjau arti kotoba di sini";
-    if (prevNt) {
-      prevNt.style.display = "block";
-      prevNt.textContent = nv
-        ? `📝 ${nv}`
-        : "📝 Catatan konteks atau kalimat contoh akan tampil di sini";
-    }
     markQuickOn();
   }
 
@@ -1745,6 +2005,7 @@
     ensureDeleteModal();
     ensureGiftModal();
     ensureTagSheet();
+    ensureDetailModal();
     ensureTooltipEl();
     let sec = $("myKotobaScreen");
     if (!sec) {
@@ -1785,7 +2046,6 @@
       '<button type="button" class="mk-prev-say" id="mkPrevSayBtn" title="Tes baca suara">🔊</button>' +
       "</div>" +
       '<div class="mk-prev-mean" id="mkPrevMean">✨ Pratinjau arti kotoba di sini</div>' +
-      '<div class="mk-prev-note" id="mkPrevNote">📝 Catatan konteks atau kalimat contoh akan tampil di sini</div>' +
       "</div>" +
       '<div class="mk-grid">' +
       '<div class="mk-row-2">' +
@@ -1807,7 +2067,12 @@
       '<div class="mk-tag-quick" id="mkTagQuick"></div>' +
       "</div>" +
       '<input type="text" id="mkId" class="mk-inp" placeholder="Arti Indonesia (cth: pemicu)" required>' +
-      '<textarea id="mkNote" class="mk-ta" rows="3" placeholder="Catatan konteks, nuansa pemakaian, atau kalimat contoh (opsional)…"></textarea>' +
+      '<label class="mk-fld-lbl" for="mkNote">💬 KONTEKS & CATATAN</label>' +
+      '<textarea id="mkNote" class="mk-ta" rows="3" placeholder="Nuansa pemakaian, kapan dipakai, lawan bicara (opsional)…"></textarea>' +
+      '<label class="mk-fld-lbl" for="mkExample">🗣️ CONTOH ILUSTRASI KAIWA</label>' +
+      '<textarea id="mkExample" class="mk-ta" rows="3" placeholder="Contoh percakapan, satu baris per ucapan. Format dialog: A: … lalu B: … (opsional)"></textarea>' +
+      '<label class="mk-fld-lbl" for="mkMnemonic">💡 CARA MENGINGAT</label>' +
+      '<textarea id="mkMnemonic" class="mk-ta" rows="2" placeholder="Jembatan keledai, plesetan, atau asosiasi biar gampang ingat (opsional)…"></textarea>' +
       '<button type="submit" class="mk-submit">Simpan ke Kotoba Saya 🌸</button>' +
       "</div>" +
       "</form>" +
@@ -1819,7 +2084,7 @@
       '<div id="mkFilters" class="mk-filter-bar"></div>' +
       "</div>" +
       '<div id="mkScrollHint" class="mk-scroll-hint" style="display:none;">' +
-      "<span>↔ Geser kiri / kanan untuk melihat kartu kotoba</span>" +
+      "<span>↔ Geser kiri / kanan · Tap kartu untuk detail</span>" +
       '<span id="mkFilteredCount"></span>' +
       "</div>" +
       '<div id="mkList" class="mk-hgrid"></div>';
@@ -1905,6 +2170,8 @@
         rawTag || formIconTouched ? formTagIcon : LEGACY_ICONS["lainnya"];
       const idMean = $("mkId").value.trim();
       const note = $("mkNote").value.trim();
+      const example = $("mkExample").value.trim();
+      const mnemonic = $("mkMnemonic").value.trim();
       if (!jp || !idMean) return;
 
       const entry = {
@@ -1915,12 +2182,16 @@
         sourceIcon,
         idMean,
         note,
+        example,
+        mnemonic,
         createdAt: Date.now(),
       };
       $("mkJp").value = "";
       $("mkReading").value = "";
       $("mkId").value = "";
       $("mkNote").value = "";
+      $("mkExample").value = "";
+      $("mkMnemonic").value = "";
       updateLivePreview();
       $("mkJp").focus();
       await persistList([entry, ...itemsCache]);
@@ -2039,6 +2310,12 @@
         const note = (
           card.querySelector('[data-f="note"]')?.value || ""
         ).trim();
+        const example = (
+          card.querySelector('[data-f="example"]')?.value || ""
+        ).trim();
+        const mnemonic = (
+          card.querySelector('[data-f="mnemonic"]')?.value || ""
+        ).trim();
         if (!jp || !idMean) return;
 
         const next = itemsCache.map((it) =>
@@ -2050,6 +2327,8 @@
                 sourceIcon,
                 idMean,
                 note,
+                example,
+                mnemonic,
                 updatedAt: Date.now(),
               })
             : it
@@ -2068,517 +2347,7 @@
         const targetId = delBtn.getAttribute("data-mk-del");
         const found = itemsCache.find((it) => it.id === targetId);
         if (found) openDeleteModal(found);
+        return;
       }
-    };
-  }
 
-  function renderListOnly() {
-    const sub = $("mkUserSub");
-    if (sub)
-      sub.textContent = `Akun: ${getUserLabel()} · ${ itemsCache.length } kotoba tersimpan`;
-
-    renderStats();
-    renderSpotlight();
-
-    const tagList = collectTagList(itemsCache);
-    const tagMap = collectTagMap(itemsCache);
-
-    // Kalau tag yang sedang difilter sudah tidak ada (diedit/dihapus), kembali ke "Semua"
-    if (stateFilter !== "all" && !tagMap.has(stateFilter)) stateFilter = "all";
-
-    // Chip filter (breadcrumb) dinamis: ikut nama & ikon tag
-    setHtmlIfChanged(
-      $("mkFilters"),
-      '<button type="button" class="mk-chip" data-mk-cat="all">' +
-        '<span class="mk-chip-ico">🌸</span><span>Semua</span><i class="mk-chip-n">' +
-        itemsCache.length +
-        "</i>" +
-        "</button>" +
-        tagList
-          .map(
-            (t) =>
-              '<button type="button" class="mk-chip" data-mk-cat="' +
-              esc(t.key) +
-              '">' +
-              '<span class="mk-chip-ico">' +
-              esc(t.icon) +
-              "</span><span>" +
-              esc(t.name) +
-              '</span><i class="mk-chip-n">' +
-              t.count +
-              "</i>" +
-              "</button>"
-          )
-          .join("") +
-        '<button type="button" class="mk-chip mk-chip-manage" data-mk-manage="1" title="Hapus / kelola tag">' +
-        '<span class="mk-chip-ico">⚙️</span><span>Kelola Tag</span>' +
-        "</button>"
-    );
-
-    // Pilihan cepat tag di form
-    setHtmlIfChanged(
-      $("mkTagQuick"),
-      getTagOptions()
-        .map(
-          (o) =>
-            '<button type="button" class="mk-qtag" data-mk-qtag="1" data-name="' +
-            esc(o.name) +
-            '" data-icon="' +
-            esc(o.icon) +
-            '">' +
-            '<span class="mk-chip-ico">' +
-            esc(o.icon) +
-            "</span><span>" +
-            esc(o.name) +
-            "</span>" +
-            "</button>"
-        )
-        .join("")
-    );
-    markQuickOn();
-
-    document.querySelectorAll("#mkFilters [data-mk-cat]").forEach((btn) => {
-      btn.classList.toggle(
-        "on",
-        btn.getAttribute("data-mk-cat") === stateFilter
-      );
-    });
-
-    const box = $("mkList");
-    const hint = $("mkScrollHint");
-    const cntEl = $("mkFilteredCount");
-    if (!box) return;
-
-    const filtered = itemsCache.filter((it) => {
-      const catOk =
-        stateFilter === "all" || tagKey(getItemTagName(it)) === stateFilter;
-      if (!catOk) return false;
-      if (!stateQuery) return true;
-      return [
-        it.jp,
-        it.reading,
-        it.idMean,
-        getItemTagName(it),
-        it.note,
-        it.fromName,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(stateQuery);
-    });
-
-    if (!filtered.length) {
-      if (hint) hint.style.display = "none";
-      box.className = "";
-      box.innerHTML =
-        '<div class="mk-empty">🌸 Belum ada kotoba yang cocok. Yuk catat kosakata baru yang kamu temukan!</div>';
-      return;
-    }
-
-    box.className = "mk-hgrid";
-    if (hint) {
-      hint.style.display = "flex";
-      if (cntEl) cntEl.textContent = `${filtered.length} kartu`;
-    }
-
-    box.innerHTML = filtered
-      .map((it) => {
-        const tagName = getItemTagName(it);
-        const tagIcon = getItemIcon(it, tagMap);
-
-        if (editingId === it.id) {
-          return (
-            '<div class="mk-item">' +
-            '<div class="mk-edit-box">' +
-            '<div class="mk-row-2">' +
-            '<input type="text" class="mk-inp" data-f="jp" value="' +
-            esc(it.jp) +
-            '" placeholder="Kata Jepang">' +
-            '<input type="text" class="mk-inp" data-f="reading" value="' +
-            esc(it.reading || "") +
-            '" placeholder="Bacaan / romaji">' +
-            "</div>" +
-            '<div class="mk-row-2">' +
-            '<div class="mk-dd-wrap">' +
-            '<button type="button" class="mk-dd-btn" data-mk-tagpick="' +
-            esc(it.id) +
-            '" title="Pilih tag">' +
-            '<span class="mk-hanko mk-dd-ico">' +
-            esc(tagIcon) +
-            "</span>" +
-            '<span class="mk-dd-txt">' +
-            esc(tagName) +
-            "</span>" +
-            '<span class="mk-dd-chev">▾</span>' +
-            "</button>" +
-            '<input type="hidden" data-f="source" value="' +
-            esc(tagName) +
-            '">' +
-            '<input type="hidden" data-f="sourceIcon" value="' +
-            esc(tagIcon) +
-            '">' +
-            "</div>" +
-            '<input type="text" class="mk-inp" data-f="idMean" value="' +
-            esc(it.idMean) +
-            '" placeholder="Arti Indonesia">' +
-            "</div>" +
-            '<textarea class="mk-ta" data-f="note" rows="2" placeholder="Catatan konteks (opsional)">' +
-            esc(it.note || "") +
-            "</textarea>" +
-            '<div class="mk-edit-foot">' +
-            '<button type="button" class="mk-cancel-btn" data-mk-cancel-edit="' +
-            esc(it.id) +
-            '">Batal</button>' +
-            '<button type="button" class="mk-save-btn" data-mk-save-edit="' +
-            esc(it.id) +
-            '">Simpan ✓</button>' +
-            "</div>" +
-            "</div>" +
-            "</div>"
-          );
-        }
-
-        const giftBadgeHtml =
-          it.isGifted && it.fromName
-            ? '<div class="mk-gift-sender-tag">🎁 Kiriman dari ' +
-              esc(it.fromName) +
-              "</div>"
-            : "";
-
-        const extraGiftNoteHtml = it.giftNote
-          ? '<div style="margin-top:5px;font-size:11px;font-weight:700;color:var(--purple);">💌 "' +
-            esc(it.giftNote) +
-            '"</div>'
-          : "";
-
-        return (
-          '<div class="mk-item' +
-          (it.isGifted ? " gifted" : "") +
-          '">' +
-          giftBadgeHtml +
-          '<div class="mk-item-bar">' +
-          '<div class="mk-bar-left"><span class="mk-cat-tag"><span class="mk-cat-ico">' +
-          esc(tagIcon) +
-          '</span><span class="mk-cat-txt">' +
-          esc(tagName) +
-          "</span></span></div>" +
-          '<div class="mk-item-acts">' +
-          '<button type="button" class="mk-act-btn mk-act-say" data-mk-say="' +
-          esc(it.jp) +
-          '" title="Putar suara">🔊</button>' +
-          '<button type="button" class="mk-act-btn mk-act-gift" data-mk-gift="' +
-          esc(it.id) +
-          '" title="Kirim ke user lain">📤</button>' +
-          '<button type="button" class="mk-act-btn mk-act-edit" data-mk-edit="' +
-          esc(it.id) +
-          '" title="Edit kotoba">✏️</button>' +
-          '<button type="button" class="mk-act-btn mk-act-del" data-mk-del="' +
-          esc(it.id) +
-          '" title="Hapus kotoba">🗑️</button>' +
-          "</div>" +
-          "</div>" +
-          '<div class="mk-item-top">' +
-          '<span class="mk-jp">' +
-          esc(it.jp) +
-          "</span>" +
-          (it.reading
-            ? '<span class="mk-read">(' + esc(it.reading) + ")</span>"
-            : "") +
-          "</div>" +
-          '<div class="mk-mean">' +
-          esc(it.idMean) +
-          "</div>" +
-          extraGiftNoteHtml +
-          (it.note
-            ? '<div class="mk-note-card">' +
-              '<div class="mk-note-lbl">💬 KONTEKS & CATATAN</div>' +
-              '<div class="mk-note-txt">' +
-              esc(it.note) +
-              "</div>" +
-              "</div>"
-            : "") +
-          "</div>"
-        );
-      })
-      .join("");
-  }
-
-  /* Kiriman kotoba baru: tidak lagi tampil di Setting. Jumlah yang belum dibaca dikirim
-     ke tombol "Kotoba Saya" di menu bawah (nav-bawah.js) lewat event "hana:gifts".
-     Begitu halaman Kotoba Saya terbuka, semua kiriman otomatis ditandai sudah dibaca. */
-  function refreshSettingsGiftInfo() {
-    const seenSet = getSeenGiftIds();
-    const sec = $("myKotobaScreen");
-    const onKotobaPage = !!(sec && sec.classList.contains("active"));
-    if (onKotobaPage && incomingGiftsCache.length) {
-      incomingGiftsCache.forEach((g) => {
-        if (g && g.giftId) seenSet.add(g.giftId);
-      });
-      saveSeenGiftIds(seenSet);
-    }
-    const unread =
-      getUserKey() === "guest"
-        ? 0
-        : incomingGiftsCache.filter((g) => g && g.giftId && !seenSet.has(g.giftId))
-            .length;
-    window.__hanaUnreadGifts = unread;
-    try {
-      document.dispatchEvent(
-        new CustomEvent("hana:gifts", { detail: { count: unread } })
-      );
-    } catch (_) {}
-  }
-
-  function applyProfileTabVisibility() {
-    const form = $("profileForm");
-    if (!form) return;
-
-    const isOverview = profileActiveTab === "overview";
-    const tabOvBtn = $("psTabOverview");
-    const tabEdBtn = $("psTabEdit");
-    if (tabOvBtn) tabOvBtn.classList.toggle("active", isOverview);
-    if (tabEdBtn) tabEdBtn.classList.toggle("active", !isOverview);
-
-    const hubCard = $("psHubCard");
-    const heroCard = $("psHeroCard");
-    const editWrap = $("psEditWrap");
-
-    if (hubCard) hubCard.classList.toggle("ps-panel-hidden", !isOverview);
-    if (heroCard) heroCard.classList.toggle("ps-panel-hidden", isOverview);
-    if (editWrap) editWrap.classList.toggle("ps-panel-hidden", isOverview);
-  }
-
-  function enhanceProfilSayaModal() {
-    ensureStyles();
-    const modal = $("profileModal");
-    const form = $("profileForm");
-    if (!modal || !form) return;
-
-    const badge = modal.querySelector(".modal-badge, .auth-pill");
-    if (badge) {
-      badge.classList.add("ps-title-badge");
-      badge.textContent = "🌸 PROFIL SAYA · マイプロフィール";
-    }
-
-    const authHead = form.querySelector(".auth-head");
-
-    // Hero: blok avatar + nama + teks "Ubah nama..." dibungkus jadi satu kartu estetik
-    if (authHead && !$("psHeroCard")) {
-      authHead.id = "psHeroCard";
-      authHead.classList.add("ps-hero-card");
-      const pills = document.createElement("div");
-      pills.id = "psHeroPills";
-      pills.className = "ps-hero-pills";
-      authHead.appendChild(pills);
-    }
-
-    if (!$("psEditWrap")) {
-      const wrap = document.createElement("div");
-      wrap.id = "psEditWrap";
-      wrap.className = "ps-edit-wrap";
-
-      const remaining = Array.from(form.children).filter(
-        (el) =>
-          !["psHeroCard", "psEditWrap"].includes(el.id) &&
-          !el.classList.contains("set-session-card")
-      );
-
-      remaining.forEach((el) => wrap.appendChild(el));
-      form.appendChild(wrap);
-
-      const avPicker = $("profIconGrid");
-      if (avPicker) avPicker.classList.add("ps-av-strip");
-
-      // Grid 2-2-1: [Nama | PIN lama] [PIN baru | Ulangi PIN] lalu tombol Simpan sendiri
-      const mkField = (id, labelText) => {
-        const inp = $(id);
-        if (!inp) return null;
-        const box = document.createElement("div");
-        box.className = "ps-field";
-        let lbl = form.querySelector('label[for="' + id + '"]');
-        if (!lbl) {
-          lbl = document.createElement("label");
-          lbl.className = "field-lbl";
-          lbl.setAttribute("for", id);
-        }
-        lbl.textContent = labelText;
-        box.appendChild(lbl);
-        box.appendChild(inp);
-        return box;
-      };
-
-      const fName = mkField("profNameInput", "Nama Baru");
-      const fOld = mkField("profOldPin", "PIN Saat Ini");
-      const fNew = mkField("profNewPin", "PIN Baru");
-      const fNew2 = mkField("profNewPin2", "Ulangi PIN Baru");
-
-      if (fName && fOld && fNew && fNew2 && avPicker) {
-        const grid221 = document.createElement("div");
-        grid221.id = "psFormGrid";
-        grid221.className = "ps-2col-grid";
-        grid221.appendChild(fName);
-        grid221.appendChild(fOld);
-        grid221.appendChild(fNew);
-        grid221.appendChild(fNew2);
-
-        const hint = document.createElement("div");
-        hint.className = "ps-form-hint";
-        hint.textContent =
-          "🔒 PIN lama wajib diisi hanya kalau mau ganti PIN. Kosongkan PIN baru jika PIN tidak diubah.";
-        grid221.appendChild(hint);
-
-        avPicker.insertAdjacentElement("afterend", grid221);
-      }
-    }
-
-    refreshSettingsBadge();
-    refreshSettingsGiftInfo();
-    applyProfileTabVisibility();
-  }
-
-  function refreshSettingsBadge() {
-    const countEl = $("mkSettingsCount");
-    if (countEl) {
-      countEl.textContent = `${ loadLocal().length } kata tersimpan · ${getUserLabel()}`;
-    }
-    const heroPills = $("psHeroPills");
-    if (heroPills) {
-      heroPills.innerHTML =
-        '<span class="ps-hero-pill">👤 ' +
-        esc(getUserLabel()) +
-        "</span>" +
-        '<span class="ps-hero-pill">📓 ' +
-        loadLocal().length +
-        " Kotoba</span>" +
-        '<span class="ps-hero-pill">🔐 Akun Pribadi</span>';
-    }
-  }
-
-  function injectIntoSettings() {
-    const form = $("profileForm");
-    if (!form) return;
-
-    try {
-      enhanceProfilSayaModal();
-    } catch (err) {
-      console.warn("[kotoba-pribadi] makeover profil dilewati:", err);
-    }
-    refreshSettingsBadge();
-    syncFromCloud(true);
-  }
-
-  function openMyKotoba() {
-    ensureScreen();
-    stateFilter = "all";
-    stateQuery = "";
-    seenSpotlightIds.clear();
-    const sInp = $("mkSearch");
-    if (sInp) sInp.value = "";
-    itemsCache = loadLocal();
-    updateLivePreview();
-    renderListOnly();
-    showScreen("myKotobaScreen");
-    refreshSettingsGiftInfo();
-
-    try {
-      if (
-        !pushedHistory &&
-        window.history &&
-        typeof window.history.pushState === "function"
-      ) {
-        window.history.pushState(HISTORY_TAG, "", window.location.href);
-        pushedHistory = true;
-      }
-    } catch (_) {}
-
-    syncFromCloud(false);
-  }
-
-  window.addEventListener("popstate", () => {
-    const sec = $("myKotobaScreen");
-    const isActive = !!(sec && sec.classList.contains("active"));
-    pushedHistory = false;
-    if (isActive) {
-      leaveMyKotobaTo("home");
-    }
-  });
-
-  window.openMyKotoba = openMyKotoba;
-
-  // Pemicu makeover modal Pengaturan.
-  // Tidak bergantung pada satu tombol ⚙️ tertentu (kalau tombolnya diganti/di-render ulang
-  // oleh kode lain, listener langsung di tombol bisa hilang). Ada 2 jalur:
-  // 1) klik di mana pun pada #profileBtn (event delegation di document)
-  // 2) memantau #profileModal: begitu class "open" muncul, makeover dijalankan
-  let profileModalWasOpen = false;
-  let enhanceTimers = [];
-
-  function scheduleProfileEnhance() {
-    enhanceTimers.forEach(clearTimeout);
-    enhanceTimers = [
-      setTimeout(injectIntoSettings, 80),
-      setTimeout(injectIntoSettings, 260),
-      setTimeout(injectIntoSettings, 700),
-    ];
-  }
-
-  function onProfileModalState() {
-    const m = $("profileModal");
-    const isOpen = !!(m && m.classList.contains("open"));
-    if (isOpen && !profileModalWasOpen) {
-      profileActiveTab = "edit";
-      scheduleProfileEnhance();
-    }
-    profileModalWasOpen = isOpen;
-  }
-
-  function setupTrigger() {
-    document.addEventListener(
-      "click",
-      (e) => {
-        const t = e.target;
-        if (t && t.closest && t.closest("#profileBtn")) {
-          profileActiveTab = "edit";
-          scheduleProfileEnhance();
-        }
-      },
-      true
-    );
-
-    try {
-      const mo = new MutationObserver((muts) => {
-        for (const mu of muts) {
-          if (mu.target && mu.target.id === "profileModal") {
-            onProfileModalState();
-            break;
-          }
-        }
-      });
-      mo.observe(document.body, {
-        attributes: true,
-        subtree: true,
-        attributeFilter: ["class"],
-      });
-    } catch (_) {}
-
-    // Kalau modal sudah terbuka saat script ini dimuat
-    onProfileModalState();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", setupTrigger);
-  } else {
-    setupTrigger();
-  }
-
-  // Cek kiriman kotoba baru (untuk badge di menu bawah) saat app dibuka & saat kembali ke app
-  function checkGiftsQuietly() {
-    try {
-      if (getUserKey() !== "guest") syncIncomingGifts(true);
-    } catch (_) {}
-  }
-  setTimeout(checkGiftsQuietly, 1800);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") checkGiftsQuietly();
-  });
-})();
+      // Tap bagian kar
