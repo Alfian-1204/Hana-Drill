@@ -16,9 +16,31 @@
     if (e && e.textContent !== t) e.textContent = t;
   };
 
+  /* Sapaan: baris Jepang kecil (sesuai jam) di atas "Selamat siang, Nama" */
+  let greetKey = "";
+  function renderGreeting(name) {
+    const el = $("nhName");
+    if (!el) return;
+    const h = new Date().getHours();
+    const jp = h >= 4 && h < 10 ? "おはよう" : h >= 10 && h < 18 ? "こんにちは" : "こんばんは";
+    const id = h >= 4 && h < 11 ? "pagi" : h >= 11 && h < 15 ? "siang" : h >= 15 && h < 18 ? "sore" : "malam";
+    const key = jp + "|" + id + "|" + name;
+    if (key === greetKey) return;
+    greetKey = key;
+    el.textContent = "";
+    const s = document.createElement("small");
+    s.className = "nh-greet-jp";
+    s.textContent = jp;
+    const t = document.createElement("span");
+    t.className = "nh-greet-main";
+    t.textContent = "Selamat " + id + ", " + name;
+    el.appendChild(s);
+    el.appendChild(t);
+  }
+
   function refresh() {
     const a = auth();
-    set("nhName", "Halo, " + ((a && a.name) || "Tamu"));
+    renderGreeting((a && a.name) || "Tamu");
     const cards = [...($("liveGrid")?.children || [])];
     const i = cards.findIndex((c) => c.textContent.includes("(Kamu)"));
     const pts = i < 0 ? null : cards[i].textContent.match(/(\d+)\s*poin/i);
@@ -47,6 +69,153 @@
   );
   refresh();
   setInterval(refresh, 1000);
+})();
+
+/* ===== Terakhir aktif: baris avatar kecil di kiri tombol "Mulai Belajar" =====
+   - Selama aplikasi terlihat, waktu server Firebase dicatat ke presence/<id akun> tiap ±90 detik
+   - Hijau "Aktif sekarang" kalau terakhir aktif < 3 menit, selain itu abu ("20 menit lalu", "3 jam lalu", "Kemarin")
+   - Tanpa popup dan tanpa jam detail */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const body = document.querySelector(".nh-body");
+  const browse = $("browse");
+  if (!body || !browse) return;
+
+  const HB_MS = 90000;
+  const ACTIVE_MS = 3 * 60000;
+  const MAX_ITEMS = 3;
+
+  const row = document.createElement("div");
+  row.className = "nh-pres";
+  row.id = "nhPres";
+  row.hidden = true;
+  body.insertBefore(row, browse);
+
+  const auth = () => {
+    try {
+      return JSON.parse(
+        sessionStorage.getItem("hana_auth_v7") ||
+          localStorage.getItem("hana_auth_v7")
+      );
+    } catch (_) {
+      return null;
+    }
+  };
+
+  /* identitas akun yang sedang login */
+  function me() {
+    const a = auth();
+    if (!a || !a.name) return null;
+    const raw = a.id || a.uid || a.key || a.name;
+    const id = String(raw).toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 40);
+    let icon = a.icon || a.ico || a.avatar || "";
+    if (!icon) {
+      const m = $("mascotAvatar");
+      icon = m ? (m.textContent || "").trim() : "";
+    }
+    return { id: id, name: String(a.name), icon: String(icon || "🦊") };
+  }
+
+  /* selisih jam HP dengan jam server Firebase */
+  let offset = 0;
+  let lastBeat = 0;
+  let lastUser = "";
+  let data = {};
+
+  function beat() {
+    const u = me();
+    if (!u || !window.HanaDB || !navigator.onLine || document.hidden) return;
+    if (Date.now() - lastBeat < 20000) return;
+    lastBeat = Date.now();
+    const r = window.HanaDB.ref("presence/" + u.id);
+    r.set({ name: u.name, icon: u.icon, t: { ".sv": "timestamp" } })
+      .then(function () { return r.once(); })
+      .then(function (s) {
+        const v = s.val();
+        if (v && typeof v.t === "number") offset = v.t - Date.now();
+      })
+      .catch(function () {});
+  }
+
+  function ago(t) {
+    const age = Math.max(0, Date.now() + offset - t);
+    if (age < ACTIVE_MS) return { on: true, text: "Aktif sekarang" };
+    const m = Math.floor(age / 60000);
+    if (m < 60) return { on: false, text: m + " menit lalu" };
+    const h = Math.floor(m / 60);
+    if (h < 24) return { on: false, text: h + " jam lalu" };
+    if (h < 48) return { on: false, text: "Kemarin" };
+    return { on: false, text: Math.floor(h / 24) + " hari lalu" };
+  }
+
+  let drawn = "";
+  function render() {
+    const u = me();
+    if (!u) {
+      row.hidden = true;
+      drawn = "";
+      return;
+    }
+    const items = [{ name: u.name, icon: u.icon, on: true, text: "Aktif sekarang" }];
+    const others = Object.keys(data || {})
+      .filter(function (k) {
+        const v = data[k];
+        return k !== u.id && v && typeof v.t === "number" && v.name;
+      })
+      .map(function (k) { return data[k]; })
+      .sort(function (a, b) { return b.t - a.t; });
+    others.forEach(function (v) {
+      if (items.length >= MAX_ITEMS) return;
+      const g = ago(v.t);
+      items.push({ name: String(v.name), icon: String(v.icon || "🙂"), on: g.on, text: g.text });
+    });
+
+    const key = JSON.stringify(items);
+    row.hidden = false;
+    if (key === drawn) return;
+    drawn = key;
+    row.textContent = "";
+    items.forEach(function (it) {
+      const box = document.createElement("div");
+      box.className = "nh-pres-item";
+      box.title = it.name;
+      const av = document.createElement("span");
+      av.className = "nh-pres-av" + (it.on ? " on" : "");
+      av.appendChild(document.createTextNode(it.icon));
+      av.appendChild(document.createElement("i"));
+      const tx = document.createElement("span");
+      tx.className = "nh-pres-tx" + (it.on ? " on" : "");
+      tx.textContent = it.text;
+      box.appendChild(av);
+      box.appendChild(tx);
+      row.appendChild(box);
+    });
+  }
+
+  function tick() {
+    const u = me();
+    const k = u ? u.id : "";
+    if (k !== lastUser) {
+      lastUser = k;
+      lastBeat = 0;
+    }
+    if (Date.now() - lastBeat >= HB_MS) beat();
+    render();
+  }
+
+  if (window.HanaDB) {
+    window.HanaDB.ref("presence").on("value", function (s) {
+      data = s.val() || {};
+      render();
+    });
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) beat();
+  });
+  window.addEventListener("online", beat);
+  tick();
+  setInterval(tick, 15000);
 })();
 
 /* ===== Warna status bar menyatu dengan sampul beranda ===== Ambil warna ujung atas gambar sampul (siang/malam), lalu pakai untuk <meta name="theme-color"> selama beranda tampil. Di halaman lain, warna lama dikembalikan. */
