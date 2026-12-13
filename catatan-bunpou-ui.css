@@ -7,15 +7,22 @@
 .bn-page .bn-paper::before,.bn-page .bn-paper::after{display:none}
 /* garis presisi: baris atas setinggi baris lain */
 .bn-page .bn-psc{padding:var(--ry) 16px 0;background-position:0 var(--ry)}
-/* judul: sorotan stabilo, tanpa kotak */
-.bn-page input.bn-title,.bn-page input.bn-title:focus,.bn-page input.bn-title:focus-visible{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
-.bn-page input.bn-title:focus{background:linear-gradient(177deg,transparent 46%,color-mix(in srgb,#facc15 45%,transparent) 47% 77%,transparent 78%)!important}
-/* gambar: teks mengalir di sampingnya */
-.bn-page .bn-body figure.bn-fig,.bn-page .bn-text figure.bn-fig{float:left;width:48%;margin:0 12px 0 0;padding:0;justify-content:center}
-.bn-page figure.bn-fig:has(img[src*=";side=r;"]){float:right;margin:0 0 0 12px}
-.bn-page .bn-pol{max-width:100%}
+/* judul: stabilo lurus selebar tulisan */
+.bn-page input.bn-title,.bn-page input.bn-title:focus,.bn-page input.bn-title:focus-visible{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background-color:transparent!important}
+.bn-page input.bn-title{padding:0 8px;margin:0 -8px;width:calc(100% + 16px)}
+.bn-page input.bn-title:focus{background:linear-gradient(90deg,#ffd43b80,#ffe0666e) 0 82%/var(--tw,60%) 46% no-repeat!important}
+/* gambar: ukuran bebas, teks mengalir di samping */
+.bn-page .bn-body figure.bn-fig,.bn-page .bn-text figure.bn-fig{float:left;box-sizing:border-box;margin:0 12px 0 0;padding:8px 0 0;align-items:flex-start;justify-content:flex-start}
+.bn-page figure.bn-fig:has(img[src*=";side=r"]){float:right;margin:0 0 0 12px}
+.bn-page .bn-pol{box-sizing:border-box;width:100%;max-width:100%}
+.bn-page .bn-pol img{width:100%;max-height:none}
+.bn-page .bn-body .bn-pol{touch-action:none}
 .bn-page .bn-gap,.bn-page .bn-hn{clear:both}
-.bn-side{position:absolute;left:-9px;bottom:-9px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;background:var(--s);color:var(--ink);font:700 14px/1 system-ui;padding:0;cursor:pointer}
+.bn-rep,.bn-size{position:absolute;bottom:-10px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);background:var(--s);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.bn-rep{left:-10px}.bn-size{right:-10px;cursor:nwse-resize}
+.bn-page figure:has(img[src*=";side=r"]) .bn-rep{left:auto;right:-10px}
+.bn-page figure:has(img[src*=";side=r"]) .bn-size{right:auto;left:-10px;transform:scaleX(-1)}
+.bn-rep svg,.bn-size svg{width:18px;height:18px}
 /* tombol gambar doodle di samping lampu */
 .bn-pic{margin-left:auto;align-self:flex-start;height:calc(var(--ln) - var(--ry));width:36px;padding:0 0 3px;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;color:var(--ink-pen);cursor:pointer}
 .bn-pic svg{width:27px;height:26px;transform:rotate(-5deg)}
@@ -33,3 +40,22 @@
 .bn-page .bn-light.open{display:grid;place-content:center;padding:24px;background:rgba(12,10,18,.86)}
 .bn-page .bn-light img{grid-area:1/1;box-sizing:border-box;max-width:calc(100vw - 48px);max-height:78vh;padding:8px 8px 22px;border-radius:6px;background:#fffdf7}
 .bn-page .bn-light-x{grid-area:1/1;position:relative;top:auto;right:auto;justify-self:end;align-self:start;margin:-18px -12px 0 0;background:#d9363e;border:3px solid #fffdf7;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+/* garis lebih rapat */
+.bn-page{--ln:32px!important;--ry:6px}
+.bn-page .bn-body,.bn-page .bn-text{font-size:18px}
+/* tombol & pilihan kertas */
+.bn-kertas{align-self:flex-start;height:calc(var(--ln) - var(--ry));width:32px;padding:0;border:0;background:none;color:var(--ink-pen);display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.bn-kertas svg{width:24px;height:25px;transform:rotate(5deg)}
+.bn-papers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.bn-papers button{border:2px solid var(--line);border-radius:14px;background:var(--s2);color:var(--ink);padding:8px;font:800 12px system-ui}
+.bn-papers button.on{border-color:var(--pink2);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink2) 30%,transparent)}
+.bn-papers i{display:block;height:84px;margin-bottom:6px;border-radius:6px;background:repeating-linear-gradient(transparent 0 13px,#8aa6d6 13px 14px) var(--s)}
+.bn-papers i[data-paper="1"]{background:var(--s)}
+.bn-papers i[data-paper="2"]{background:repeating-linear-gradient(transparent 0 13px,#4c9f7a 13px 14px) color-mix(in srgb,var(--s) 80%,#8fd8b4)}
+.bn-page[data-paper="1"] .bn-psc{background-image:none}
+.bn-page[data-paper="1"] .bn-paper{background-color:var(--s)}
+.bn-page[data-paper="2"] .bn-paper{background-color:color-mix(in srgb,var(--s) 82%,#8fd8b4)}
+.bn-page[data-paper="2"] .bn-psc{--rule:color-mix(in srgb,#2f9e6e 45%,var(--line))}
+.bn-page[data-paper="3"] .bn-paper,.bn-papers i[data-paper="3"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23e8649a' stroke-width='2' opacity='.22'%3E%3Cg transform='translate(30 30)'%3E%3Cpath id='p' d='M0-3C-9-9-7-20 0-16C7-20 9-9 0-3Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Cpath d='M72 80l3-13 9 7h10l9-7 3 13c3 24-37 24-34 0zM81 86h.1M97 86h.1M86 91q3 3 6 0'/%3E%3C/svg%3E"),var(--s)}
+.bn-papers i[data-paper="3"]{background-size:60px}
+.bn-page[data-paper="3"] .bn-psc{--rule:color-mix(in srgb,#e8649a 35%,var(--line))}
