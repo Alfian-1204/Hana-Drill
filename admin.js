@@ -127,7 +127,30 @@
 .adm-shade .adm-box label{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:0 0 14px;line-height:1.4}
 .adm-shade .adm-box input{height:52px;margin:0;box-shadow:none!important;outline:0!important}
 .adm-shade .adm-box input:focus{border-color:#e0556f}
-.adm-shade .adm-acts button{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;padding:0 8px}`;
+.adm-shade .adm-acts button{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;padding:0 8px}
+.adm-shade{-webkit-user-select:none;user-select:none}
+.adm-shade input{-webkit-user-select:text;user-select:text}
+.adm-shade .adm-kick{width:auto;height:36px;padding:0 13px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:11.5px;white-space:nowrap;line-height:1}
+.adm-shade .adm-kick i{display:inline-block;margin:0;font-size:12px}
+.adm-shade .adm-me{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;background:rgba(47,191,113,.14);border:1.5px solid rgba(47,191,113,.45);color:#1f9d5b;line-height:1}
+.adm-shade .adm-me i{color:#1f9d5b!important;-webkit-text-fill-color:#1f9d5b}
+.adm-badges{flex-wrap:nowrap!important;gap:8px!important}
+.adm-badges>.adm-manage{height:42px!important;padding:0 14px!important;font-size:12px!important;border-radius:14px}
+.adm-badges>.adm-chip{height:32px!important;padding:0 10px!important;font-size:11px!important;border-radius:9px!important;box-shadow:none!important;pointer-events:none}
+.adm-badges>.adm-chip.is-admin{background:rgba(232,163,23,.16)!important;border:1px dashed rgba(196,132,8,.65)!important;color:#a96f00!important}
+.adm-badges>.adm-chip.is-admin *{color:#a96f00!important}
+.adm-title{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--ink)}
+.adm-title:before,.adm-title:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e0556f)}
+.adm-title:after{transform:scaleX(-1)}
+.adm-shade .adm-box label{margin:0 0 10px;font-size:12.5px}
+.adm-field{display:flex;align-items:center;gap:10px;height:54px;padding:0 15px;border-radius:17px;background:var(--s2);border:2px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.adm-field>i{flex:none;font-size:16px;color:var(--muted)}
+.adm-field:focus-within{border-color:#e0556f;box-shadow:0 0 0 4px rgba(224,85,111,.14)}
+.adm-shade .adm-box .adm-field input{flex:1;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:transparent;text-align:left;font-size:15px}
+.adm-field input::placeholder{color:var(--muted);opacity:.55;font-weight:700}
+.adm-field>.adm-ok{opacity:0;color:#2fbf71}
+.adm-field.match{border-color:#2fbf71;box-shadow:0 0 0 4px rgba(47,191,113,.16)}
+.adm-field.match>.adm-ok{opacity:1}`;
   document.head.appendChild(css);
 
   function toast(msg) {
@@ -208,7 +231,7 @@
         var self = !!me && r.key === me.key, on = online(r) ? " on" : "";
         return '<div class="adm-row"><span class="adm-av' + on + '">' + esc(r.icon) + '</span>' +
           '<div class="adm-info"><b>' + esc(r.name) + '</b><small>@' + esc(r.key) + '</small><em class="' + on.trim() + '">' + esc(ago(r.t)) + "</em></div>" +
-          (self ? '<span class="adm-me"><i class="fa-solid fa-star"></i> Kamu</span>' : '<button type="button" class="adm-kick" data-kick="' + esc(r.key) + '"><i class="fa-solid fa-user-xmark"></i>Keluarkan</button>') +
+          (self ? '<span class="adm-me"><i class="fa-solid fa-circle-check"></i><span>Kamu</span></span>' : '<button type="button" class="adm-kick" data-kick="' + esc(r.key) + '"><i class="fa-solid fa-right-from-bracket"></i><span>Keluarkan</span></button>') +
           "</div>";
       }).join("");
     }).catch(function () {
@@ -234,18 +257,23 @@
     confirmBox.innerHTML =
       '<div class="adm-box"><div class="adm-hero danger"><div class="adm-medal">' + esc(row.icon) + "</div><h3>Keluarkan " + esc(row.name) + "?</h3>" +
       "<p>Tindakan ini tidak bisa dibatalkan</p></div>" +
-      '<div class="adm-body"><p>Yang dihapus permanen:</p><div class="adm-tiles">' +
+      '<div class="adm-body"><div class="adm-title"><span>Yang dihapus permanen</span></div><div class="adm-tiles">' +
       tile("fa-id-card", "Akun &amp; PIN") + tile("fa-trophy", "Skor &amp; riwayat") + tile("fa-book-bookmark", "Kotoba &amp; tag") +
       tile("fa-pen-to-square", "Catatan Bunpou") + tile("fa-palette", "Sampul &amp; warna") + tile("fa-gift", "Kiriman &amp; status") +
       "</div>" +
-      '<label for="admConfirmIn">Ketik <b>' + esc(row.name) + "</b> untuk melanjutkan</label>" +
-      '<input id="admConfirmIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nama akun…">' +
+      '<div class="adm-title"><span>Konfirmasi</span></div>' +
+      '<label for="admConfirmIn">Ketik nama akun <b>' + esc(row.name) + "</b></label>" +
+      '<div class="adm-field"><i class="fa-solid fa-keyboard"></i>' +
+      '<input id="admConfirmIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tulis di sini"><i class="fa-solid fa-circle-check adm-ok"></i></div>' +
       '<div class="adm-err" id="admErr"></div>' +
       '<div class="adm-acts"><button type="button" id="admNo">Batal</button><button type="button" class="go" id="admGo" disabled><i class="fa-solid fa-user-xmark"></i> Keluarkan</button></div></div></div>';
     confirmBox.classList.add("open");
     var inp = $("admConfirmIn"), go = $("admGo");
     var want = row.name.trim().toLowerCase();
-    inp.oninput = function () { go.disabled = inp.value.trim().toLowerCase() !== want; };
+    inp.oninput = function () {
+      go.disabled = inp.value.trim().toLowerCase() !== want;
+      inp.parentElement.classList.toggle("match", !go.disabled);
+    };
     $("admNo").onclick = closeConfirm;
     confirmBox.onclick = function (e) { if (e.target === confirmBox && !go.dataset.busy) closeConfirm(); };
     go.onclick = function () {
@@ -313,6 +341,7 @@
 
     row.classList.add("adm-badges");
     chip.classList.add("adm-chip");
+    chip.classList.toggle("is-admin", isAdmin());
     var admin = isAdmin(), label = admin ? "Akun Admin" : "Akun Pribadi";
     var walker = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT), node;
     while ((node = walker.nextNode())) {
@@ -321,7 +350,7 @@
     }
     var icon = chip.querySelector("i");
     if (icon) {
-      var from = admin ? "fa-lock" : "fa-crown", to = admin ? "fa-crown" : "fa-lock";
+      var from = admin ? "fa-lock" : "fa-user-shield", to = admin ? "fa-user-shield" : "fa-lock";
       if (icon.classList.contains(from)) icon.classList.replace(from, to);
     }
 
