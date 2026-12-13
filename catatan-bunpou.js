@@ -1144,7 +1144,7 @@ function renderMyKeyView(){
    '<div class="bn-kv-hero"><div class="bn-kv-orb"><i class="fa-solid fa-key"></i></div>'+
     '<h3>Key Pribadi (opsional)</h3>'+
     '<p>Hana sudah bisa memeriksa catatanmu memakai key bersama. Kalau mau jatah koreksi sendiri, pasang API key dari akun Google-mu.</p>'+
-    '<span class="bn-kv-st '+(has?'ok':'')+'"><i></i>'+(has?'Memakai key pribadimu':'Memakai key bersama')+'</span>'+
+    '<span class="bn-kv-st '+(has?'ok':'neutral')+'"><i></i>'+(has?'Memakai key pribadimu':'Memakai key bersama')+'</span>'+
    '</div>'+
    '<ol class="bn-kv-steps">'+
     '<li><span class="n">1</span><div><b>Buka Google AI Studio</b><small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></small></div></li>'+
