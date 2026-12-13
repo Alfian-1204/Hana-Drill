@@ -1,10 +1,14 @@
-/* Hana Drill — catatan-bunpou.js (v2.1)
+/* Hana Drill — catatan-bunpou.js (v2.2)
    Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API).
    Dibuka lewat tombol melayang di beranda (#bunpouFab).
    Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}.
    Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian"
    (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman).
-   Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. */
+   Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman.
+   v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa
+         menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip).
+         Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang
+         kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). */
 (function(){
 'use strict';
 
@@ -37,6 +41,8 @@ const MAX_CHARS=3000;
 const LN=44;
 const MAX_PAGES=60;
 const FLIP_MS=520;
+const MIN_MS=460;                       /* lama animasi minimize / maximize (ms) */
+const DRAFT_KEY='hana_bunpou_draft_v1'; /* draf kertas per akun, disimpan di HP */
 const DB_URL='https://hana-drill-default-rtdb.asia-southeast1.firebasedatabase.app';
 const AUTH_KEY='hana_auth_v7';
 
@@ -360,6 +366,7 @@ function markedHTML(body,issues,si){
 /* ---------- state ---------- */
 let tickT=null,page=null,notes=[],loadedFor='',cur=null,view='list',dirty=false,busy=false,toastT=null,keyFrom='list',keyNote='';
 let pg=0,flip=null,gest=null,noClickUntil=0,lastH=0;
+let minimized=false,minFor='',minimizing=false,draftT=null;
 const flt={sort:'new',range:'all',from:'',to:''};
 const st={loading:false,loadErr:'',checking:false,idx:-1,err:'',needKey:false};
 const SECTIONS=['bnListV','bnEditV','bnKeyV','bnBoot'];
@@ -397,6 +404,7 @@ function build(){
    '<button type="button" class="bn-ibtn" id="bnBack" aria-label="Kembali"><i class="fa-solid fa-arrow-left"></i></button>'+
    '<div class="bn-ttl"><h2 id="bnHT">Buku Bunpou <span>文法</span></h2><small id="bnHS"></small></div>'+
    '<button type="button" class="bn-newbtn hidden" id="bnNewBtn" aria-label="Buat catatan baru"><span class="ic"><i class="fa-solid fa-pen-to-square"></i></span>Buat Catatan</button>'+
+   '<button type="button" class="bn-ibtn bn-min hidden" id="bnMin" aria-label="Minimize kertas" title="Minimize"><i class="fa-solid fa-compress"></i></button>'+
    '<button type="button" class="bn-ibtn bn-del hidden" id="bnDel" aria-label="Hapus catatan"><i class="fa-solid fa-trash"></i></button>'+
   '</header>'+
   '<main class="bn-main" id="bnMain">'+
@@ -420,6 +428,7 @@ function build(){
  if(window.visualViewport){window.visualViewport.addEventListener('resize',fitViewport);window.visualViewport.addEventListener('scroll',fitViewport)}
  $('bnBack').onclick=()=>goBack(false);
  $('bnDel').onclick=askDelete;
+ $('bnMin').onclick=()=>minimizePage(false);
  $('bnNewBtn').onclick=startNew;
 
  /* ketikan di kertas (judul + isi) */
@@ -463,11 +472,11 @@ function build(){
 function onEditInput(e){
  if(!cur)return;
  const t=e.target;
- if(t&&t.matches&&t.matches('input.bn-title')){cur.title=t.value;dirty=true;return}
+ if(t&&t.matches&&t.matches('input.bn-title')){cur.title=t.value;dirty=true;queueDraft();return}
  const ta=t&&t.closest&&t.closest('textarea.bn-body');
  if(!ta)return;
  const s=cur.sections[+ta.dataset.s];if(!s)return;
- s.text=ta.value;dirty=true;
+ s.text=ta.value;dirty=true;queueDraft();
  sizeTa(ta);updateCount();
  renderPager();
 }
@@ -535,6 +544,128 @@ function ask(emo,title,desc,okText,onOk,cancelText,danger){
 }
 function closeConfirm(){const c=$('bnConfirm');if(c){c.classList.remove('open');c.innerHTML=''}}
 
+/* ---------- DRAF: minimize & lanjut menulis ---------- */
+const draftKey=()=>{const a=getAuth();return a&&a.key?String(a.key):''};
+function readDrafts(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}')||{}}catch(_){return {}}}
+function writeDrafts(all){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(all))}catch(_){}}
+function getDraft(){
+ const k=draftKey();if(!k)return null;
+ const d=readDrafts()[k];
+ return (d&&d.cur&&Array.isArray(d.cur.sections))?d:null;
+}
+const hasDraft=()=>!!getDraft();
+const hasContent=n=>!!(n&&(String(n.title||'').trim()||(n.sections||[]).some(s=>String(s.text||'').trim())));
+function putDraft(){
+ if(!cur||view!=='edit')return;
+ const k=draftKey();if(!k)return;
+ const all=readDrafts();
+ all[k]={cur:cur,pg:pg,dirty:dirty,ts:Date.now()};
+ writeDrafts(all);
+ syncFab();
+}
+function dropStored(){
+ const k=draftKey();if(!k)return;
+ const all=readDrafts();
+ if(all[k]){delete all[k];writeDrafts(all)}
+}
+function clearDraft(){
+ clearTimeout(draftT);
+ dropStored();
+ minimized=false;
+ syncFab();
+}
+/* simpan otomatis sebentar setelah berhenti mengetik */
+function queueDraft(){
+ clearTimeout(draftT);
+ draftT=setTimeout(()=>{
+  if(!cur||view!=='edit')return;
+  if(!cur.id&&!hasContent(cur)){dropStored();syncFab()}
+  else putDraft();
+ },500);
+}
+/* tombol buku (FAB) berubah jadi \"Lanjut Menulis\" selama ada draf */
+function syncFab(){
+ const f=$('bunpouFab');if(!f)return;
+ const on=hasDraft()||minimized;
+ if(!f.querySelector('.bn-fab-badge')){
+  f.insertAdjacentHTML('afterbegin','<span class="bn-fab-paper"></span>');
+  f.insertAdjacentHTML('beforeend','<span class="bn-fab-badge"><i class="fa-solid fa-pen"></i></span>');
+ }
+ f.classList.toggle('bnf-draft',on);
+ const b=f.querySelector('.bn-fab-lab b'),sm=f.querySelector('.bn-fab-lab small');
+ const tag=on?'1':'0';
+ if(b&&b.dataset.d!==tag){b.dataset.d=tag;b.innerHTML=on?'Lanjut<br>Menulis':'Catatan<br>Bunpou'}
+ if(sm&&sm.dataset.d!==tag){sm.dataset.d=tag;sm.textContent=on?'下書き':'文法'}
+ f.setAttribute('aria-label',on?'Lanjutkan menulis catatan Bunpou':'Tambah catatan Bunpou baru');
+}
+/* titik asal animasi = pusat tombol buku */
+function setFabOrigin(){
+ if(!page)return;
+ const f=$('bunpouFab');
+ let x=window.innerWidth-49,y=window.innerHeight*0.62+54;
+ if(f){
+  const l=parseFloat(f.style.left),t=parseFloat(f.style.top);
+  if(isFinite(l)&&isFinite(t)){x=l+(f.offsetWidth||82)/2;y=t+(f.offsetHeight||108)/2}
+ }
+ page.style.setProperty('--fx',Math.round(x)+'px');
+ page.style.setProperty('--fy',Math.round(y)+'px');
+}
+function focusPaper(ms){
+ setTimeout(()=>{
+  try{
+   if(!isOpen()||view!=='edit')return;
+   const ta=page.querySelector('#bnLive textarea.bn-body');
+   if(ta&&!ta.readOnly){ta.focus({preventScroll:true});const n=ta.value.length;ta.setSelectionRange(n,n)}
+  }catch(_){}
+ },ms||0);
+}
+/* kertas mengecil ke tombol buku, tulisan tetap aman */
+function minimizePage(fromHw){
+ if(!isOpen()||view!=='edit'||!cur||minimizing)return false;
+ if(busy||st.checking||flip){toast('Tunggu sebentar, Hana masih bekerja 🌸');return false}
+ closeConfirm();
+ minimizing=true;
+ putDraft();
+ minimized=true;minFor=draftKey();
+ syncFab();
+ setFabOrigin();
+ try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(_){}
+ page.classList.add('bn-minimizing');
+ document.body.classList.remove('bn-lock');
+ const f=$('bunpouFab');
+ setTimeout(()=>{if(f){f.classList.add('bnf-pop');setTimeout(()=>f.classList.remove('bnf-pop'),900)}},Math.round(MIN_MS*0.6));
+ setTimeout(()=>{page.classList.remove('open','bn-minimizing');minimizing=false},MIN_MS);
+ if(!fromHw)popBn();
+ return true;
+}
+/* dialog keluar saat ada tulisan yang belum disimpan */
+function askLeave(){
+ const c=$('bnConfirm');if(!c)return;
+ c.innerHTML='<div class="bn-cbox"><div class="e">📝</div><h3>Catatanmu belum disimpan</h3><p>Mau di-minimize dulu supaya bisa dilanjutkan nanti, atau dibuang saja?</p>'+
+  '<div class="col"><button type="button" class="bn-btn" data-c="min"><i class="fa-solid fa-compress"></i> Minimize dulu</button>'+
+  '<button type="button" class="bn-btn ghost" data-c="no">Lanjut menulis</button>'+
+  '<button type="button" class="bn-btn danger" data-c="del"><i class="fa-regular fa-trash-can"></i> Buang</button></div></div>';
+ c.classList.add('open');
+ c.onclick=e=>{
+  const b=e.target.closest('[data-c]');
+  if(b&&b.dataset.c==='min'){closeConfirm();minimizePage(false)}
+  else if(b&&b.dataset.c==='del'){closeConfirm();dirty=false;showList()}
+  else if((b&&b.dataset.c==='no')||e.target===c)closeConfirm();
+ };
+}
+/* tombol buku: lanjutkan draf kalau ada, kalau tidak buat catatan baru */
+function startOrResume(){
+ const d=getDraft();
+ if(!d){startNew();return}
+ cur=cloneNote(d.cur);
+ if(!cur.sections.length)cur.sections=[{text:'',review:null}];
+ pg=Math.max(0,Math.min(+d.pg||0,cur.sections.length-1));
+ dirty=!!d.dirty;
+ st.err='';st.checking=false;st.idx=-1;st.needKey=false;
+ showEdit();
+ focusPaper(MIN_MS);
+}
+
 /* ---------- riwayat tombol kembali HP ---------- */
 function pushBn(){
  try{history.pushState({hanaScreen:activeScreenId(),bn:1},'',location.href)}catch(_){}
@@ -546,14 +677,42 @@ window.__bnHandleBack=function(){
  return true;
 };
 
+/* tutup entri riwayat milik buku TANPA memicu navigasi lain (mis. menu bawah yang melempar ke Beranda
+   saat tombol kembali ditekan di halaman Bunpou / Partikel / dst). Tombol buku sekarang ada di semua halaman. */
+let swallowPop=0;
+function popBn(){
+ try{
+  if(history.state&&history.state.bn){
+   swallowPop=1;history.back();
+   setTimeout(()=>{swallowPop=0},700);
+  }
+ }catch(_){swallowPop=0}
+}
+window.addEventListener('popstate',e=>{
+ if(swallowPop){swallowPop=0;e.stopImmediatePropagation();return}
+ if(minimizing){e.stopImmediatePropagation();return}
+ if(isOpen()){e.stopImmediatePropagation();goBack(true)}   /* tombol back HP saat buku terbuka */
+},true);
+
 /* ---------- buka / tutup halaman ---------- */
 async function openPage(){
+ if(minimizing)return;
  build();
+ const a0=getAuth();
+ const fromMem=!!(minimized&&cur&&view==='edit'&&a0&&minFor===a0.key);
+ if(!fromMem)minimized=false;
+ if(fromMem||hasDraft()){
+  /* buku "membesar" jadi kertas dari posisi tombol */
+  setFabOrigin();
+  page.classList.add('bn-restoring');
+  setTimeout(()=>page.classList.remove('bn-restoring'),MIN_MS+80);
+ }
  page.classList.add('open');
  document.body.classList.add('bn-lock');
  fitViewport();
  pushBn();
  setTimeout(fitViewport,80);setTimeout(fitViewport,400);
+ if(fromMem){minimized=false;syncFab();showEdit();focusPaper(MIN_MS);return}
  const a=getAuth();
  if(!a){view='list';st.loading=false;showList();return}
  if(loadedFor!==a.key){notes=[];loadedFor=''}
@@ -569,7 +728,7 @@ async function openPage(){
  }else{
   syncKey();
  }
- if(FAB_LANGSUNG_EDITOR){startNew();loadNotes(a.key,true)}
+ if(FAB_LANGSUNG_EDITOR){startOrResume();loadNotes(a.key,true)}
  else{showList();await loadNotes(a.key)}
 }
 function closePage(fromHw){
@@ -579,21 +738,22 @@ function closePage(fromHw){
  document.body.classList.remove('bn-lock');
  abortFlip();thinkHide();
  cur=null;dirty=false;pg=0;
- if(!fromHw){try{if(history.state&&history.state.bn)history.back()}catch(_){}}
+ if(!fromHw)popBn();
 }
 function goBack(fromHw){
  const stay=()=>{if(fromHw&&isOpen())pushBn()};
  if($('bnConfirm').classList.contains('open')){closeConfirm();stay();return}
  if(view==='key'){
   if(keyFrom==='edit'&&cur){showEdit()}
-  else if(keyFrom==='auto'){FAB_LANGSUNG_EDITOR?startNew():showList()}
+  else if(keyFrom==='auto'){FAB_LANGSUNG_EDITOR?startOrResume():showList()}
   else showList();
   stay();return;
  }
  if(view==='edit'){
   if(dirty){
-   ask('📝','Buang perubahan?','Catatanmu belum disimpan. Kalau keluar sekarang, perubahan terakhir akan hilang.','Buang',()=>{dirty=false;showList()},'Lanjut menulis',true);
-   stay();return;
+   /* tombol back HP: aman, kertas di-minimize (bukan dibuang). Tombol ←: tanya dulu */
+   if(fromHw){if(!minimizePage(true))stay();return}
+   askLeave();return;
   }
   showList();stay();return;
  }
@@ -764,9 +924,11 @@ function renderHead(){
   ht.innerHTML='Buku Bunpou <span>文法</span>';hs.textContent='';
   nb.classList.add('hidden');del.classList.add('hidden');
  }
+ const mb=$('bnMin');if(mb)mb.classList.toggle('hidden',view!=='edit');
 }
 function renderBar(){
  const bar=$('bnActions');if(!bar)return;
+ const mb=$('bnMin');if(mb)mb.disabled=(view==='edit')&&(busy||st.checking);
  if(view!=='edit'){bar.innerHTML='';bar.classList.add('hidden');return}
  bar.classList.remove('hidden');
  bar.innerHTML='<button type="button" class="bn-btn ghost" data-act="save"><i class="fa-regular fa-floppy-disk"></i> Simpan</button>'+
@@ -774,7 +936,7 @@ function renderBar(){
  bar.querySelectorAll('.bn-btn').forEach(b=>b.disabled=busy||st.checking);
 }
 function showList(){
- abortFlip();
+ abortFlip();clearDraft();
  view='list';cur=null;dirty=false;pg=0;
  showOnly('bnListV');
  renderShelf();renderHead();renderBar();
@@ -788,6 +950,7 @@ function showEdit(){
 }
 function startNew(){
  if(!getAuth()){showList();return}
+ clearDraft();
  cur={id:null,title:'',body:'',createdAt:0,sections:[{text:'',review:null}]};
  pg=0;dirty=false;st.err='';st.checking=false;st.idx=-1;st.needKey=false;
  showEdit();
@@ -1056,7 +1219,7 @@ async function saveCurrent(check){
  if(curBlank){cur.sections.push({text:'',review:null});pg=cur.sections.length-1}
  else pg=Math.max(0,Math.min(np,cur.sections.length-1));
  upsert(n);loadedFor=a.key;
- dirty=false;busy=false;st.err='';st.needKey=false;
+ dirty=false;busy=false;st.err='';st.needKey=false;clearDraft();
  renderHead();
  const need=cur.sections.some(s=>String(s.text).trim()&&!s.review);
  if(check){
@@ -1222,6 +1385,12 @@ function onKeyViewClick(e){
   }
  }
 }
+
+/* ---------- tombol buku mengikuti status draf + simpan draf saat aplikasi ditinggal ---------- */
+syncFab();setTimeout(syncFab,600);setTimeout(syncFab,2000);setInterval(syncFab,2500);
+const keepDraft=()=>{if(isOpen()&&view==='edit'&&cur&&dirty){clearTimeout(draftT);putDraft()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')keepDraft()});
+window.addEventListener('pagehide',keepDraft);
 
 /* ---------- pasang tombol melayang ---------- */
 document.addEventListener('click',e=>{
