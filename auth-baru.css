@@ -1,0 +1,58 @@
+/* auth-baru.css — Hana Drill: login, PIN, profil, avatar, splash. Muat PALING AKHIR (setelah sampul.css). */
+
+/* ===== Tombol utama (Login Sekarang / Buka Akun / Simpan Akun & Masuk) ===== */
+html body .pgo{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 22px;border:0;border-radius:18px;font-size:15px;font-weight:800;letter-spacing:.2px;color:#fff;cursor:pointer;background:var(--grad);box-shadow:0 10px 22px -6px color-mix(in srgb,var(--pink2,#d6336c) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .2s ease,filter .2s ease}
+html body .pgo::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:hdShine 3.6s ease-in-out infinite;pointer-events:none}
+html body .pgo:hover{filter:brightness(1.05)}
+html body .pgo:active{transform:scale(.97);box-shadow:0 5px 12px -4px color-mix(in srgb,var(--pink2,#d6336c) 55%,transparent)}
+html body .pgo i{font-size:16px;line-height:1}
+@keyframes hdShine{0%,55%{left:-70%}100%{left:130%}}
+
+/* ===== Tombol "Buat Akun Hana" ===== */
+html body .reg-toggle{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border-radius:18px;border:1.5px solid transparent;font-size:14px;font-weight:800;color:var(--purple);cursor:pointer;background:linear-gradient(var(--s),var(--s)) padding-box,linear-gradient(135deg,var(--pink),var(--purple)) border-box;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--purple) 55%,transparent);transition:transform .15s ease,box-shadow .2s ease}
+html body .reg-toggle i{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--grad)}
+html body .reg-toggle:active{transform:scale(.97)}
+
+/* ===== Modal verifikasi PIN ===== */
+html body #authStepPin .pin-avatar{animation:hdPop .5s cubic-bezier(.2,1.4,.4,1) both}
+html body .pin-dots{display:flex;justify-content:center;gap:12px;margin:6px 0 14px}
+html body .pdot{width:15px;height:15px;border-radius:50%;border:2px solid var(--pink);background:transparent;transition:transform .18s cubic-bezier(.2,1.6,.4,1),background .15s,box-shadow .15s}
+html body .pdot.fill{background:var(--grad);border-color:transparent;transform:scale(1.2);box-shadow:0 3px 8px color-mix(in srgb,var(--pink2,#d6336c) 45%,transparent)}
+html body .pdot.hd-off{display:none}
+html body .pin-real{height:58px;border-radius:18px;font-size:22px;letter-spacing:.5em;text-indent:.5em;padding:0 52px;text-align:center}
+html body .pin-real::placeholder{letter-spacing:.3em;opacity:.35}
+html body .pin-real:focus,html body .ainput:focus{outline:0;border-color:var(--pink2);box-shadow:0 0 0 4px color-mix(in srgb,var(--pink2) 20%,transparent)}
+html body .pin-err:not(:empty){color:#d6336c;font-weight:700;font-size:12.5px;text-align:center;margin:2px 0 10px}
+html body .hd-shake{animation:hdShake .4s ease}
+@keyframes hdShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes hdPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== Input + tombol mata ===== */
+.hd-pw{position:relative;width:100%;margin-bottom:10px}
+.hd-pw .ainput,.hd-pw .pin-real{margin-bottom:0}
+.hd-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:12px;display:grid;place-items:center;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.hd-eye:active{background:color-mix(in srgb,var(--pink2) 15%,transparent)}
+.hd-eye.on{color:var(--pink2)}
+html body .hd-pw .ainput{padding-right:50px}
+
+/* ===== Input umum & placeholder (Profil / Daftar) ===== */
+html body .ainput{height:50px;padding:0 14px;border-radius:16px;font-size:14.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+html body .ainput::placeholder{font-size:13px;font-weight:500;opacity:.5;letter-spacing:0;text-overflow:ellipsis}
+
+/* ===== Ikon karakter selalu tepat di tengah badge ===== */
+html body .pin-avatar,html body .set-session-av,html body .uico,html body #mascotAvatar,html body .ico-em{display:inline-flex;align-items:center;justify-content:center;line-height:1;text-align:center;padding:0}
+html body .pin-avatar,html body .set-session-av,html body .uico{display:flex}
+html body .pin-avatar>*,html body .set-session-av>*,html body .uico>*,html body #mascotAvatar>*,html body .ico-em>*{display:block;margin:0;max-width:100%;max-height:100%}
+html body .ico-opt{align-items:center;justify-content:center;text-align:center}
+html body .ico-em{width:1.25em;height:1.25em;font-size:24px}
+
+/* ===== Splash dalam aplikasi ===== */
+#hdSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--pink,#ffb3d1) 30%,var(--bg,#fff7fb)),var(--bg,#fff7fb) 60%);transition:opacity .5s ease,visibility .5s}
+#hdSplash.out{opacity:0;visibility:hidden}
+#hdSplash .sp-logo{width:104px;height:104px;border-radius:32px;display:grid;place-items:center;font-size:56px;line-height:1;background:linear-gradient(145deg,#ffd3e6,#dcd1ff);box-shadow:0 18px 40px -12px rgba(0,0,0,.3);animation:hdFloat 2.4s ease-in-out infinite}
+#hdSplash h1{margin:0;font-size:24px;font-weight:800;color:var(--ink,#3a2447);font-family:'Fredoka',system-ui,sans-serif}
+#hdSplash p{margin:0;font-size:13.5px;font-weight:600;color:var(--muted,#8a6a9c)}
+#hdSplash .sp-bar{width:150px;height:5px;border-radius:9px;background:rgba(160,110,200,.18);overflow:hidden}
+#hdSplash .sp-bar i{display:block;height:100%;width:40%;border-radius:9px;background:var(--grad,linear-gradient(90deg,#f0589a,#8f78e0));animation:hdLoad 1.2s ease-in-out infinite}
+@keyframes hdFloat{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes hdLoad{0%{margin-left:-40%}100%{margin-left:100%}}
