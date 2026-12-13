@@ -102,6 +102,36 @@
   window.addEventListener('resize',queueGap);
  }
 
+ /* Akun BARU: buang sisa data di HP ini dari akun lama yang namanya sama.
+    Berjalan sebelum tombol "Buat Akun" diproses papan.js. */
+ function clearOldData(){
+  var name=String(($('regName')||{}).value||'').trim().slice(0,20);
+  var pin=String(($('regPin')||{}).value||'').trim();
+  var pin2=String(($('regPin2')||{}).value||'').trim();
+  var list=$('pList');
+  if(!name||pin.length<4||pin!==pin2||!list)return;
+  /* daftar akun belum termuat / gagal dimuat: jangan hapus apa pun */
+  if([].some.call(list.children,function(c){return !c.classList.contains('ucard')}))return;
+  /* sama dengan keyOf() di papan.js */
+  var key=name.toLowerCase().replace(/[.$#\[\]\/\s\u0000-\u001f]+/g,'_')||'pemain';
+  /* akun dengan nama ini masih ada: datanya jangan disentuh */
+  if([].some.call(list.querySelectorAll('.ucard'),function(c){return c.getAttribute('data-k')===key}))return;
+  var nk=key.replace(/[^a-z0-9_-]/g,'_');
+  [
+   'hana_user_kotoba_v1_'+nk,
+   'hana_kotoba_gifts_seen_v1_'+nk,
+   'hana_kotoba_gifts_dismissed_v1_'+nk,
+   'hana_kotoba_hidden_tags_v1_'+nk,
+   'hana_custom_tags_'+nk,
+   'hana_theme_variant_v1_'+key,
+   'hana_cover_v1_'+key,
+   'hana_gemini_key_pribadi_v1_'+key.replace(/[^a-z0-9]+/g,'')
+  ].forEach(function(k){try{localStorage.removeItem(k)}catch(_){}});
+ }
+ document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#regSubmit'))clearOldData();
+ },true);
+
  function init(){scan();bindPin();bindReg();bindGap()}
  init();
  new MutationObserver(init).observe(document.body,{childList:true,subtree:true});
