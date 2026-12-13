@@ -43,7 +43,14 @@ const AUTH_KEY='hana_auth_v7';
 /* ===================================================================== */
 
 const $=id=>document.getElementById(id);
-function getKey(){try{return (localStorage.getItem(KEY_STORE)||'').trim()}catch(_){return ''}}
+function getSharedKey(){try{return (localStorage.getItem(KEY_STORE)||'').trim()}catch(_){return ''}}
+/* 🔑 KEY PRIBADI (opsional, per akun, hanya di HP ini, TIDAK dikirim ke Firebase). Kalau ada, dipakai lebih dulu daripada key bersama. */
+const KEY_PRIBADI='hana_gemini_key_pribadi_v1';
+const myKeyName=()=>{const a=getAuth();return a?KEY_PRIBADI+'_'+normId(a.key):''};
+function getMyKey(){try{const n=myKeyName();return n?(localStorage.getItem(n)||'').trim():''}catch(_){return ''}}
+function setMyKey(v){try{const n=myKeyName();if(n)localStorage.setItem(n,v)}catch(_){}}
+function delMyKey(){try{const n=myKeyName();if(n)localStorage.removeItem(n)}catch(_){}}
+function getKey(){return getMyKey()||getSharedKey()}
 function setKey(v){try{localStorage.setItem(KEY_STORE,v)}catch(_){}}
 function delKey(){try{localStorage.removeItem(KEY_STORE)}catch(_){}}
 const coded=(msg,code)=>{const e=new Error(msg);e.code=code;return e};
@@ -283,7 +290,7 @@ async function askHana(note){
    try{console.warn('[Hana] Gemini',model,r.status,msg.slice(0,200))}catch(_){}
    if(r.status===404){lastErr='Model '+model+' tidak ditemukan di akun Gemini-mu.';break}
    if(r.status===400&&/api key/i.test(msg)){
-    if(!resynced){resynced=true;await syncKey();if(getKey())continue}
+    if(!resynced&&!getMyKey()){resynced=true;await syncKey();if(getKey())continue}
     throw coded('API key tidak valid. Tempel ulang key yang benar.','BADKEY');
    }
    if(r.status===401||r.status===403)throw coded('Akses ke Gemini ditolak ('+r.status+'). Cek key-nya, pembatasan domain pada key, dan pastikan Generative Language API aktif.','BADKEY');
@@ -706,7 +713,7 @@ function renderShelf(){
   box.innerHTML='<div class="bn-empty"><div class="e">🔐</div><h3>Login dulu ya</h3><p>Catatan bunpou disimpan pribadi di akunmu. Login dulu supaya catatanmu aman dan hanya kamu yang bisa melihatnya.</p><button type="button" class="bn-btn" data-act="login"><i class="fa-solid fa-right-to-bracket"></i> Login Sekarang</button></div>';
   return;
  }
- const keyRow=isAdmin()?'<button type="button" class="bn-keyrow" data-act="openKey"><span class="ic"><i class="fa-solid fa-key"></i></span><span><b>Pengaturan API Hana</b><small>'+(getKey()?'Key terpasang · tap untuk mengganti':'Key belum dipasang · tap untuk memasang')+'</small></span><i class="fa-solid fa-chevron-right go"></i></button>':'';
+ const keyRow=isAdmin()?'<button type="button" class="bn-keyrow" data-act="openKey"><span class="ic"><i class="fa-solid fa-key"></i></span><span><b>Pengaturan API Hana</b><small>'+(getSharedKey()?'Key terpasang · tap untuk mengganti':'Key belum dipasang · tap untuk memasang')+'</small></span><i class="fa-solid fa-chevron-right go"></i></button>':'<button type="button" class="bn-keyrow" data-act="openKey"><span class="ic"><i class="fa-solid fa-key"></i></span><span><b>Key Pribadi (opsional)</b><small>'+(getMyKey()?'Memakai key pribadimu · tap untuk mengubah':'Memakai key bersama · tap untuk pasang key sendiri')+'</small></span><i class="fa-solid fa-chevron-right go"></i></button>';
  if(st.loading&&!notes.length){box.innerHTML='<div class="bn-skel"></div><div class="bn-skel" style="animation-delay:.1s"></div><div class="bn-skel" style="animation-delay:.2s"></div><div class="bn-skel" style="animation-delay:.3s"></div>'+keyRow;return}
  if(st.loadErr&&!notes.length){
   box.innerHTML='<div class="bn-empty"><div class="e">📡</div><h3>Catatan belum termuat</h3><p>'+esc(st.loadErr)+'</p><button type="button" class="bn-btn" data-act="retry"><i class="fa-solid fa-rotate"></i> Coba Lagi</button></div>'+keyRow;
@@ -751,7 +758,7 @@ function renderHead(){
   del.classList.toggle('hidden',!(cur&&cur.id));
  }else if(view==='key'){
   ht.innerHTML='Pengaturan API <span>🔑</span>';
-  hs.textContent='Khusus akun Alfian';
+  hs.textContent=isAdmin()?'Khusus akun Alfian':'Opsional · key pribadi';
   nb.classList.add('hidden');del.classList.add('hidden');
  }else{
   ht.innerHTML='Buku Bunpou <span>文法</span>';hs.textContent='';
@@ -870,7 +877,7 @@ function thinkHide(){
  if(t){t.classList.remove('open');t.innerHTML=''}
 }
 function waitKeyHTML(){
- return '<div class="bn-notice">🌙 Hana belum siap memeriksa karena API key belum dipasang atau perlu diperbarui. Minta Alfian memasangnya dulu, lalu tekan Coba Lagi. Catatanmu sudah aman tersimpan.<div style="text-align:center;margin-top:10px"><button type="button" class="bn-btn small" data-act="recheck"><i class="fa-solid fa-rotate"></i> Coba Lagi</button></div></div>';
+ return '<div class="bn-notice">🌙 Hana belum siap memeriksa karena API key belum dipasang atau perlu diperbarui. Minta Alfian memasangnya dulu (atau pasang key pribadimu lewat tombol Key Pribadi di daftar buku), lalu tekan Coba Lagi. Catatanmu sudah aman tersimpan.<div style="text-align:center;margin-top:10px"><button type="button" class="bn-btn small" data-act="recheck"><i class="fa-solid fa-rotate"></i> Coba Lagi</button></div></div>';
 }
 const VTAG={benar:['ok','✓ BENAR'],sebagian:['part','HAMPIR BENAR'],salah:['bad','✗ SALAH'],bukan_bunpou:['none','BUKAN BUNPOU']};
 /* koreksi Hana ditulis sebagai teks biasa di baris-baris kertas, seperti guru menulis di buku */
@@ -1097,7 +1104,7 @@ async function runReviews(){
    if(cur===target&&isOpen()){openKeyView('edit');return}
   }else{
    st.needKey=true;
-   st.err=keyProblem.code==='BADKEY'?'API key Hana bermasalah. Minta Alfian memperbarui key-nya.':'';
+   st.err=keyProblem.code==='BADKEY'?(getMyKey()?'Key pribadimu bermasalah. Buka Key Pribadi di daftar buku untuk memperbaikinya, atau hapus supaya memakai key bersama.':'API key Hana bermasalah. Minta Alfian memperbarui key-nya.'):'';
   }
  }
  if(cur===target&&view==='edit'){renderPage();renderBar()}
@@ -1117,7 +1124,7 @@ async function doDelete(){
 
 /* ---------- halaman Pengaturan API Hana (khusus admin) ---------- */
 function openKeyView(from){
- if(!isAdmin())return;
+ if(!getAuth())return;
  keyFrom=from||'list';
  view='key';
  showOnly('bnKeyV');
@@ -1129,9 +1136,36 @@ function openKeyView(from){
   if(!inp||!inp.value)renderKeyView();
  });
 }
+function renderMyKeyView(){
+ const box=$('bnKeyV');if(!box)return;
+ const has=!!getMyKey();
+ box.innerHTML=
+  '<div class="bn-kv">'+
+   '<div class="bn-kv-hero"><div class="bn-kv-orb"><i class="fa-solid fa-key"></i></div>'+
+    '<h3>Key Pribadi (opsional)</h3>'+
+    '<p>Hana sudah bisa memeriksa catatanmu memakai key bersama. Kalau mau jatah koreksi sendiri, pasang API key dari akun Google-mu.</p>'+
+    '<span class="bn-kv-st '+(has?'ok':'')+'"><i></i>'+(has?'Memakai key pribadimu':'Memakai key bersama')+'</span>'+
+   '</div>'+
+   '<ol class="bn-kv-steps">'+
+    '<li><span class="n">1</span><div><b>Buka Google AI Studio</b><small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></small></div></li>'+
+    '<li><span class="n">2</span><div><b>Buat API key</b><small>Login pakai akun Google-mu, tekan “Create API key”, lalu salin hasilnya.</small></div></li>'+
+    '<li><span class="n">3</span><div><b>Tempel di bawah</b><small>Tekan Simpan. Key ini hanya dipakai untuk akunmu.</small></div></li>'+
+   '</ol>'+
+   '<div class="bn-kv-card">'+
+    '<label for="bnKeyIn">'+(has?'GANTI KEY PRIBADI':'KEY PRIBADI')+'</label>'+
+    '<div class="bn-kv-in"><input id="bnKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(has?'Tempel key baru untuk mengganti…':'Tempel API key di sini…')+'">'+
+     '<button type="button" data-act="eye" aria-label="Tampilkan key"><i class="fa-regular fa-eye"></i></button>'+
+     '<button type="button" data-act="paste" aria-label="Tempel dari clipboard"><i class="fa-regular fa-clipboard"></i></button></div>'+
+    '<button type="button" class="bn-btn" data-act="saveKey"><i class="fa-solid fa-floppy-disk"></i> Simpan Key Pribadi</button>'+
+    (has?'<button type="button" class="bn-linkbtn" data-act="delKey">Hapus key pribadi (pakai key bersama)</button>':'')+
+   '</div>'+
+   '<p class="bn-kv-note">🔒 Key pribadi hanya disimpan di HP ini, tidak dikirim ke Firebase maupun GitHub. Kalau ganti HP atau menghapus data browser, pasang lagi.</p>'+
+  '</div>';
+}
 function renderKeyView(){
  const box=$('bnKeyV');if(!box)return;
- const has=!!getKey();
+ if(!isAdmin()){renderMyKeyView();return}
+ const has=!!getSharedKey();
  box.innerHTML=
  '<div class="bn-kv">'+
   '<div class="bn-kv-hero"><div class="bn-kv-orb"><i class="fa-solid fa-key"></i></div>'+
@@ -1172,14 +1206,20 @@ function onKeyViewClick(e){
   const v=((inp||{}).value||'').trim();
   if(v.length<20||/\s/.test(v)){toast('Key kelihatannya belum benar. Tempel ulang ya');return}
   b.disabled=true;
-  saveSharedKey(v).then(()=>{
+  const adm=isAdmin();
+  const doSave=adm?saveSharedKey(v):Promise.resolve().then(()=>{setMyKey(v);if(getMyKey()!==v)throw new Error('simpan')});
+  doSave.then(()=>{
    keyNote='';st.needKey=false;st.err='';
-   toast('API key tersimpan untuk semua akun ✓');
+   toast(adm?'API key tersimpan untuk semua akun ✓':'Key pribadi tersimpan ✓');
    if(keyFrom==='edit'&&cur){showEdit();if(cur.id)runReviews()}
    else renderKeyView();
-  }).catch(()=>{b.disabled=false;toast('Gagal menyimpan key. Cek koneksi dan aturan Firebase (hanaConfig).')});
+  }).catch(()=>{b.disabled=false;toast(adm?'Gagal menyimpan key. Cek koneksi dan aturan Firebase (hanaConfig).':'Gagal menyimpan key di HP ini.')});
  }else if(a==='delKey'){
-  removeSharedKey().then(()=>{keyNote='';renderKeyView();toast('API key dihapus untuk semua akun')}).catch(()=>toast('Gagal menghapus key.'));
+  if(isAdmin()){
+   removeSharedKey().then(()=>{keyNote='';renderKeyView();toast('API key dihapus untuk semua akun')}).catch(()=>toast('Gagal menghapus key.'));
+  }else{
+   delMyKey();renderKeyView();toast('Key pribadi dihapus. Memakai key bersama');
+  }
  }
 }
 
