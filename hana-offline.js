@@ -7,7 +7,7 @@
 'use strict';
 
 /* Harus sama dengan model TERAKHIR di GEMINI_MODELS (catatan-bunpou.js) */
-const MODEL_TERAKHIR='gemini-3.8-flash';
+const MODEL_TERAKHIR='gemini-flash-lite-latest';
 
 const I_ADJ='(?:おいしい|たのしい|むずかしい|やさしい|おおきい|ちいさい|あたらしい|ふるい|たかい|やすい|あつい|さむい|いそがしい|おもしろい|ながい|みじかい|とおい|ちかい|大きい|小さい|新しい|古い|高い|安い|暑い|寒い|楽しい|難しい|忙しい|面白い)';
 const NA_ADJ='(?:きれい|しずか|にぎやか|ゆうめい|しんせつ|げんき|べんり|静か|有名|親切|元気|便利)';
