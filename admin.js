@@ -1,6 +1,6 @@
 /* Hana Drill — admin.js (v1.0)
    Panel Admin: admin bisa mengeluarkan (kick) akun pemain beserta SEMUA datanya dari Firebase.
-   - Tombol "Panel Admin" muncul di halaman Klasemen, hanya untuk akun admin (ADMIN_KEYS).
+   - Tombol "Kelola Semua Akun" muncul di Profil Saya, hanya untuk akun admin (ADMIN_KEYS).
    - Data yang dihapus: players, scores (semua papan), userKotoba, kotobaGifts (kiriman masuk),
      userBunpouNotes, covers, hanaConfig/kotobaTags, presence.
    - HP akun yang dikeluarkan otomatis keluar (logout) dalam ±30 detik, lalu muncul pemberitahuan.
@@ -64,44 +64,58 @@
 
   /* ===== GAYA ===== */
   var css = document.createElement("style");
-  css.textContent =
-    ".adm-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:13px 15px;border-radius:22px;border:1.5px dashed color-mix(in srgb,var(--pink2) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 12%,var(--s)),color-mix(in srgb,var(--purple) 10%,var(--s)))}" +
-    ".adm-entry b{display:block;font-size:14px;font-weight:900;color:var(--ink)}" +
-    ".adm-entry small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--muted)}" +
-    ".adm-btn{flex:none;padding:10px 16px;border:0;border-radius:14px;background:var(--grad);color:#fff;font:inherit;font-size:13px;font-weight:900;box-shadow:0 6px 14px color-mix(in srgb,var(--pink2) 28%,transparent)}" +
-    ".adm-btn:disabled{opacity:.5}" +
-    ".adm-shade{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,8,24,.58)}" +
-    ".adm-shade.open{display:flex}.adm-shade.adm-front{z-index:10021}" +
-    ".adm-card{width:100%;max-width:400px;max-height:86vh;max-height:86dvh;overflow-y:auto;padding:16px;border-radius:26px;background:var(--s);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--pink) 34%,var(--line));box-shadow:0 22px 44px rgba(12,8,24,.4)}" +
-    ".adm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}" +
-    ".adm-pill{padding:5px 12px;border-radius:999px;background:var(--grad);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.07em}" +
-    ".adm-x{width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:13px;font-weight:900}" +
-    ".adm-sub{margin:0 0 12px;font-size:12px;font-weight:700;line-height:1.5;color:var(--muted)}" +
-    ".adm-list{display:grid;gap:8px}" +
-    ".adm-row{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:18px;border:1.5px solid var(--line);background:var(--s2)}" +
-    ".adm-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;background:var(--s);border:2px solid color-mix(in srgb,var(--pink2) 40%,var(--line))}" +
-    ".adm-info{flex:1;min-width:0}" +
-    ".adm-info b{display:block;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    ".adm-info small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    ".adm-me{flex:none;font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--purple) 15%,var(--s));color:var(--purple)}" +
-    ".adm-kick{flex:none;padding:8px 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 11%,var(--s));color:var(--bad);font:inherit;font-size:12px;font-weight:900}" +
-    ".adm-empty{padding:18px 8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}" +
-    ".adm-refresh{display:block;width:100%;margin-top:12px;padding:11px;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:12.5px;font-weight:800}" +
-    ".adm-box{width:100%;max-width:360px;max-height:88vh;max-height:88dvh;overflow-y:auto;padding:20px 18px 16px;border-radius:26px;text-align:center;background:var(--s);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--bad) 40%,var(--line));box-shadow:0 22px 44px rgba(12,8,24,.45)}" +
-    ".adm-box .e{font-size:40px;line-height:1}" +
-    ".adm-box h3{margin:8px 0 6px;font-size:18px;font-weight:900}" +
-    ".adm-box p{margin:0 0 8px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--muted)}" +
-    ".adm-box ul{margin:0 0 12px;padding:10px 12px 10px 28px;text-align:left;border-radius:14px;background:var(--s2);border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1.55}" +
-    ".adm-box label{display:block;text-align:left;margin:0 2px 6px;font-size:11.5px;font-weight:800;color:var(--muted)}" +
-    ".adm-box input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:14px;font-weight:700}" +
-    ".adm-box input:focus{outline:0;border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 18%,transparent)}" +
-    ".adm-err{min-height:16px;margin:6px 0 4px;font-size:12px;font-weight:800;color:var(--bad);text-align:center}" +
-    ".adm-acts{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-top:6px}" +
-    ".adm-acts button{padding:13px 8px;border-radius:15px;font:inherit;font-size:13px;font-weight:900;border:1.5px solid var(--line);background:var(--s2);color:var(--ink)}" +
-    ".adm-acts .go{border:0;color:#fff;background:linear-gradient(100deg,#e0556f,#c84d68)}" +
-    ".adm-acts .go:disabled{opacity:.4}" +
-    ".adm-acts .ok{border:0;color:#fff;background:var(--grad);grid-column:1/-1}" +
-    ".adm-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:10030;max-width:min(90vw,360px);padding:10px 15px;border-radius:16px;background:#2b1c36;color:#fff;font-size:12px;font-weight:800;line-height:1.4;text-align:center;box-shadow:0 12px 28px rgba(24,10,36,.3)}";
+  css.textContent = `
+.adm-hide{display:none!important}
+.adm-manage{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:0;border-radius:999px;background:var(--grad);color:#fff;font:inherit;font-size:13px;font-weight:900;box-shadow:0 8px 18px color-mix(in srgb,var(--pink2) 35%,transparent)}
+.adm-manage:active,.adm-kick:active,.adm-acts button:active,.adm-refresh:active{transform:scale(.96)}
+.adm-shade{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,8,24,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.adm-shade.open{display:flex}.adm-shade.adm-front{z-index:10021}
+.adm-card,.adm-box{width:100%;max-width:390px;max-height:88vh;max-height:88dvh;overflow-y:auto;border-radius:30px;background:var(--s);color:var(--ink);box-shadow:0 26px 60px rgba(8,4,18,.5);animation:admPop .28s cubic-bezier(.2,1.3,.4,1)}
+@keyframes admPop{from{opacity:0;transform:translateY(22px) scale(.93)}}
+.adm-hero{position:relative;padding:22px 18px 18px;text-align:center;color:#fff;background:var(--grad);overflow:hidden}
+.adm-hero:before,.adm-hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.13)}
+.adm-hero:before{width:130px;height:130px;left:-42px;top:-48px}.adm-hero:after{width:100px;height:100px;right:-30px;bottom:-46px}
+.adm-hero.danger{background:linear-gradient(135deg,#f0667f,#b8324f)}
+.adm-medal{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;border-radius:22px;font-size:28px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.45);transform:rotate(-5deg)}
+.adm-hero h3{margin:0;font-size:20px;font-weight:900;color:#fff}
+.adm-hero p{margin:5px 0 0;font-size:12px;font-weight:700;line-height:1.45;color:rgba(255,255,255,.9)}
+.adm-x{position:absolute;z-index:1;right:13px;top:13px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.24);color:#fff;font-size:16px}
+.adm-body{padding:14px}
+.adm-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.adm-stats div{padding:10px;border-radius:18px;text-align:center;background:var(--s2);border:1px solid var(--line)}
+.adm-stats b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+.adm-stats small{font-size:11px;font-weight:800;color:var(--muted)}
+.adm-list{display:grid;gap:10px}
+.adm-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:22px;border:1.5px solid var(--line);background:var(--s2)}
+.adm-av{position:relative;flex:none;width:48px;height:48px;border-radius:17px;display:grid;place-items:center;font-size:25px;line-height:1;background:var(--s);box-shadow:0 0 0 2px color-mix(in srgb,var(--pink2) 45%,transparent)}
+.adm-av.on:after{content:"";position:absolute;right:-4px;bottom:-4px;width:10px;height:10px;border-radius:50%;background:#2fbf71;border:2.5px solid var(--s)}
+.adm-info{flex:1;min-width:0}
+.adm-info b,.adm-info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-info b{font-size:14.5px;font-weight:900}
+.adm-info small{font-size:11px;font-weight:700;color:var(--muted)}
+.adm-info em{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-style:normal;font-weight:900;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.adm-info em.on{background:rgba(47,191,113,.16);color:#1f9d5b}
+.adm-me{flex:none;padding:7px 11px;border-radius:999px;font-size:11px;font-weight:900;color:#fff;background:var(--grad)}
+.adm-kick{flex:none;width:52px;padding:8px 0;border:0;border-radius:16px;background:linear-gradient(140deg,#f0667f,#c23a58);color:#fff;font:inherit;font-size:9.5px;font-weight:900;box-shadow:0 6px 14px rgba(194,58,88,.35)}
+.adm-kick i{display:block;margin-bottom:3px;font-size:16px}
+.adm-empty{padding:18px 8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.adm-refresh{display:block;width:100%;margin-top:12px;padding:13px;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--pink2) 55%,var(--line));background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:900}
+.adm-box{text-align:center}
+.adm-box p{margin:0 0 12px;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--muted)}
+.adm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.adm-tiles span{padding:10px 4px;border-radius:16px;background:var(--s2);border:1px solid var(--line);font-size:10.5px;font-weight:800;line-height:1.3}
+.adm-tiles i{display:block;margin-bottom:5px;font-size:17px;color:#e0556f}
+.adm-box label{display:block;margin-bottom:7px;font-size:12px;font-weight:800;color:var(--muted)}
+.adm-box label b{padding:2px 9px;border-radius:8px;background:rgba(224,85,111,.15);color:#d0405e}
+.adm-box input{width:100%;box-sizing:border-box;padding:13px;border-radius:999px;border:2px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:15px;font-weight:800;text-align:center}
+.adm-box input:focus{outline:0;border-color:#e0556f;box-shadow:0 0 0 4px rgba(224,85,111,.18)}
+.adm-err{min-height:16px;margin:6px 0;font-size:12px;font-weight:800;color:var(--bad)}
+.adm-acts{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.adm-acts button{padding:14px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:13px;font-weight:900}
+.adm-acts .go{border:0;color:#fff;background:linear-gradient(135deg,#f0667f,#b8324f);box-shadow:0 8px 18px rgba(184,50,79,.35)}
+.adm-acts .go:disabled{opacity:.4;box-shadow:none}
+.adm-acts .ok{border:0;color:#fff;background:var(--grad);grid-column:1/-1}
+.adm-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:10030;max-width:min(90vw,360px);padding:10px 15px;border-radius:16px;background:#2b1c36;color:#fff;font-size:12px;font-weight:800;line-height:1.4;text-align:center;box-shadow:0 12px 28px rgba(24,10,36,.3)}`;
   document.head.appendChild(css);
 
   function toast(msg) {
@@ -134,11 +148,13 @@
     panel.id = "admShade";
     panel.innerHTML =
       '<div class="adm-card">' +
-      '<div class="adm-head"><span class="adm-pill">👑 PANEL ADMIN</span><button type="button" class="adm-x" id="admClose" aria-label="Tutup">✕</button></div>' +
-      '<p class="adm-sub">Keluarkan akun dari Hana Drill. Akun dan semua datanya dihapus permanen, dan HP pemiliknya otomatis keluar dalam ±30 detik.</p>' +
+      '<div class="adm-hero"><button type="button" class="adm-x" id="admClose" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>' +
+      '<div class="adm-medal"><i class="fa-solid fa-crown"></i></div><h3>Panel Admin</h3>' +
+      '<p>Akun yang dikeluarkan terhapus permanen dan HP-nya logout otomatis dalam ±30 detik.</p></div>' +
+      '<div class="adm-body"><div class="adm-stats"><div><b id="admTotal">–</b><small>Total akun</small></div><div><b id="admOnline">–</b><small>Sedang aktif</small></div></div>' +
       '<div class="adm-list" id="admList"></div>' +
-      '<button type="button" class="adm-refresh" id="admRefresh">↻ Muat ulang</button>' +
-      "</div>";
+      '<button type="button" class="adm-refresh" id="admRefresh"><i class="fa-solid fa-rotate"></i> Muat ulang</button>' +
+      "</div></div>";
     document.body.appendChild(panel);
     panel.addEventListener("click", function (e) {
       if (e.target === panel || e.target.closest("#admClose")) { panel.classList.remove("open"); return; }
@@ -172,12 +188,15 @@
       Object.keys(pres).forEach(function (id) { if (!ids[id]) ghost[id] = null; });
       if (Object.keys(ghost).length) api("presence", "PATCH", ghost).catch(function () {});
 
+      var online = function (r) { return !!r.t && Date.now() - r.t < 180000; };
+      $("admTotal").textContent = rowsCache.length;
+      $("admOnline").textContent = rowsCache.filter(online).length;
       if (!rowsCache.length) { box.innerHTML = '<div class="adm-empty">Belum ada akun terdaftar.</div>'; return; }
       box.innerHTML = rowsCache.map(function (r) {
-        var self = !!me && r.key === me.key;
-        return '<div class="adm-row"><span class="adm-av">' + esc(r.icon) + '</span>' +
-          '<div class="adm-info"><b>' + esc(r.name) + '</b><small>@' + esc(r.key) + " · " + esc(ago(r.t)) + "</small></div>" +
-          (self ? '<span class="adm-me">Kamu</span>' : '<button type="button" class="adm-kick" data-kick="' + esc(r.key) + '">Keluarkan</button>') +
+        var self = !!me && r.key === me.key, on = online(r) ? " on" : "";
+        return '<div class="adm-row"><span class="adm-av' + on + '">' + esc(r.icon) + '</span>' +
+          '<div class="adm-info"><b>' + esc(r.name) + '</b><small>@' + esc(r.key) + '</small><em class="' + on.trim() + '">' + esc(ago(r.t)) + "</em></div>" +
+          (self ? '<span class="adm-me"><i class="fa-solid fa-star"></i> Kamu</span>' : '<button type="button" class="adm-kick" data-kick="' + esc(r.key) + '"><i class="fa-solid fa-user-xmark"></i>Keluarkan</button>') +
           "</div>";
       }).join("");
     }).catch(function () {
@@ -199,14 +218,18 @@
       confirmBox.className = "adm-shade adm-front";
       document.body.appendChild(confirmBox);
     }
+    var tile = function (icon, text) { return '<span><i class="fa-solid ' + icon + '"></i>' + text + "</span>"; };
     confirmBox.innerHTML =
-      '<div class="adm-box"><div class="e">🚪</div><h3>Keluarkan ' + esc(row.name) + "?</h3>" +
-      "<p>Ini tidak bisa dibatalkan. Yang dihapus permanen dari Firebase:</p>" +
-      "<ul><li>Akun, ikon, dan PIN</li><li>Skor & riwayat semua lesson</li><li>Kotoba pribadi & tag</li><li>Catatan Bunpou</li><li>Sampul, warna, dan kiriman kotoba yang masuk</li><li>Status aktif</li></ul>" +
+      '<div class="adm-box"><div class="adm-hero danger"><div class="adm-medal">' + esc(row.icon) + "</div><h3>Keluarkan " + esc(row.name) + "?</h3>" +
+      "<p>Tindakan ini tidak bisa dibatalkan</p></div>" +
+      '<div class="adm-body"><p>Yang dihapus permanen:</p><div class="adm-tiles">' +
+      tile("fa-id-card", "Akun &amp; PIN") + tile("fa-trophy", "Skor &amp; riwayat") + tile("fa-book-bookmark", "Kotoba &amp; tag") +
+      tile("fa-pen-to-square", "Catatan Bunpou") + tile("fa-palette", "Sampul &amp; warna") + tile("fa-gift", "Kiriman &amp; status") +
+      "</div>" +
       '<label for="admConfirmIn">Ketik <b>' + esc(row.name) + "</b> untuk melanjutkan</label>" +
       '<input id="admConfirmIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nama akun…">' +
       '<div class="adm-err" id="admErr"></div>' +
-      '<div class="adm-acts"><button type="button" id="admNo">Batal</button><button type="button" class="go" id="admGo" disabled>🚪 Keluarkan</button></div></div>';
+      '<div class="adm-acts"><button type="button" id="admNo">Batal</button><button type="button" class="go" id="admGo" disabled><i class="fa-solid fa-user-xmark"></i> Keluarkan</button></div></div></div>';
     confirmBox.classList.add("open");
     var inp = $("admConfirmIn"), go = $("admGo");
     var want = row.name.trim().toLowerCase();
@@ -260,18 +283,50 @@
     });
   }
 
-  /* ===== TOMBOL MASUK DI HALAMAN KLASEMEN ===== */
-  function ensureEntry() {
-    var host = $("klasemen");
-    var ex = $("admEntry");
-    if (!isAdmin()) { if (ex) ex.remove(); return; }
-    if (!host || ex) return;
-    var d = document.createElement("div");
-    d.className = "adm-entry";
-    d.id = "admEntry";
-    d.innerHTML = '<div><b>👑 Panel Admin</b><small>Kelola & keluarkan akun pemain</small></div><button type="button" class="adm-btn" id="admOpen">Buka</button>';
-    host.appendChild(d);
-    $("admOpen").onclick = openPanel;
+  /* ===== PROFIL SAYA: tombol "Kelola Semua Akun" + badge jenis akun ===== */
+  var BADGE = /Akun (Pribadi|Admin)/;
+
+  function ensureProfile() {
+    var modal = $("profileModal");
+    if (!modal) return;
+    var el = [].filter.call(modal.querySelectorAll("*"), function (n) {
+      return BADGE.test(n.textContent) && ![].some.call(n.children, function (c) { return BADGE.test(c.textContent); });
+    })[0];
+    if (!el) return;
+    /* naik sampai baris badge (induk yang juga memuat badge jumlah Kotoba) */
+    var chip = el;
+    while (chip.parentElement && chip.parentElement !== modal && !/\d+\s*Kotoba/.test(chip.parentElement.textContent)) chip = chip.parentElement;
+    var row = chip.parentElement;
+    if (!row || row === modal) return;
+
+    var admin = isAdmin(), label = admin ? "Akun Admin" : "Akun Pribadi";
+    var walker = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT), node;
+    while ((node = walker.nextNode())) {
+      var next = node.nodeValue.replace(BADGE, label);
+      if (next !== node.nodeValue) node.nodeValue = next;
+    }
+    var icon = chip.querySelector("i");
+    if (icon) {
+      var from = admin ? "fa-lock" : "fa-crown", to = admin ? "fa-crown" : "fa-lock";
+      if (icon.classList.contains(from)) icon.classList.replace(from, to);
+    }
+
+    var btn = $("admManage");
+    if (admin && (!btn || btn.parentElement !== row)) {
+      if (btn) btn.remove();
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "adm-manage";
+      btn.id = "admManage";
+      btn.innerHTML = '<i class="fa-solid fa-users-gear"></i> Kelola Semua Akun';
+      btn.onclick = openPanel;
+      row.insertBefore(btn, chip);
+    } else if (!admin && btn) btn.remove();
+
+    /* badge nama & jumlah Kotoba disembunyikan */
+    [].forEach.call(row.children, function (c) {
+      if (c !== chip && c.id !== "admManage" && !c.classList.contains("adm-hide")) c.classList.add("adm-hide");
+    });
   }
 
   /* ===== SISI PEMAIN: otomatis keluar kalau akunnya sudah dihapus admin ===== */
@@ -322,8 +377,10 @@
 
   function init() {
     showNotice();
-    ensureEntry();
-    setInterval(ensureEntry, 1500);
+    ensureProfile();
+    setInterval(ensureProfile, 1500);
+    var pm = $("profileModal");
+    if (pm) new MutationObserver(ensureProfile).observe(pm, { childList: true, subtree: true, characterData: true });
     setTimeout(alive, 4000);
     setInterval(alive, CHECK_MS);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) alive(); });
