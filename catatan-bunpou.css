@@ -247,6 +247,8 @@ body.night .bn-yl{background:linear-gradient(180deg,transparent 14%,color-mix(in
 .bn-kv-st{position:relative;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:900;
  --vc:var(--bad);color:var(--vc);background:color-mix(in srgb,var(--vc) 13%,var(--s));border:1.5px solid color-mix(in srgb,var(--vc) 42%,var(--line))}
 .bn-kv-st.ok{--vc:var(--good)}
+.bn-kv-st.neutral{--vc:var(--pink2)}
+.bn-kv{padding-bottom:40px}
 .bn-kv-st i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent)}
 .bn-kv-steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
 .bn-kv-steps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--s);border:1.5px solid var(--line)}
