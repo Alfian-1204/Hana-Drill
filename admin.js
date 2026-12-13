@@ -9,8 +9,7 @@
   "use strict";
 
   /* ===== PENGATURAN ===== */
-  /* KUNCI akun admin (nama login huruf kecil, tanpa spasi/simbol). Dicocokkan dengan KUNCI akun, bukan nama tampilan,
-     supaya orang lain tidak bisa jadi admin hanya dengan mengganti namanya. */
+  /* Akun admin: isi dengan KUNCI akun atau NAMA akun (huruf kecil, tanpa spasi/simbol). Boleh lebih dari satu. */
   var ADMIN_KEYS = ["alfian", "alfianilato"];
   var CHECK_MS = 30000;
 
@@ -41,9 +40,12 @@
       return o && o.key ? o : null;
     } catch (_) { return null; }
   }
+  /* Sama seperti cek admin di catatan-bunpou.js: cocok kalau KUNCI akun atau NAMA akun ada di ADMIN_KEYS.
+     (Kunci tidak berubah walau nama diganti, jadi nama dicek juga supaya akunmu tetap dikenali.) */
   function isAdmin() {
     var a = getAuth();
-    return !!a && ADMIN_KEYS.indexOf(normId(a.key)) >= 0;
+    if (!a) return false;
+    return ADMIN_KEYS.indexOf(normId(a.key)) >= 0 || ADMIN_KEYS.indexOf(normId(a.name)) >= 0;
   }
 
   function api(path, method, body, qs) {
