@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.4)
+/* Hana Drill — bunpou-fab.js (v1.5)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat
@@ -14,7 +14,9 @@
            lain sampai kamu kembali ke Beranda.
    v1.4: tombol ikut tampil di halaman detail (Susunan kalimat, kartu Partikel, Kotoba Dasar, dst).
          Halaman detail itu adalah lapisan layar penuh (#bnOverlay, #ptOverlay, #kdOverlay, z-index 10003)
-         yang sebelumnya menutupi tombol (z-index 45). Saat salah satunya terbuka, tombol dinaikkan ke 10004. */
+         yang sebelumnya menutupi tombol (z-index 45). Saat salah satunya terbuka, tombol dinaikkan ke 10004.
+   v1.5: tombol dipindahkan ke <body>. Sebelumnya tombol ada di dalam .app (z-index 2) sehingga naik ke
+         10004 pun tetap kalah dari lapisan di <body>; setelah dipindah, z-index-nya benar-benar berlaku. */
 (function(){
 'use strict';
 
@@ -33,6 +35,8 @@ const DRAG_PX=8;
 
 const fab=document.getElementById('bunpouFab');
 if(!fab)return;
+/* keluarkan dari .app (stacking context z-index 2) supaya bisa tampil di atas lapisan halaman detail */
+if(fab.parentNode!==document.body)document.body.appendChild(fab);
 
 /* ---------- CSS tambahan (disuntik dari sini, file CSS lama tidak diubah) ---------- */
 const css=document.createElement('style');
