@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.2)
+/* Hana Drill — bunpou-fab.js (v1.3)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat
@@ -6,12 +6,19 @@
    - Posisi disimpan per akun di localStorage, jadi aplikasi dibuka lagi = posisi sama.
    - Tidak mengubah logika buka/tutup buku (itu tetap di catatan-bunpou.js).
    v1.1: disesuaikan dengan aturan asli style.css (tombol hanya tampil di Home) dan nav-bawah.css
-         (data-screen, menu bawah, mode keyboard). */
+         (data-screen, menu bawah, mode keyboard).
+   v1.3: tombol buku tampil di SEMUA halaman (kecuali halaman ujian).
+         - Klik 1x  = buka buku (ditunda sebentar untuk memastikan itu bukan klik 2x).
+         - Klik 2x di Beranda = tombol hilang 1 detik, lalu kembali ke posisinya.
+         - Klik 2x di halaman lain = tombol hilang dan "pindah" ke Beranda: tidak tampil di halaman
+           lain sampai kamu kembali ke Beranda. */
 (function(){
 'use strict';
 
 /* ⚙️ PENGATURAN */
-const FAB_SEMUA_HALAMAN=false; /* false = buku hanya tampil di Beranda (aturan asli). true = tampil di semua halaman kecuali saat ujian */
+const FAB_SEMUA_HALAMAN=true;  /* true = buku tampil di semua halaman kecuali saat ujian. false = hanya di Beranda (aturan lama) */
+const DBL_MS=280;              /* jeda (ms) untuk membedakan klik 1x dan klik 2x */
+const HIDE_MS=1000;            /* lama tombol hilang saat klik 2x di Beranda (ms) */
 const MARGIN=8;                /* jarak dari tepi layar (px) */
 const TOP_MIN=10;              /* batas paling atas (px) */
 const DEF_SIDE='r';            /* sisi awal: 'r' = kanan, 'l' = kiri */
@@ -29,7 +36,8 @@ css.textContent=
  '#bunpouFab.hana-fab{position:fixed!important;right:auto!important;bottom:auto!important;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;'+
  'transition:left .28s cubic-bezier(.3,.9,.3,1),top .28s cubic-bezier(.3,.9,.3,1)!important}'+
  '#bunpouFab.bnf-drag{transition:none!important;animation:none!important;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35));scale:1.07}'+
- (FAB_SEMUA_HALAMAN?'body:not([data-screen="quiz"]):not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab{display:block!important}':'');
+ 'body:not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab.bnf-on{display:inline-flex!important}'+
+ 'body #bunpouFab.hana-fab.bnf-off{display:none!important}';
 document.head.appendChild(css);
 
 /* ---------- penyimpanan posisi (per akun) ---------- */
@@ -134,14 +142,58 @@ window.addEventListener('click',function(e){
  }
 },true);
 
+/* ---------- tampil / sembunyi per halaman ---------- */
+let gone=false;      /* sedang hilang 1 detik (klik 2x di Beranda) */
+let parked=false;    /* klik 2x di halaman lain: tombol "pindah" ke Beranda */
+let goneTimer=0;
+function activeId(){
+ const s=document.querySelector('.screen.active');
+ return s&&s.id?s.id:'home';
+}
+function refresh(){
+ const id=activeId();
+ if(id==='home')parked=false;
+ const show=(FAB_SEMUA_HALAMAN?id!=='quiz':id==='home')&&!gone&&!(parked&&id!=='home');
+ fab.classList.toggle('bnf-on',show);
+ fab.classList.toggle('bnf-off',!show);
+}
+function doubleTap(){
+ if(activeId()==='home'){
+  gone=true;refresh();
+  clearTimeout(goneTimer);
+  goneTimer=setTimeout(function(){gone=false;refresh();apply()},HIDE_MS);
+ }else{
+  parked=true;refresh();
+ }
+}
+
+/* ---------- klik 1x = buka buku, klik 2x = sembunyikan ---------- */
+let tapTimer=0,passClick=false;
+window.addEventListener('click',function(e){
+ if(!(e.target.closest&&e.target.closest('#bunpouFab')))return;
+ if(passClick)return;
+ e.stopImmediatePropagation();e.preventDefault();
+ if(tapTimer){clearTimeout(tapTimer);tapTimer=0;doubleTap();return}
+ tapTimer=setTimeout(function(){
+  tapTimer=0;
+  passClick=true;
+  try{fab.click()}finally{passClick=false}   /* teruskan sebagai klik biasa → catatan-bunpou.js membuka buku */
+ },DBL_MS);
+},true);
+
 /* ---------- jaga posisi tetap benar ---------- */
 let rt=0;
-const later=function(){clearTimeout(rt);rt=setTimeout(apply,80)};
+const later=function(){clearTimeout(rt);rt=setTimeout(function(){refresh();apply()},80)};
 window.addEventListener('resize',later);
 window.addEventListener('orientationchange',function(){setTimeout(apply,250)});
 window.addEventListener('pageshow',apply);
 /* pindah halaman / keyboard tutup-buka (class & data-screen di <body> berubah) → hitung ulang */
 try{new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class','data-screen']})}catch(_){}
+/* ganti halaman (class "active" pada tiap .screen berubah) → perbarui tampil/sembunyi */
+try{
+ const so=new MutationObserver(refresh);
+ document.querySelectorAll('.screen').forEach(function(s){so.observe(s,{attributes:true,attributeFilter:['class']})});
+}catch(_){}
 document.addEventListener('visibilitychange',function(){
  if(document.visibilityState!=='visible')return;
  const a=authKey();
@@ -154,7 +206,8 @@ setInterval(function(){
  if(a!==lastAuth){lastAuth=a;pos=loadPos();apply()}
 },2000);
 
+refresh();
 apply();
-setTimeout(apply,500);   /* menu bawah baru terpasang → hitung ulang batas bawah */
-setTimeout(apply,1500);
+setTimeout(function(){refresh();apply()},500);   /* menu bawah baru terpasang → hitung ulang batas bawah */
+setTimeout(function(){refresh();apply()},1500);
 })();
