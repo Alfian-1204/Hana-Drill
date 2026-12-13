@@ -84,3 +84,10 @@ html body .segar-btn.busy i{animation:hdSpin .9s linear infinite}
 
 /* baris error kosong tidak memakan ruang */
 html body #profErr:empty{display:none}
+
+/* ===== Ikon pertama/terakhir tidak mepet tepi (scroll-snap ikut menghormati padding) ===== */
+html body .icon-grid{scroll-padding-left:12px;scroll-padding-right:12px}
+
+/* ===== Ikon sapu di badge Bersihkan Cache: selalu terlihat (siang/malam, semua tema) ===== */
+html body .segar-ico{background:color-mix(in srgb,var(--pink2) 14%,var(--s));border:1.5px solid color-mix(in srgb,var(--pink2) 40%,transparent);color:var(--pink2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html body .segar-ico i[class*="fa-"]{color:var(--pink2);font-size:20px}
