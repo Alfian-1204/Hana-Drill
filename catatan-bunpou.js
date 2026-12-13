@@ -688,11 +688,15 @@ function popBn(){
   }
  }catch(_){swallowPop=0}
 }
-window.addEventListener('popstate',e=>{
+/* Penjaga tombol kembali. Halaman detail (Partikel, Bunpou, Kotoba Dasar) menutup dirinya pada SETIAP popstate
+   selagi terbuka, jadi penjaga ini harus jalan lebih dulu dari mereka: index.html memasang pengait awal
+   (window.__bnPopGuard) sebelum semua file lain, lalu isinya diisi di sini. */
+window.__bnPopGuard=function(e){
  if(swallowPop){swallowPop=0;e.stopImmediatePropagation();return}
  if(minimizing){e.stopImmediatePropagation();return}
  if(isOpen()){e.stopImmediatePropagation();goBack(true)}   /* tombol back HP saat buku terbuka */
-},true);
+};
+window.addEventListener('popstate',window.__bnPopGuard,true);   /* cadangan kalau pengait awal belum ada */
 
 /* ---------- buka / tutup halaman ---------- */
 async function openPage(){
