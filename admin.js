@@ -155,7 +155,10 @@
 .adm-badges>.adm-chip.is-admin{background:rgba(34,170,100,.15)!important;border:1.5px dashed rgba(31,157,91,.7)!important;color:#178a4c!important}
 .adm-badges>.adm-chip.is-admin *{color:#178a4c!important;-webkit-text-fill-color:#178a4c}
 .adm-badges>.adm-chip:not(.is-admin){background:color-mix(in srgb,var(--pink2) 16%,var(--s))!important;border:1.5px solid color-mix(in srgb,var(--pink2) 60%,var(--line))!important;color:color-mix(in srgb,var(--pink2) 65%,var(--ink))!important}
-.adm-badges>.adm-chip:not(.is-admin) *{color:inherit!important;-webkit-text-fill-color:currentColor}`;
+.adm-badges>.adm-chip:not(.is-admin) *{color:inherit!important;-webkit-text-fill-color:currentColor}
+.adm-shade .adm-row.self{position:relative;margin-top:8px;border:2px solid #2fbf71;background:linear-gradient(135deg,rgba(47,191,113,.2),rgba(47,191,113,.05)),var(--s);box-shadow:0 8px 20px rgba(47,191,113,.22)}
+.adm-shade .adm-row.self:before{content:"ADMIN";position:absolute;top:-9px;left:18px;padding:3px 10px;border-radius:999px;background:#1f9d5b;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.1em;line-height:1.2}
+.adm-shade .adm-row.self .adm-av{box-shadow:0 0 0 2.5px #2fbf71}`;
   document.head.appendChild(css);
 
   function toast(msg) {
@@ -219,7 +222,11 @@
       rowsCache = Object.keys(players).map(function (k) {
         var p = players[k] || {};
         return { key: k, name: String(p.name || k), icon: String(p.icon || "🌸"), t: (pres[presId(k)] || {}).t || 0 };
-      }).sort(function (a, b) { return a.name.localeCompare(b.name, "id"); });
+      }).sort(function (a, b) {
+        /* akun admin yang sedang login selalu paling atas, sisanya urut nama */
+        var mine = function (r) { return me && r.key === me.key ? 1 : 0; };
+        return mine(b) - mine(a) || a.name.localeCompare(b.name, "id");
+      });
 
       /* presence yatim (akunnya sudah tidak ada) dibersihkan diam-diam */
       var ids = {};
@@ -234,7 +241,7 @@
       if (!rowsCache.length) { box.innerHTML = '<div class="adm-empty">Belum ada akun terdaftar.</div>'; return; }
       box.innerHTML = rowsCache.map(function (r) {
         var self = !!me && r.key === me.key, on = online(r) ? " on" : "";
-        return '<div class="adm-row"><span class="adm-av' + on + '">' + esc(r.icon) + '</span>' +
+        return '<div class="adm-row' + (self ? " self" : "") + '"><span class="adm-av' + on + '">' + esc(r.icon) + '</span>' +
           '<div class="adm-info"><b>' + esc(r.name) + '</b><small>@' + esc(r.key) + '</small><em class="' + on.trim() + '">' + esc(ago(r.t)) + "</em></div>" +
           (self ? '<span class="adm-me"><i class="fa-solid fa-circle-check"></i><span>Kamu</span></span>' : '<button type="button" class="adm-kick" data-kick="' + esc(r.key) + '"><i class="fa-solid fa-right-from-bracket"></i><span>Keluarkan</span></button>') +
           "</div>";
