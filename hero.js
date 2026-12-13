@@ -363,7 +363,7 @@
 (function () {
   "use strict";
   const s = document.createElement("script");
-  s.src = "admin.js?v=1";
+  s.src = "admin.js?v=2";
   s.async = true;
   document.body.appendChild(s);
 })();
