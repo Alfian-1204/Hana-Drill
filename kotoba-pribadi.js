@@ -1351,40 +1351,77 @@
   async function openBulk() {
     const users = await fetchRegisteredUsers();
     const tags = Array.from(new Set(itemsCache.map(getItemTagName)));
-    const radios = (name, arr) =>
-      `<div class="hx-chips">${arr .map( (x, i) => `<label><input type="radio" name="${name}" value="${esc(x[0])}" ${ i ? "" : "checked" }><span>${esc(x[1])}</span></label>` ) .join("")}</div>`;
-    const m = sheet(
-      "hxBulk",
-      `<h3>🎁 Kirim Massal</h3><h4>Pilih tag</h4>${radios( "hxt", tags.map((t) => [ t, `${t} · ${itemsCache.filter((i) => getItemTagName(i) === t).length}`, ]) )}<h4>Kirim ke</h4>${ users.length ? radios( "hxu", users.map((u) => [u.key, u.avatar + " " + u.name]) ) : "<p>Belum ada user lain.</p>" }<div class="hx-bar">${btnH( "close", "Tutup" )}<button type="button" class="hx-btn pri" id="hxSend">Kirim</button></div>`
+    const inTag = (t) => itemsCache.filter((i) => getItemTagName(i) === t);
+    const chosen = new Set();
+    let to = null;
+    const m = sheet("hxBulk", "");
+    m.innerHTML = `<div class="mk-dm-wrap"><div class="mk-dm-frame"></div><div class="mk-dm-card"><div class="hx-gift"><i class="fa-solid fa-gift"></i><h3>Kirim Massal</h3><p>贈り物 · bagikan kotoba sekaligus</p></div><div class="hx-in"><div class="hx-step-t"><em>1</em><span>Pilih tag</span></div><button type="button" class="hx-tile all"><i class="fa-solid fa-layer-group"></i><span><b>Semua tag</b><small>${ itemsCache.length } kotoba</small></span><u></u></button>${tags .map( (t, n) => `<button type="button" class="hx-tile tg" data-n="${n}"><i>${esc( getItemIcon(inTag(t)[0]) )}</i><span><b>${esc(t)}</b><small>${ inTag(t).length } kotoba</small></span><u></u></button>` ) .join( "" )}<div class="hx-sep"><span>✿</span></div><div class="hx-step-t"><em>2</em><span>Kirim ke siapa?</span></div><div class="hx-users">${ users .map( (u, n) => `<button type="button" data-n="${n}"><i>${esc( u.avatar )}</i><b>${esc(u.name)}</b></button>` ) .join("") || "<p>Belum ada user lain.</p>" }</div></div><div class="hx-foot"><button type="button" class="hx-btn pri" id="hxSend"></button></div></div><button type="button" class="mk-dm-x" data-hx="close" aria-label="Tutup">✕</button></div>`;
+    const tiles = Array.from(m.querySelectorAll(".tg"));
+    const list = () => itemsCache.filter((i) => chosen.has(getItemTagName(i)));
+    const paint = () => {
+      tiles.forEach((b) =>
+        b.classList.toggle("on", chosen.has(tags[+b.dataset.n]))
+      );
+      m.querySelector(".all").classList.toggle(
+        "on",
+        tags.length > 0 && chosen.size === tags.length
+      );
+      const n = list().length;
+      $("hxSend").disabled = !n || !to;
+      $("hxSend").innerHTML =
+        ico("paper-plane") +
+        (!n
+          ? " Pilih tag dulu"
+          : !to
+          ? " Pilih penerima dulu"
+          : ` Kirim ${n} kotoba ke ${esc(to.name)}`);
+    };
+    m.querySelector(".all").onclick = () => {
+      const full = chosen.size === tags.length;
+      chosen.clear();
+      if (!full) tags.forEach((t) => chosen.add(t));
+      paint();
+    };
+    tiles.forEach(
+      (b) =>
+        (b.onclick = () => {
+          const t = tags[+b.dataset.n];
+          if (!chosen.delete(t)) chosen.add(t);
+          paint();
+        })
     );
+    const people = Array.from(m.querySelectorAll(".hx-users button"));
+    people.forEach(
+      (b) =>
+        (b.onclick = () => {
+          to = users[+b.dataset.n];
+          people.forEach((x) => x.classList.toggle("on", x === b));
+          paint();
+        })
+    );
+    paint();
     $("hxSend").onclick = async () => {
-      const t = m.querySelector('[name="hxt"]:checked'),
-        uk = m.querySelector('[name="hxu"]:checked');
-      const to = uk && users.find((u) => u.key === uk.value);
-      if (!t || !to) return;
       const data = {};
-      itemsCache
-        .filter((i) => getItemTagName(i) === t.value)
-        .forEach((it, n) => {
-          const giftId = "g_" + Date.now() + "_" + n;
-          data[giftId] = {
-            giftId,
-            jp: it.jp,
-            reading: it.reading || "",
-            source: it.source || "Lainnya",
-            sourceIcon: getItemIcon(it),
-            idMean: it.idMean,
-            note: it.note || "",
-            example: it.example || "",
-            mnemonic: it.mnemonic || "",
-            giftNote: "",
-            fromKey: getUserKey(),
-            fromName: getUserLabel(),
-            toKey: to.key,
-            toName: to.name,
-            sentAt: Date.now(),
-          };
-        });
+      list().forEach((it, n) => {
+        const giftId = "g_" + Date.now() + "_" + n;
+        data[giftId] = {
+          giftId,
+          jp: it.jp,
+          reading: it.reading || "",
+          source: it.source || "Lainnya",
+          sourceIcon: getItemIcon(it),
+          idMean: it.idMean,
+          note: it.note || "",
+          example: it.example || "",
+          mnemonic: it.mnemonic || "",
+          giftNote: "",
+          fromKey: getUserKey(),
+          fromName: getUserLabel(),
+          toKey: to.key,
+          toName: to.name,
+          sentAt: Date.now(),
+        };
+      });
       $("hxSend").disabled = true;
       try {
         await fbPathRequest(
@@ -1398,7 +1435,7 @@
           true
         );
       } catch (_) {
-        $("hxSend").disabled = false;
+        paint();
         showToastTooltip("⚠️ Gagal mengirim. Cek koneksi.", false);
       }
     };
@@ -1556,6 +1593,7 @@
   autoCss.textContent += ` .hx-head{display:flex;align-items:center;gap:13px;margin-top:20px}.hx-head>i{flex:none;width:46px;height:46px;line-height:46px;text-align:center;border-radius:15px;font-size:20px;color:#fff;background:var(--pink);box-shadow:0 6px 16px color-mix(in srgb,var(--pink) 40%,transparent)}.hx-head h4{margin:0;font-size:22px;font-weight:900;line-height:1.2}.hx-head small{font-size:11.5px;opacity:.65;letter-spacing:1px} .hx-body .hx-sep{margin:10px 2px 14px;color:var(--pink)}.hx-body .hx-sep:before,.hx-body .hx-sep:after{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pink))}.hx-body .hx-sep:after{background:linear-gradient(90deg,var(--pink),transparent)} .mk-dm-wrap .mk-dm-frame{background:linear-gradient(145deg,color-mix(in srgb,var(--pink) 45%,var(--s)),var(--pink) 50%,color-mix(in srgb,var(--pink) 45%,var(--s)))}.mk-dm-wrap .mk-dm-x{border-color:var(--pink)}`;
   autoCss.textContent += ` .hx-memo .hx-step:last-child{border-bottom:0}.hx-step p,.hx-memo .hx-step p{margin:2px 0 0;font-size:14px;line-height:1.6} .hx-now{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.hx-now:after{content:"✿";flex:1;height:14px;line-height:14px;text-align:right;color:var(--pink);background:linear-gradient(var(--pink),var(--pink)) left center/calc(100% - 18px) 2px no-repeat} .hx-in{padding:20px 16px 8px}.hx-card .hx-seg{background:var(--s)}.hx-card .hx-sep{margin:10px 2px}.hx-foot{position:sticky;bottom:0;padding:10px 16px 14px;background:var(--s)}.hx-foot button{width:100%;padding:13px} .mk-spot-card .mk-spot-acts{flex-wrap:nowrap;gap:5px}.mk-spot-card .mk-spot-btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:8px 5px;font-size:clamp(10.5px,3vw,12px)}.mk-spot-card #mkSpotClose{flex:none;width:34px}`;
   autoCss.textContent += ` .hx-add{margin-bottom:4px;padding:13px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--pink) 55%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 16%,var(--s)),var(--s));box-shadow:0 8px 20px #0001}.hx-add>b{font-size:15px}.hx-add-row{display:flex;gap:9px;margin:10px 0}.hx-add-row span{flex:none;width:46px;line-height:46px;text-align:center;font-size:22px;border-radius:14px;background:var(--s2)}.hx-add-row input{flex:1;min-width:0;border-radius:14px;border:1.5px solid var(--line);background:var(--s);color:inherit;padding:0 12px;font:inherit}.hx-icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.hx-icons button{height:36px;border-radius:11px;border:1.5px solid var(--line);background:var(--s);font-size:17px}.hx-icons .on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 28%,var(--s))} #hxTagAdd .hx-sep{color:var(--pink);font-weight:800;margin:14px 2px}.hx-edit{flex:none;width:44px;align-self:stretch;border-radius:16px;border:1.5px solid var(--line);background:var(--s2);color:inherit}`;
+  autoCss.textContent += ` .hx-add .hx-icons{grid-template-columns:repeat(6,1fr);max-height:128px;overflow:auto}.hx-emo{display:flex;gap:8px;margin-top:9px}.hx-emo input{flex:1;min-width:0;border-radius:14px;border:1.5px solid var(--line);background:var(--s);color:inherit;padding:11px 12px;font:inherit} .hx-gift{text-align:center;padding:26px 16px 18px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--pink) 55%,#111a30),var(--pink))}.hx-gift i{width:62px;height:62px;line-height:62px;border-radius:22px;background:#ffffff2e;font-size:28px;transform:rotate(-6deg)}.hx-gift h3{margin:10px 0 2px;color:#fff;font-size:23px}.hx-gift p{margin:0;font-size:11.5px;opacity:.85;letter-spacing:1px} .hx-step-t{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-weight:900;font-size:16px}.hx-step-t em{width:26px;height:26px;line-height:26px;text-align:center;border-radius:9px;font-style:normal;font-size:13px;color:#fff;background:var(--pink)} .hx-tile{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:18px;border:1.5px solid var(--line);background:var(--s);color:inherit;text-align:left;font:inherit}.hx-tile>i{flex:none;width:40px;height:40px;line-height:40px;text-align:center;border-radius:13px;background:var(--s2);font-style:normal}.hx-tile>i.fa-solid{line-height:40px}.hx-tile span{flex:1}.hx-tile small{display:block;font-size:11.5px;opacity:.65}.hx-tile u{width:24px;height:24px;line-height:22px;text-align:center;border-radius:50%;border:2px solid var(--line);text-decoration:none;font-size:13px;font-weight:900}.hx-tile.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,var(--s))}.hx-tile.on u{background:var(--pink);border-color:var(--pink);color:#fff}.hx-tile.on u:before{content:"✓"} .hx-users{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hx-users button{display:grid;justify-items:center;gap:6px;min-width:0;padding:12px 4px;border-radius:18px;border:1.5px solid var(--line);background:var(--s);color:inherit;font:inherit}.hx-users i{width:46px;height:46px;line-height:46px;border-radius:50%;background:var(--s2);font-style:normal;font-size:22px}.hx-users b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.hx-users .on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 16%,var(--s));box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 25%,transparent)} #hxBulk .hx-foot button:disabled{opacity:.5}`;
   document.head.appendChild(autoCss);
 
   function dmPanel(cls, icon, label, bodyHtml) {
@@ -1762,21 +1800,14 @@
       return;
     }
     const name = value !== undefined ? value : editTag ? editTag.name : "";
-    const icons = [
-      "🏷️",
-      "🌸",
-      "❓",
-      "📢",
-      "💬",
-      "🎌",
-      "⛩️",
-      "📚",
-      "💼",
-      "🍜",
-      "🎬",
-      "🎵",
-    ];
-    box.innerHTML = `<div class="hx-add"><b>${ editTag ? "✏️ Edit Tag" : "✨ Tambah Tag Baru" }</b><div class="hx-add-row"><span>${addIcon}</span><input id="hxTagName" maxlength="24" autocomplete="off" placeholder="Nama tag…" value="${esc( name )}"></div><div class="hx-icons">${icons .map( (i) => `<button type="button" data-tg="icon" data-icon="${i}" class="${ i === addIcon ? "on" : "" }">${i}</button>` ) .join("")}</div><div class="hx-bar">${ editTag ? '<button type="button" class="hx-btn" data-tg="cancel">✕ Batal</button>' : "" }<button type="button" class="hx-btn pri" data-tg="save">${ editTag ? "💾 Simpan Perubahan" : "➕ Tambah Tag" }</button></div></div><div class="hx-sep"><span>✿ Daftar Tag</span></div>`;
+    const icons = Array.from(
+      new Set(["🏷️", "❓", "📢", "💬"].concat(ICON_CHOICES))
+    );
+    const scroll = box.querySelector(".hx-icons")
+      ? box.querySelector(".hx-icons").scrollTop
+      : 0;
+    box.innerHTML = `<div class="hx-add"><b>${ editTag ? "✏️ Edit Tag" : "✨ Tambah Tag Baru" }</b><div class="hx-add-row"><span>${addIcon}</span><input id="hxTagName" maxlength="24" autocomplete="off" placeholder="Nama tag…" value="${esc( name )}"></div><div class="hx-icons">${icons .map( (i) => `<button type="button" data-tg="icon" data-icon="${i}" class="${ i === addIcon ? "on" : "" }">${i}</button>` ) .join( "" )}</div><div class="hx-emo"><input id="hxEmoji" autocomplete="off" placeholder="Atau ketik emoji sendiri…"><button type="button" class="hx-btn pri" data-tg="emoji">Pakai</button></div><div class="hx-bar">${ editTag ? '<button type="button" class="hx-btn" data-tg="cancel">✕ Batal</button>' : "" }<button type="button" class="hx-btn pri" data-tg="save">${ editTag ? "💾 Simpan Perubahan" : "➕ Tambah Tag" }</button></div></div><div class="hx-sep"><span>✿ Daftar Tag</span></div>`;
+    box.querySelector(".hx-icons").scrollTop = scroll;
   }
 
   async function saveTagForm() {
@@ -1824,6 +1855,15 @@
     const typed = $("hxTagName") ? $("hxTagName").value : "";
     if (act === "icon") {
       addIcon = b.getAttribute("data-icon");
+      return renderTagAdd(typed);
+    }
+    if (act === "emoji") {
+      const raw = $("hxEmoji").value.trim();
+      if (!raw) return;
+      addIcon =
+        window.Intl && Intl.Segmenter
+          ? Array.from(new Intl.Segmenter().segment(raw))[0].segment
+          : Array.from(raw)[0];
       return renderTagAdd(typed);
     }
     editTag = act === "edit" ? { name: b.getAttribute("data-name") } : null;
