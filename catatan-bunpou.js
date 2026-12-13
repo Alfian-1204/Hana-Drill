@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v2.2)
+/* Hana Drill — catatan-bunpou.js (v2.5)
    Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API).
    Dibuka lewat tombol melayang di beranda (#bunpouFab).
    Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}.
@@ -8,7 +8,10 @@
    v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa
          menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip).
          Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang
-         kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). */
+         kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang).
+   v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan,
+         animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai,
+         dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. */
 (function(){
 'use strict';
 
@@ -500,6 +503,8 @@ function onEditClick(e){
 }
 function fitViewport(){
  if(!isOpen())return;
+ /* selama animasi minimize/maximize, ukuran halaman DIBEKUKAN (keyboard yang menutup/membuka tidak boleh memicu layout ulang di tengah animasi) */
+ if(minimizing||page.classList.contains('bn-restoring'))return;
  const vv=window.visualViewport;
  const kb=!!(vv&&(window.innerHeight-vv.height)>120);
  page.classList.toggle('bn-kbd',kb);
@@ -630,13 +635,43 @@ function minimizePage(fromHw){
  syncFab();
  setFabOrigin();
  try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(_){}
+ const body=document.body;
+ body.classList.add('bn-anim');                 /* bekukan animasi halaman utama selama kertas bergerak */
  page.classList.add('bn-minimizing');
- document.body.classList.remove('bn-lock');
+ body.classList.remove('bn-lock');
  const f=$('bunpouFab');
  setTimeout(()=>{if(f){f.classList.add('bnf-pop');setTimeout(()=>f.classList.remove('bnf-pop'),900)}},Math.round(MIN_MS*0.6));
- setTimeout(()=>{page.classList.remove('open','bn-minimizing');minimizing=false},MIN_MS);
- if(!fromHw)popBn();
+ let done=false,tm=0;
+ const fin=()=>{
+  if(done)return;done=true;clearTimeout(tm);
+  page.removeEventListener('animationend',onEnd);
+  page.classList.remove('open','bn-minimizing','bn-kbd');
+  page.style.top='';page.style.bottom='';page.style.height='';   /* ukuran dikembalikan; dihitung ulang saat dibuka lagi */
+  body.classList.remove('bn-anim');
+  if(!fromHw)popBn();                           /* history.back() ditunda sampai animasi selesai supaya tidak menyendat */
+  minimizing=false;
+ };
+ const onEnd=ev=>{if(ev.target===page&&/^bnMin/.test(ev.animationName||''))fin()};
+ page.addEventListener('animationend',onEnd);
+ tm=setTimeout(fin,MIN_MS+200);                 /* cadangan kalau animationend tidak terkirim */
  return true;
+}
+/* kertas membesar dari tombol buku; kunci layar (bn-lock) dipasang setelah animasi selesai */
+function beginRestore(){
+ let done=false,tm=0;
+ const body=document.body;
+ body.classList.add('bn-anim');
+ page.classList.add('bn-restoring');
+ const end=()=>{
+  if(done)return;done=true;clearTimeout(tm);
+  page.removeEventListener('animationend',onEnd);
+  page.classList.remove('bn-restoring');
+  body.classList.remove('bn-anim');
+  if(isOpen()){body.classList.add('bn-lock');fitViewport()}
+ };
+ const onEnd=ev=>{if(ev.target===page&&/^bnMax/.test(ev.animationName||''))end()};
+ page.addEventListener('animationend',onEnd);
+ tm=setTimeout(end,MIN_MS+220);
 }
 /* dialog keluar saat ada tulisan yang belum disimpan */
 function askLeave(){
@@ -663,7 +698,7 @@ function startOrResume(){
  dirty=!!d.dirty;
  st.err='';st.checking=false;st.idx=-1;st.needKey=false;
  showEdit();
- focusPaper(MIN_MS);
+ focusPaper(MIN_MS+140);
 }
 
 /* ---------- riwayat tombol kembali HP ---------- */
@@ -705,18 +740,18 @@ async function openPage(){
  const a0=getAuth();
  const fromMem=!!(minimized&&cur&&view==='edit'&&a0&&minFor===a0.key);
  if(!fromMem)minimized=false;
- if(fromMem||hasDraft()){
+ const animate=fromMem||hasDraft();
+ if(animate){
   /* buku "membesar" jadi kertas dari posisi tombol */
   setFabOrigin();
-  page.classList.add('bn-restoring');
-  setTimeout(()=>page.classList.remove('bn-restoring'),MIN_MS+80);
+  beginRestore();
  }
  page.classList.add('open');
- document.body.classList.add('bn-lock');
+ if(!animate)document.body.classList.add('bn-lock');
  fitViewport();
  pushBn();
  setTimeout(fitViewport,80);setTimeout(fitViewport,400);
- if(fromMem){minimized=false;syncFab();showEdit();focusPaper(MIN_MS);return}
+ if(fromMem){minimized=false;syncFab();showEdit();focusPaper(MIN_MS+140);return}
  const a=getAuth();
  if(!a){view='list';st.loading=false;showList();return}
  if(loadedFor!==a.key){notes=[];loadedFor=''}
