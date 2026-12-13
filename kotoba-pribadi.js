@@ -202,19 +202,70 @@
     } catch (_) {}
   }
 
+  let tagsSyncedFor = "",
+    editTag = null,
+    addIcon = "🏷️";
+  const tagStore = () => "hana_custom_tags_" + getUserKey();
+  const tagPath = () =>
+    "hanaConfig/kotobaTags/" + encodeURIComponent(getUserKey());
+  function getCustomTags() {
+    const key = getUserKey();
+    if (tagsSyncedFor !== key) {
+      tagsSyncedFor = key;
+      fbPathRequest(tagPath(), "GET")
+        .then((v) => {
+          if (!Array.isArray(v)) return;
+          try {
+            localStorage.setItem(tagStore(), JSON.stringify(v));
+          } catch (_) {}
+          if ($("mkTagSheetList")) renderTagSheetList();
+        })
+        .catch(() => {});
+    }
+    try {
+      return JSON.parse(localStorage.getItem(tagStore()) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveCustomTags(list) {
+    try {
+      localStorage.setItem(tagStore(), JSON.stringify(list));
+    } catch (_) {}
+    fbPathRequest(tagPath(), "PUT", list).catch(() => {});
+  }
+  function addCustomTag(name, icon) {
+    const hidden = getHiddenTags();
+    hidden.delete(tagKey(name));
+    saveHiddenTags(hidden);
+    saveCustomTags(
+      getCustomTags()
+        .filter((t) => tagKey(t.name) !== tagKey(name))
+        .concat({ name, icon })
+    );
+  }
+
   // Tag yang ditawarkan sebagai pilihan cepat: tag yang sudah dipakai + tag bawaan yang belum ada
   function getTagOptions() {
     const used = collectTagList(itemsCache);
     const usedKeys = new Set(used.map((t) => t.key));
     const hiddenKeys = getHiddenTags();
-    const extra = DEFAULT_TAGS.filter(
-      (t) => !usedKeys.has(tagKey(t.name)) && !hiddenKeys.has(tagKey(t.name))
-    ).map((t) => ({
-      key: tagKey(t.name),
-      name: t.name,
-      icon: t.icon,
-      count: 0,
-    }));
+    const custom = getCustomTags();
+    const extra = custom
+      .concat(
+        DEFAULT_TAGS.filter(
+          (d) => !custom.some((c) => tagKey(c.name) === tagKey(d.name))
+        )
+      )
+      .filter(
+        (t) => !usedKeys.has(tagKey(t.name)) && !hiddenKeys.has(tagKey(t.name))
+      )
+      .map((t) => ({
+        key: tagKey(t.name),
+        name: t.name,
+        icon: t.icon,
+        count: 0,
+      }));
     return used.concat(extra);
   }
 
@@ -1424,7 +1475,39 @@
       const on = free.some((r) => !r.classList.contains("on"));
       free.forEach((r) => set(r, on));
     };
-    $("hxAdd").onclick = async () => {
+    $("hxAdd").onclick = () => picks.size && openPickTag(m);
+  }
+
+  function openPickTag(from) {
+    let tag = "";
+    const opts = [["", "Ikut nama Lesson", "🌸"]].concat(
+      getTagOptions()
+        .filter((t) => !/^lesson \d+$/i.test(t.name))
+        .map((t) => [t.name, t.name, t.icon])
+    );
+    const m = sheet(
+      "hxPick",
+      `<div class="hx-top"><i class="fa-solid fa-tags"></i><h3>Pilih Tag</h3><p>${ picks.size } kotoba mau dimasukkan ke mana?</p></div><div class="hx-card"><div class="hx-tags">${opts .map( (o) => `<button type="button" class="${o[0] ? "" : "on"}" data-v="${esc( o[0] )}">${o[2]} ${esc(o[1])}</button>` ) .join( "" )}</div><div class="hx-sep"><span>✿</span></div><input class="hx-inp" id="hxNewTag" maxlength="24" autocomplete="off" placeholder="Atau tulis tag baru…"></div><div class="hx-bar">${btnH( "close", "✕ Kembali" )}<button type="button" class="hx-btn pri" id="hxOk">✓ Simpan</button></div>`
+    );
+    const chips = Array.from(m.querySelectorAll(".hx-tags button"));
+    chips.forEach(
+      (c) =>
+        (c.onclick = () => {
+          tag = c.dataset.v;
+          $("hxNewTag").value = "";
+          chips.forEach((x) => x.classList.toggle("on", x === c));
+        })
+    );
+    $("hxNewTag").oninput = (e) =>
+      chips.forEach((x) =>
+        x.classList.toggle("on", !e.target.value && x.dataset.v === tag)
+      );
+    $("hxOk").onclick = async () => {
+      const typed = cleanTagName($("hxNewTag").value);
+      const name = typed || tag;
+      const hit = getTagOptions().find((t) => t.key === tagKey(name));
+      const icon = hit ? hit.icon : "🏷️";
+      if (typed && !hit) addCustomTag(typed, icon);
       const have = new Set(itemsCache.map((it) => clean(it.jp)));
       const add = Array.from(picks.values())
         .filter((p) => !have.has(clean(p.x.jp)))
@@ -1432,8 +1515,8 @@
           id: "kw_" + Date.now() + "_" + i,
           jp: p.x.jp,
           reading: p.x.reading,
-          source: "Lesson " + p.lesson,
-          sourceIcon: "🌸",
+          source: name ? (hit ? hit.name : name) : "Lesson " + p.lesson,
+          sourceIcon: name ? icon : "🌸",
           idMean: p.x.idMean,
           note: "",
           example: "",
@@ -1443,6 +1526,7 @@
       if (!add.length) return;
       picks.clear();
       m.classList.remove("open");
+      from.classList.remove("open");
       await persistList([...add, ...itemsCache]);
       showToastTooltip(`🌸 ${add.length} kotoba ditambahkan!`, true);
     };
@@ -1471,6 +1555,7 @@
   autoCss.textContent += ` .hx-div{gap:10px;margin:14px 4px}.hx-div>i{height:1px;border:0;background:linear-gradient(90deg,transparent,#8ea2b9,transparent)}.hx-div>span{display:flex;align-items:center;gap:7px;padding:5px 13px;border-radius:99px;background:linear-gradient(135deg,#1e2a47,#4c5f8c);color:#fff;font-size:12px;white-space:nowrap}.hx-div>span b{font-size:12px}.hx-div>span small{font-size:10px;opacity:.7} .hx-row.b .hx-bub{background:linear-gradient(145deg,#34496b,#4d6690);color:#fff;border:0}.hx-row.b .hx-id{border-top-color:#ffffff55}.hx-row.b footer button{background:#ffffff24;border-color:#ffffff55;color:#fff}.hx-row.b .mk-hl{color:#fff;background:#f4729955;border-bottom-color:#fda4c4}.hx-row.a .hx-bub{border:1px solid var(--line)} .hx-bub.talk{outline:0;transform:translateY(-2px);box-shadow:0 0 0 2px #f472b6,0 10px 26px #f472b655} .hx-card{padding:10px;border-radius:18px;border:1.5px solid var(--line);background:var(--s2)}.hx-card .hx-tags{margin:0}.hx-card .hx-tags button{background:var(--s)}.hx-card .hx-tags .on{background:#3d5370;color:#fff} .hx-sep{display:flex;align-items:center;gap:10px;margin:12px 6px;color:#c2668a;font-size:12px}.hx-sep:before,.hx-sep:after{content:"";flex:1;height:1px;background:var(--line)} .hx-count{padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#1e2a47,#4c5f8c);color:#fff;margin-bottom:4px}.hx-count b{font-size:22px;margin-right:4px}.hx-count small{display:block;font-size:10.5px;opacity:.75}.hx-count button{padding:8px 13px;border-radius:99px;background:#fff;color:#1e2a47}.hx-count button:disabled{opacity:.45} .hx-word:disabled{opacity:.45}.hx-word:disabled em{border-style:dashed;background:#8ea2b955}.hx-list{max-height:32vh}`;
   autoCss.textContent += ` .hx-head{display:flex;align-items:center;gap:13px;margin-top:20px}.hx-head>i{flex:none;width:46px;height:46px;line-height:46px;text-align:center;border-radius:15px;font-size:20px;color:#fff;background:var(--pink);box-shadow:0 6px 16px color-mix(in srgb,var(--pink) 40%,transparent)}.hx-head h4{margin:0;font-size:22px;font-weight:900;line-height:1.2}.hx-head small{font-size:11.5px;opacity:.65;letter-spacing:1px} .hx-body .hx-sep{margin:10px 2px 14px;color:var(--pink)}.hx-body .hx-sep:before,.hx-body .hx-sep:after{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pink))}.hx-body .hx-sep:after{background:linear-gradient(90deg,var(--pink),transparent)} .mk-dm-wrap .mk-dm-frame{background:linear-gradient(145deg,color-mix(in srgb,var(--pink) 45%,var(--s)),var(--pink) 50%,color-mix(in srgb,var(--pink) 45%,var(--s)))}.mk-dm-wrap .mk-dm-x{border-color:var(--pink)}`;
   autoCss.textContent += ` .hx-memo .hx-step:last-child{border-bottom:0}.hx-step p,.hx-memo .hx-step p{margin:2px 0 0;font-size:14px;line-height:1.6} .hx-now{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.hx-now:after{content:"✿";flex:1;height:14px;line-height:14px;text-align:right;color:var(--pink);background:linear-gradient(var(--pink),var(--pink)) left center/calc(100% - 18px) 2px no-repeat} .hx-in{padding:20px 16px 8px}.hx-card .hx-seg{background:var(--s)}.hx-card .hx-sep{margin:10px 2px}.hx-foot{position:sticky;bottom:0;padding:10px 16px 14px;background:var(--s)}.hx-foot button{width:100%;padding:13px} .mk-spot-card .mk-spot-acts{flex-wrap:nowrap;gap:5px}.mk-spot-card .mk-spot-btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:8px 5px;font-size:clamp(10.5px,3vw,12px)}.mk-spot-card #mkSpotClose{flex:none;width:34px}`;
+  autoCss.textContent += ` .hx-add{margin-bottom:4px;padding:13px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--pink) 55%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 16%,var(--s)),var(--s));box-shadow:0 8px 20px #0001}.hx-add>b{font-size:15px}.hx-add-row{display:flex;gap:9px;margin:10px 0}.hx-add-row span{flex:none;width:46px;line-height:46px;text-align:center;font-size:22px;border-radius:14px;background:var(--s2)}.hx-add-row input{flex:1;min-width:0;border-radius:14px;border:1.5px solid var(--line);background:var(--s);color:inherit;padding:0 12px;font:inherit}.hx-icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.hx-icons button{height:36px;border-radius:11px;border:1.5px solid var(--line);background:var(--s);font-size:17px}.hx-icons .on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 28%,var(--s))} #hxTagAdd .hx-sep{color:var(--pink);font-weight:800;margin:14px 2px}.hx-edit{flex:none;width:44px;align-self:stretch;border-radius:16px;border:1.5px solid var(--line);background:var(--s2);color:inherit}`;
   document.head.appendChild(autoCss);
 
   function dmPanel(cls, icon, label, bodyHtml) {
@@ -1556,6 +1641,7 @@
       "</div>" +
       '<button type="button" class="mk-sheet-x" id="mkTagSheetClose" title="Tutup">✕</button>' +
       "</div>" +
+      '<div id="hxTagAdd"></div>' +
       '<div class="mk-sheet-list" id="mkTagSheetList"></div>' +
       '<div class="mk-sheet-new" id="mkSheetNew">' +
       '<div class="mk-sheet-newlbl">✨ Buat tag baru</div>' +
@@ -1668,6 +1754,84 @@
     return modal;
   }
 
+  function renderTagAdd(value) {
+    const box = $("hxTagAdd");
+    if (!box) return;
+    if (sheetCb) {
+      box.innerHTML = "";
+      return;
+    }
+    const name = value !== undefined ? value : editTag ? editTag.name : "";
+    const icons = [
+      "🏷️",
+      "🌸",
+      "❓",
+      "📢",
+      "💬",
+      "🎌",
+      "⛩️",
+      "📚",
+      "💼",
+      "🍜",
+      "🎬",
+      "🎵",
+    ];
+    box.innerHTML = `<div class="hx-add"><b>${ editTag ? "✏️ Edit Tag" : "✨ Tambah Tag Baru" }</b><div class="hx-add-row"><span>${addIcon}</span><input id="hxTagName" maxlength="24" autocomplete="off" placeholder="Nama tag…" value="${esc( name )}"></div><div class="hx-icons">${icons .map( (i) => `<button type="button" data-tg="icon" data-icon="${i}" class="${ i === addIcon ? "on" : "" }">${i}</button>` ) .join("")}</div><div class="hx-bar">${ editTag ? '<button type="button" class="hx-btn" data-tg="cancel">✕ Batal</button>' : "" }<button type="button" class="hx-btn pri" data-tg="save">${ editTag ? "💾 Simpan Perubahan" : "➕ Tambah Tag" }</button></div></div><div class="hx-sep"><span>✿ Daftar Tag</span></div>`;
+  }
+
+  async function saveTagForm() {
+    const name = cleanTagName($("hxTagName").value),
+      old = editTag;
+    if (!name) return showToastTooltip("⚠️ Nama tag wajib diisi.", false);
+    const key = tagKey(name),
+      oldKey = old ? tagKey(old.name) : "";
+    if (key !== oldKey && getTagOptions().some((t) => t.key === key))
+      return showToastTooltip("⚠️ Tag itu sudah ada.", false);
+    if (old) {
+      saveCustomTags(getCustomTags().filter((t) => tagKey(t.name) !== oldKey));
+      if (key !== oldKey) {
+        const hidden = getHiddenTags();
+        hidden.add(oldKey);
+        saveHiddenTags(hidden);
+      }
+    }
+    addCustomTag(name, addIcon);
+    if (old && itemsCache.some((it) => tagKey(getItemTagName(it)) === oldKey))
+      await persistList(
+        itemsCache.map((it) =>
+          tagKey(getItemTagName(it)) === oldKey
+            ? Object.assign({}, it, {
+                source: name,
+                sourceIcon: addIcon,
+                updatedAt: Date.now(),
+              })
+            : it
+        )
+      );
+    else renderListOnly();
+    editTag = null;
+    addIcon = "🏷️";
+    renderTagAdd();
+    renderTagSheetList();
+    showToastTooltip(old ? "✅ Tag diperbarui" : "✅ Tag ditambahkan", true);
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tg]");
+    if (!b) return;
+    const act = b.getAttribute("data-tg");
+    if (act === "save") return saveTagForm();
+    const typed = $("hxTagName") ? $("hxTagName").value : "";
+    if (act === "icon") {
+      addIcon = b.getAttribute("data-icon");
+      return renderTagAdd(typed);
+    }
+    editTag = act === "edit" ? { name: b.getAttribute("data-name") } : null;
+    addIcon = act === "edit" ? b.getAttribute("data-icon") : "🏷️";
+    renderTagAdd();
+    if (editTag) $("hxTagAdd").scrollIntoView({ block: "nearest" });
+  });
+
   function renderTagSheetList() {
     const list = $("mkTagSheetList");
     if (!list) return;
@@ -1708,6 +1872,13 @@
           "</span>" +
           '<span class="mk-radio"></span>' +
           "</button>" +
+          (sheetCb || o.key === "lainnya"
+            ? ""
+            : '<button type="button" class="hx-edit" data-tg="edit" data-name="' +
+              esc(o.name) +
+              '" data-icon="' +
+              esc(o.icon) +
+              '" aria-label="Edit tag">✏️</button>') +
           (o.key === "lainnya" && !o.count
             ? ""
             : '<button type="button" class="mk-sheet-del" data-mk-tagdel="' +
@@ -1748,9 +1919,12 @@
         : "🏷️ PILIH TAG · タグ";
     if (sub)
       sub.textContent = manage
-        ? 'Tap 🗑️ untuk menghapus tag. Kotoba di tag itu dipindah ke "Lainnya", tidak ikut terhapus.'
+        ? 'Tap ✏️ untuk ubah, 🗑️ untuk hapus. Kotoba di tag itu dipindah ke "Lainnya", tidak ikut terhapus.'
         : "Pilih tag yang sudah ada atau buat tag barumu sendiri";
     if (newBox) newBox.style.display = manage ? "none" : "";
+    editTag = null;
+    addIcon = "🏷️";
+    renderTagAdd();
 
     renderTagSheetList();
 
@@ -1895,6 +2069,7 @@
 
   async function performTagDelete(info) {
     const key = info.key;
+    saveCustomTags(getCustomTags().filter((t) => tagKey(t.name) !== key));
     const snap = snapshotEditFields();
 
     if (key === "lainnya") {
@@ -2629,6 +2804,10 @@
       $("mkNote").value = "";
       $("mkExample").value = "";
       $("mkMnemonic").value = "";
+      $("mkTagName").value = "";
+      formTagIcon = DEFAULT_TAG_ICON;
+      formIconTouched = false;
+      syncFormTagUi();
       updateLivePreview();
       $("mkJp").focus();
       await persistList([entry, ...itemsCache]);
