@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.css (v2.1)
+/* Hana Drill — catatan-bunpou.css (v2.2)
    Tampilan Buku Catatan Bunpou. Semua warna memakai variabel tema (--bg, --s, --s2, --ink,
    --muted, --line, --pink, --pink2, --purple, --good, --bad, --grad, --shadow), jadi otomatis
    mengikuti Custom Warna (Sakura / Monokrom / Langit Biru) dan mode Siang/Malam. */
@@ -370,3 +370,90 @@ body #bunpouFab:active .bn-fab-cover{filter:brightness(.92)}
 @keyframes bnDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-6px);opacity:1}}
 @keyframes bnFlash{0%,100%{filter:none}30%{filter:brightness(1.25) saturate(1.6);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 40%,transparent)}}
 @media (prefers-reduced-motion:reduce){.bn-page *{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   v2.2 — MINIMIZE / LANJUT MENULIS
+   ===================================================================== */
+
+/* tombol minimize di header kertas */
+.bn-ibtn.bn-min{color:var(--pink2);transition:transform .18s,box-shadow .18s,background .18s}
+.bn-ibtn.bn-min:active{transform:scale(.9)}
+.bn-ibtn.bn-min[disabled]{opacity:.4;pointer-events:none}
+.bn-ibtn.bn-min i{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bn-ibtn.bn-min:active i{transform:scale(.7)}
+
+/* dialog keluar: tiga pilihan ditumpuk */
+.bn-cbox .col{display:flex;flex-direction:column;gap:9px}
+.bn-cbox .col .bn-btn{width:100%;min-height:48px;padding:0 14px}
+
+/* kertas mengecil ke tombol buku */
+.bn-page.open.bn-minimizing{
+ transform-origin:var(--fx,92%) var(--fy,62%);
+ pointer-events:none;overflow:hidden;will-change:transform,opacity;
+ animation:bnMinimize .46s cubic-bezier(.55,.05,.7,.3) both;
+}
+@keyframes bnMinimize{
+ 0%{transform:scale(1);opacity:1;border-radius:0}
+ 55%{opacity:.92;border-radius:34px}
+ 100%{transform:scale(.06);opacity:0;border-radius:60px}
+}
+/* kertas membesar dari tombol buku */
+.bn-page.open.bn-restoring{
+ transform-origin:var(--fx,92%) var(--fy,62%);
+ overflow:hidden;will-change:transform,opacity;
+ animation:bnMaximize .52s cubic-bezier(.2,.9,.25,1.07) both;
+}
+@keyframes bnMaximize{
+ 0%{transform:scale(.06);opacity:0;border-radius:60px}
+ 30%{opacity:1}
+ 70%{border-radius:28px}
+ 100%{transform:scale(1);opacity:1;border-radius:0}
+}
+
+/* tombol buku (FAB) saat ada draf: kertas mengintip + lencana pensil + teks \"Lanjut Menulis\" */
+body #bunpouFab .bn-fab-paper,
+body #bunpouFab .bn-fab-badge{display:none}
+body #bunpouFab.bnf-draft .bn-fab-paper{
+ display:block;left:15px;right:13px;top:-12px;height:36px;
+ border-radius:5px 5px 1px 1px;
+ background:
+  repeating-linear-gradient(to bottom,transparent 0,transparent 7px,color-mix(in srgb,var(--pink2) 38%,#cfc8b8) 7px,color-mix(in srgb,var(--pink2) 38%,#cfc8b8) 8px),
+  #fffdf6;
+ box-shadow:0 -2px 8px rgba(0,0,0,.18);
+ transform-origin:12% 100%;
+ animation:bnPaperUp .6s cubic-bezier(.2,1.5,.4,1) both,bnPaperSway 3.6s ease-in-out 1s infinite;
+}
+body #bunpouFab.bnf-draft .bn-fab-badge{
+ display:grid;place-items:center;right:-9px;top:-11px;width:32px;height:32px;border-radius:50%;
+ font-size:13px;color:#fff;
+ background:var(--grad,linear-gradient(135deg,var(--pink),var(--pink2)));
+ border:2.5px solid var(--bg);
+ box-shadow:0 7px 14px rgba(0,0,0,.3);
+ animation:bnBadgeIn .55s cubic-bezier(.2,1.7,.4,1) both;
+}
+body #bunpouFab.bnf-draft .bn-fab-badge::after{
+ content:"";position:absolute;inset:-6px;border-radius:50%;
+ border:2px solid var(--pink2);opacity:0;
+ animation:bnBadgeRing 2.4s ease-out 1.1s infinite;
+}
+body #bunpouFab.bnf-draft .bn-fab-badge i{display:block;animation:bnPenWrite 2.2s ease-in-out 1s infinite}
+body #bunpouFab.bnf-draft .bn-fab-lab small{letter-spacing:.06em}
+@keyframes bnPaperUp{0%{transform:translateY(26px) rotate(0);opacity:0}100%{transform:translateY(0) rotate(-5deg);opacity:1}}
+@keyframes bnPaperSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-2deg) translateY(-2px)}}
+@keyframes bnBadgeIn{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes bnBadgeRing{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+@keyframes bnPenWrite{0%,100%{transform:rotate(-10deg) translate(0,0)}25%{transform:rotate(8deg) translate(2px,1px)}50%{transform:rotate(-6deg) translate(-1px,1px)}75%{transform:rotate(10deg) translate(2px,0)}}
+
+/* hentakan kecil saat tombol buku \"menerima\" kertas yang di-minimize */
+body #bunpouFab.hana-fab.bnf-pop{
+ animation-name:float,bnFabPop;
+ animation-duration:3.2s,.8s;
+ animation-timing-function:ease-in-out,cubic-bezier(.2,1.6,.4,1);
+ animation-iteration-count:infinite,1;
+}
+@keyframes bnFabPop{0%{scale:1}35%{scale:1.22}65%{scale:.95}100%{scale:1}}
+
+@media (prefers-reduced-motion:reduce){
+ .bn-page.bn-minimizing,.bn-page.bn-restoring{animation-duration:.01s!important}
+ body #bunpouFab .bn-fab-paper,body #bunpouFab .bn-fab-badge,body #bunpouFab .bn-fab-badge::after,body #bunpouFab .bn-fab-badge i,body #bunpouFab.bnf-pop{animation:none!important}
+}
