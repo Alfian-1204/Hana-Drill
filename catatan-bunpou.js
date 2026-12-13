@@ -24,8 +24,9 @@ const KEY_STORE='hana_gemini_key_v1';
 const ADMIN_KEYS=['alfian','alfian ilato'];
 const KEY_PATH='hanaConfig/gemini';
 
-/* Urutan model yang dicoba. Kalau yang pertama tidak ditemukan/kuota habis, lanjut ke berikutnya. */
-const GEMINI_MODELS=['gemini-flash-latest','gemini-flash-lite-latest','gemini-3.8-flash'];
+/* Urutan model yang dicoba. Kalau yang pertama tidak ditemukan/kuota habis, lanjut ke berikutnya.
+   Dua model pertama SAMA dengan yang dipakai Kotoba Pribadi (terbukti kuotanya longgar di key ini). */
+const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
 
 /* true  = tombol melayang langsung membuka catatan BARU (daftar catatan ada di tombol panah kembali ←)
    false = tombol melayang membuka daftar catatan dulu, lalu tekan "Buat Catatan" */
@@ -224,10 +225,10 @@ function buildPrompt(note){
  const lines=note.body.split('\n').map((l,i)=>(i+1)+'| '+l).join('\n');
  return 'Judul catatan: '+(note.title||'-')+'\n\nIsi catatan (setiap baris diberi nomor "n| " di depannya; nomor itu BUKAN bagian dari catatan):\n'+lines;
 }
-async function callGemini(model,prompt,think){
+async function callGemini(model,prompt,maxTok){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),50000);
- const gc={responseMimeType:'application/json',temperature:0.2,maxOutputTokens:4096};
- if(think)gc.thinkingConfig={thinkingBudget:0};
+ /* tanpa thinkingConfig (sama seperti Kotoba Pribadi); batas output longgar supaya JSON tidak terpotong */
+ const gc={responseMimeType:'application/json',temperature:0.2,maxOutputTokens:maxTok||8192};
  try{
   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
    method:'POST',
@@ -260,10 +261,10 @@ async function askHana(note){
  const prompt=buildPrompt(note);
  let lastErr='',quotaErr='',resynced=false;
  for(const model of GEMINI_MODELS){
-  let think=true; /* true = kirim thinkingBudget:0 (matikan mode berpikir panjang supaya cepat) */
-  for(let attempt=0;attempt<3;attempt++){
+  let maxTok=8192; /* kalau jawaban terpotong, percobaan ke-2 memakai batas lebih besar */
+  for(let attempt=0;attempt<2;attempt++){
    let r;
-   try{r=await callGemini(model,prompt,think)}
+   try{r=await callGemini(model,prompt,maxTok)}
    catch(e){
     lastErr=(e&&e.name==='AbortError')?'Hana kelamaan mikir. Coba periksa lagi sebentar lagi.':'Tidak bisa terhubung ke Gemini. Cek koneksi internetmu.';
     break;
@@ -273,10 +274,13 @@ async function askHana(note){
     if(parsed)return parsed;
     const br=r.data&&r.data.promptFeedback&&r.data.promptFeedback.blockReason;
     lastErr=br?'Gemini menolak memeriksa catatan ini ('+br+').':'Jawaban Gemini tidak terbaca. Coba periksa lagi.';
+    try{console.warn('[Hana] jawaban tidak terbaca',model,r.data&&r.data.candidates&&r.data.candidates[0]&&r.data.candidates[0].finishReason)}catch(_){}
+    if(br)break;
+    maxTok=16384;
     continue;
    }
    const msg=(r.data&&r.data.error&&r.data.error.message)||'';
-   if(r.status===400&&think&&/think/i.test(msg)){think=false;continue}
+   try{console.warn('[Hana] Gemini',model,r.status,msg.slice(0,200))}catch(_){}
    if(r.status===404){lastErr='Model '+model+' tidak ditemukan di akun Gemini-mu.';break}
    if(r.status===400&&/api key/i.test(msg)){
     if(!resynced){resynced=true;await syncKey();if(getKey())continue}
@@ -294,7 +298,7 @@ async function askHana(note){
     const sec=parseInt(delay,10);
     quotaErr=daily?'Kuota harian Gemini habis. Coba lagi besok, atau pasang API key dari project Google lain.':'Kuota per menit Gemini penuh. Tunggu'+(sec?' sekitar '+sec+' detik':' sekitar 1 menit')+' lalu coba lagi.';
     lastErr=quotaErr;
-    break;
+    break; /* langsung coba model berikutnya (kuota tiap model terpisah) */
    }
    if(r.status>=500){lastErr='Server Gemini sedang sibuk. Coba lagi sebentar lagi.';await sleep(1500);continue}
    lastErr='Gemini menolak permintaan'+(msg?': '+msg.slice(0,140):'.');
