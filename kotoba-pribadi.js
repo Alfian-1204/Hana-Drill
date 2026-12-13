@@ -31,9 +31,8 @@
     lainnya: "✨",
   };
   const DEFAULT_TAGS = [
-    { name: "Film / Anime", icon: "🎬" },
-    { name: "Lagu / Musik", icon: "🎵" },
-    { name: "Sehari-hari", icon: "💬" },
+    { name: "Pertanyaan", icon: "❓" },
+    { name: "Pernyataan", icon: "📢" },
     { name: "Lainnya", icon: "✨" },
   ];
   const ICON_CHOICES = [
@@ -1045,8 +1044,7 @@
       : null;
   }
 
-  async function askGemini(item, key) {
-    const prompt = `Kamu guru bahasa Jepang N5 untuk orang Indonesia. Kotoba: "${ item.jp }", bacaan "${item.reading || "-"}", arti "${item.idMean}". Buat percakapan 2 baris yang natural dan nyambung (desu/masu), memakai kotoba sesuai artinya. Field "jp" WAJIB huruf Jepang, tanpa label pembicara. Buat cara mengingat yang sopan (tanpa kata jorok): "bunyi" = kata/frasa Indonesia yang bunyinya mirip kotoba, "tip" = cerita 1-2 kalimat yang menyambungkan bunyi itu ke artinya. Jangan mengarang asal-usul kata. Sebelum menjawab, periksa: tanya-jawabnya logis di situasi nyata, partikel benar, dan cocok dengan jenis katanya (orang/tempat/benda/waktu). Untuk akhiran atau pola ~ pakai contoh konkret. Balas JSON saja: {"lines":[{"jp":"","romaji":"","id":"","hl":"bagian jp berisi kotoba","hlro":"bagian romaji berisi kotoba"}],"bunyi":"","tip":""}`;
+  async function callGemini(prompt, key, pick) {
     for (const model of AI_MODELS) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -1067,7 +1065,7 @@
         throw new Error(res.status);
       }
       const data = await res.json();
-      const out = valid(
+      const out = pick(
         JSON.parse(
           data.candidates[0].content.parts
             .filter((x) => !x.thought)
@@ -1080,45 +1078,77 @@
     throw new Error("sibuk");
   }
 
-  async function loadKaiwa(item, redo) {
+  const noteRule = `"konteks":{"fungsi":"arti dan fungsi/nuansa kata","kapan":"situasi dan lawan bicara yang tepat","catatan":"aturan pakai atau hal yang sering keliru"} Aturan konteks: bahasa Indonesia santai tapi akurat, masing-masing 1-2 kalimat, khusus tentang kotoba ini. Hanya tulis fakta tata bahasa dan pemakaian yang kamu yakin benar (standar buku N5); jangan mengarang asal-usul, aturan, atau contoh. Periksa ulang sebelum menjawab.`;
+  const itemText = (it) =>
+    `Kamu guru bahasa Jepang N5 untuk orang Indonesia. Kotoba: "${ it.jp }", bacaan "${it.reading || "-"}", arti "${it.idMean}".`;
+  const hasNote = (o) => o && o.konteks && o.konteks.fungsi && o.konteks.kapan;
+
+  const askGemini = (item, key) =>
+    callGemini(
+      `${itemText(item)} Buat percakapan 2 baris yang natural dan nyambung sebagai tanya-jawab (desu/masu), memakai kotoba sesuai arti dan jenis katanya. Field "jp" WAJIB huruf Jepang tanpa label pembicara; "romaji" WAJIB huruf latin semua. Balas JSON saja: {"lines":[{"jp":"","romaji":"","id":"","hl":"bagian jp berisi kotoba","hlro":"bagian romaji berisi kotoba"}],${ noteRule.split("\n")[0] }} ${noteRule.split("\n")[1]}`,
+      key,
+      (o) => (hasNote(o) ? valid(o) : null)
+    );
+
+  const askNote = (item, key) =>
+    callGemini(
+      `${itemText(item)} Balas JSON saja: {${noteRule.split("\n")[0]}} ${noteRule.split("\n")[1]}`,
+      key,
+      (o) => (hasNote(o) ? o.konteks : null)
+    );
+
+  async function loadKaiwa(item) {
     const k = kId(item);
     if (kBusy.has(k)) return;
     kBusy.add(k);
     delete kErr[k];
-    try {
-      let out = null;
-      if (!redo) {
-        out = valid(
-          await fbPathRequest("kaiwaAI/" + k, "GET").catch(() => null)
-        );
-        if (
-          !out &&
-          item.ai &&
-          item.ai.sig === aiSig(item) &&
-          (out = valid(item.ai))
+    const refresh = () => {
+      const fresh = itemsCache.find((it) => it.id === item.id);
+      if (fresh && detailItemId === item.id) openDetailModal(fresh);
+    };
+    const save = (out) =>
+      fbPathRequest("kaiwaAI/" + k, "PUT", out).catch(() =>
+        showToastTooltip(
+          "⚠️ Kaiwa belum tersimpan di Firebase (cek rules).",
+          false
         )
-          await fbPathRequest("kaiwaAI/" + k, "PUT", out).catch(() => {});
-      }
-      if (!out) {
-        const key =
-          localKey() ||
-          (await fbPathRequest("kaiwaAI/_key", "GET").catch(() => ""));
+      );
+    const getKey = async () =>
+      localKey() ||
+      (await fbPathRequest("kaiwaAI/_key", "GET").catch(() => ""));
+    try {
+      let out = valid(
+        await fbPathRequest("kaiwaAI/" + k, "GET").catch(() => null)
+      );
+      if (
+        !out &&
+        item.ai &&
+        item.ai.sig === aiSig(item) &&
+        (out = valid(item.ai))
+      )
+        await save(out);
+      if (out) {
+        kMem[k] = out;
+        const key = !hasNote(out) && (await getKey());
+        if (key) {
+          refresh();
+          try {
+            out.konteks = await askNote(item, key);
+            await save(out);
+          } catch (_) {}
+        }
+      } else {
+        const key = await getKey();
         if (!key) throw new Error("nokey");
         out = await askGemini(item, key);
-        await fbPathRequest("kaiwaAI/" + k, "PUT", out).catch(() =>
-          showToastTooltip(
-            "⚠️ Kaiwa belum tersimpan di Firebase (cek rules).",
-            false
-          )
-        );
+        await save(out);
+        kMem[k] = out;
       }
-      kMem[k] = out;
     } catch (e) {
       kErr[k] = String(e.message || e);
     }
     kBusy.delete(k);
-    const fresh = itemsCache.find((it) => it.id === item.id);
-    if (fresh && detailItemId === item.id) openDetailModal(fresh);
+    refresh();
   }
 
   function mark(text, key) {
@@ -1141,7 +1171,7 @@
       a = kMem[k],
       err = kErr[k];
     if (!a && !err) setTimeout(() => loadKaiwa(item), 0);
-    if (kBusy.has(k) || (!a && !err))
+    if (!a && (kBusy.has(k) || !err))
       return '<div class="hx-load"><i class="spin">🌸</i><p>Hana sedang memproses kaiwa…</p><div><span></span><span></span><span></span></div></div>';
     if (err === "nokey")
       return `<div class="hx-load">${ico("lock")}<p>${ isOwner() ? "Kunci Hana belum dipasang. Pasang lewat Setelan Hana di Kotoba Saya." : "Hana belum bisa membuat kaiwa karena Alfian belum mengizinkan." }</p></div>`;
@@ -1182,7 +1212,7 @@
     const modal = ensureDetailModal(),
       card = $("mkDmCard"),
       a = kMem[kId(item)];
-    const extra = [item.note, item.giftNote]
+    const extra = [item.giftNote]
       .filter(Boolean)
       .map((t) => `<p class="hx-note">📝 ${esc(t)}</p>`)
       .join("");
@@ -1191,8 +1221,10 @@
       (item.reading ? `<em>${esc(item.reading)}</em>` : "") +
       `<p>${esc(item.idMean)}</p><div><span>${esc(getItemIcon(item))} ${esc( getItemTagName(item) )}</span>${btnH("word", "🔊 Dengar")}</div></div>` +
       `<div class="hx-body"><div class="hx-head"><i class="fa-solid fa-comments"></i><div><h4>Kaiwa</h4><small>会話 · percakapan</small></div></div><div class="hx-sep"><span>✿</span></div>${kaiwaHtml( item )}` +
-      (a
-        ? `<div class="hx-head"><i class="fa-solid fa-lightbulb"></i><div><h4>Cara Mengingat</h4><small>覚え方 · trik hafalan</small></div></div><div class="hx-sep"><span>✿</span></div><div class="hx-memo"><div class="hx-step">${ico( "ear-listen" )}<span><small>Bunyinya mirip</small><b>${esc( a.bunyi || item.reading || item.jp )}</b></span></div><div class="hx-step">${ico( "bullseye" )}<span><small>Artinya</small><b>${esc( item.idMean )}</b></span></div><p>${esc(a.tip)}</p></div>`
+      (a && hasNote(a)
+        ? `<div class="hx-head"><i class="fa-solid fa-note-sticky"></i><div><h4>Konteks &amp; Catatan</h4><small>使い方 · cara pakai</small></div></div><div class="hx-sep"><span>✿</span></div><div class="hx-memo">${[ ["comment-dots", "Fungsi", a.konteks.fungsi], ["clock", "Kapan dipakai", a.konteks.kapan], ["triangle-exclamation", "Catatan", a.konteks.catatan], ] .filter((x) => x[2]) .map( (x) => `<div class="hx-step">${ico(x[0])}<span><small>${ x[1] }</small><p>${esc(x[2])}</p></span></div>` ) .join("")}</div>`
+        : a && kBusy.has(kId(item))
+        ? '<div class="hx-load"><i class="spin">🌸</i><p>Hana sedang menyiapkan catatan…</p></div>'
         : "") +
       extra +
       "</div>";
@@ -1343,6 +1375,7 @@
     }
   });
 
+  const picks = new Map();
   function openImport(lesson, group) {
     const nums = lessonNums();
     lesson = lesson || nums[0];
@@ -1356,80 +1389,69 @@
     };
     const chips = (cls, arr, cur) =>
       `<div class="${cls}">${arr .map( (x) => `<button type="button" class="${ x[0] === cur ? "on" : "" }" data-v="${esc(x[0])}" title="${esc(x[0])}">${esc(x[1])}</button>` ) .join("")}</div>`;
-    const tag = "Lesson " + lesson;
-    const m = sheet(
-      "hxImport",
-      `<div class="hx-top"><i class="fa-solid fa-book-open"></i><h3>Kotoba List</h3><p>Pilih kata untuk koleksimu</p></div>${chips( "hx-seg", nums.map((n) => [n, "Lesson " + n]), lesson )}<div class="hx-card">${chips( "hx-tags", [["", "Semua"]].concat( Array.from(new Set(words.map((x) => x.group))).map((g) => [ g, short(g), ]) ), group )}</div><div class="hx-sep"><span>✿</span></div><div class="hx-count"><span><b>${ shown.length }</b> kata<small>${ shown.filter((x) => !owned.has(clean(x.jp))).length } belum dikoleksi</small></span><button type="button" id="hxAll">${ico( "check-double" )} Pilih semua</button></div><div class="hx-list">${shown .map((x, i) => { const o = owned.get(clean(x.jp)); return `<button type="button" class="hx-word" data-i="${i}" ${ o ? "disabled" : "" }><em></em><span><b>${esc(x.jp)} <i>${esc( x.reading )}</i></b><small>${esc(x.idMean)}</small></span>${ o ? `<u>Di koleksi · ${esc(getItemTagName(o))}</u>` : "" }</button>`; }) .join("")}</div><div class="hx-bar">${btnH( "close", ico("xmark") + " Tutup" )}<button type="button" class="hx-btn pri" id="hxAdd">${ico( "plus" )} Tambahkan</button></div>`
-    );
+    let m = $("hxImport");
+    const top =
+      m && m.classList.contains("open")
+        ? m.querySelector(".mk-dm-card").scrollTop
+        : 0;
+    m = sheet("hxImport", "");
+    m.innerHTML = `<div class="mk-dm-wrap"><div class="mk-dm-frame"></div><div class="mk-dm-card"><div class="hx-in"><div class="hx-top"><i class="fa-solid fa-book-open"></i><h3>Kotoba List</h3><p>Pilih kata untuk koleksimu</p></div><div class="hx-card">${chips( "hx-seg", nums.map((n) => [n, "Lesson " + n]), lesson )}<div class="hx-sep"><span>✿</span></div>${chips( "hx-tags", [["", "Semua"]].concat( Array.from(new Set(words.map((x) => x.group))).map((g) => [g, short(g)]) ), group )}</div><div class="hx-sep"><span>✿</span></div><div class="hx-count"><span><b>${ shown.length }</b> kata<small>${ shown.filter((x) => !owned.has(clean(x.jp))).length } belum dikoleksi</small></span><button type="button" id="hxAll">${ico( "check-double" )} Pilih semua</button></div>${shown .map((x, i) => { const o = owned.get(clean(x.jp)); return `<button type="button" class="hx-word ${ !o && picks.has(clean(x.jp)) ? "on" : "" }" data-i="${i}" ${o ? "disabled" : ""}><em></em><span><b>${esc( x.jp )} <i>${esc(x.reading)}</i></b><small>${esc(x.idMean)}</small></span>${ o ? `<u>Di koleksi · ${esc(getItemTagName(o))}</u>` : "" }</button>`; }) .join( "" )}</div><div class="hx-foot"><button type="button" class="hx-btn pri" id="hxAdd"></button></div></div><button type="button" class="mk-dm-x" data-hx="close" aria-label="Tutup">✕</button></div>`;
+    m.querySelector(".mk-dm-card").scrollTop = top;
     m.querySelector(".hx-seg").onclick = (e) =>
       e.target.dataset.v && openImport(e.target.dataset.v);
     m.querySelector(".hx-tags").onclick = (e) =>
       e.target.dataset.v !== undefined &&
       openImport(lesson, e.target.dataset.v);
     const rows = Array.from(m.querySelectorAll(".hx-word"));
-    const count = () => {
-      const n = rows.filter((r) => r.classList.contains("on")).length;
-      $("hxAdd").innerHTML = ico("plus") + " Tambahkan" + (n ? ` (${n})` : "");
-    };
     const free = rows.filter((r) => !r.disabled);
+    const count = () => {
+      $("hxAdd").innerHTML =
+        ico("plus") + " Tambahkan" + (picks.size ? ` (${picks.size})` : "");
+    };
+    const set = (r, on) => {
+      const x = shown[+r.dataset.i];
+      r.classList.toggle("on", on);
+      if (on) picks.set(clean(x.jp), { x, lesson });
+      else picks.delete(clean(x.jp));
+      count();
+    };
+    count();
     $("hxAll").disabled = !free.length;
-    rows.forEach(
-      (r) =>
-        (r.onclick = () => {
-          r.classList.toggle("on");
-          count();
-        })
+    free.forEach(
+      (r) => (r.onclick = () => set(r, !r.classList.contains("on")))
     );
     $("hxAll").onclick = () => {
       const on = free.some((r) => !r.classList.contains("on"));
-      free.forEach((r) => r.classList.toggle("on", on));
-      count();
+      free.forEach((r) => set(r, on));
     };
     $("hxAdd").onclick = async () => {
-      const add = [],
-        move = new Set();
-      rows
-        .filter((r) => r.classList.contains("on"))
-        .forEach((r, i) => {
-          const x = shown[+r.dataset.i],
-            o = owned.get(clean(x.jp));
-          if (o) move.add(o.id);
-          else
-            add.push({
-              id: "kw_" + Date.now() + "_" + i,
-              jp: x.jp,
-              reading: x.reading,
-              source: tag,
-              sourceIcon: "🌸",
-              idMean: x.idMean,
-              note: "",
-              example: "",
-              mnemonic: "",
-              createdAt: Date.now(),
-            });
-        });
-      if (!add.length && !move.size) return;
+      const have = new Set(itemsCache.map((it) => clean(it.jp)));
+      const add = Array.from(picks.values())
+        .filter((p) => !have.has(clean(p.x.jp)))
+        .map((p, i) => ({
+          id: "kw_" + Date.now() + "_" + i,
+          jp: p.x.jp,
+          reading: p.x.reading,
+          source: "Lesson " + p.lesson,
+          sourceIcon: "🌸",
+          idMean: p.x.idMean,
+          note: "",
+          example: "",
+          mnemonic: "",
+          createdAt: Date.now(),
+        }));
+      if (!add.length) return;
+      picks.clear();
       m.classList.remove("open");
-      await persistList([
-        ...add,
-        ...itemsCache.map((it) =>
-          move.has(it.id)
-            ? Object.assign({}, it, {
-                source: tag,
-                sourceIcon: "🌸",
-                updatedAt: Date.now(),
-              })
-            : it
-        ),
-      ]);
-      showToastTooltip(
-        `🌸 ${add.length} baru, ${move.size} dipindah ke ${tag}`,
-        true
-      );
+      await persistList([...add, ...itemsCache]);
+      showToastTooltip(`🌸 ${add.length} kotoba ditambahkan!`, true);
     };
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#mkImport")) openImport();
+    if (e.target.closest("#mkImport")) {
+      picks.clear();
+      openImport();
+    }
   });
 
   const clearTagErr = () =>
@@ -1448,6 +1470,7 @@
   autoCss.textContent += ` .mk-hgrid{align-items:start}.mk-item{align-self:start;padding:10px 12px!important}.mk-item-bar{margin-bottom:6px}.mk-item-top{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.mk-read{overflow:hidden;text-overflow:ellipsis}.mk-foot{display:flex;align-items:center;gap:8px}.mk-foot .mk-mean{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-learn{margin:0;flex:none;padding:4px 11px;font-size:12px;background:transparent;color:inherit;border:1.5px solid var(--line);border-radius:9px} .mk-duo{flex:0 0 100%;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px;order:9}.mk-duo button{height:44px;padding:0 6px;white-space:nowrap;font-size:clamp(12px,3.5vw,14px)} .hx-load>.fa-solid{font-size:30px;width:64px;height:64px;line-height:64px;border-radius:50%;background:var(--s2)}.hx-load i{animation:none}.hx-load i.spin{animation:hxspin 2s linear infinite} .hx-chat{margin:0 -6px;padding:10px 8px;border-radius:18px;background:var(--s2) radial-gradient(circle at 50% 100%,transparent 9px,#8898aa30 10px,transparent 11px,transparent 15px,#8898aa30 16px,transparent 17px) 0 0/34px 17px}.hx-day{display:table;margin:0 auto 8px;padding:3px 12px;border-radius:99px;background:var(--s);font-size:10px;font-weight:800} .hx-row{align-items:flex-end;margin:14px 0;gap:8px}.hx-row .hx-ava{flex:none;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:var(--s);border:2.5px solid #3d5370;font-size:19px}.hx-row .hx-bub{flex:1;max-width:none;background:var(--s);color:inherit;border-radius:18px 18px 18px 3px;padding:11px 13px;cursor:default}.hx-row.b .hx-bub{background:color-mix(in srgb,#3d5370 16%,var(--s));border-radius:18px 18px 3px 18px}.hx-bub>small{display:block;font-weight:800;opacity:.75;margin-bottom:5px}.hx-row.b .hx-bub>small{text-align:right}.hx-jp{font-size:18px;line-height:1.8}.hx-ro{margin-top:6px;font-size:13px;line-height:1.7;opacity:.75}.hx-id{margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line);font-weight:700;line-height:1.6}.hx-bub footer{display:flex;justify-content:space-between;align-items:center;margin-top:9px}.hx-bub footer button{width:38px;height:30px;border-radius:99px;border:1.5px solid var(--line);background:var(--s2);color:inherit}.hx-bub time{font-size:10.5px;font-weight:700;opacity:.7}.hx-bub .mk-hl{display:inline-block;padding:0 5px;border-radius:7px;background:#e11d4820;border-bottom:3px solid #e11d4880;line-height:1.4} .hx-memo{transform:none;background:var(--s);color:inherit;border:1.5px solid var(--line);box-shadow:none;padding:6px 14px 14px}.hx-step{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}.hx-step>i{flex:none;width:36px;height:36px;line-height:36px;text-align:center;border-radius:11px;background:#3d5370;color:#fff}.hx-step small{display:block;font-size:11px;opacity:.65}.hx-step b{font-size:15px}.hx-memo p{margin:12px 0 0;line-height:1.65} .hx-top{text-align:center;margin-bottom:14px}.hx-top>i{width:52px;height:52px;line-height:52px;border-radius:17px;background:linear-gradient(135deg,#3d5370,#63789c);color:#fff;font-size:21px}.hx-top h3{margin:8px 0 0}.hx-top p{margin:2px 0;font-size:12px;opacity:.65} .hx-field{display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:15px;background:var(--s2)}.hx-field input{flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:14px 0;outline:0}.hx-field button{border:0;background:none;color:inherit;padding:8px} .hx-toggle{display:flex;gap:12px;align-items:center;width:100%;margin-top:10px;padding:13px;border:1.5px solid var(--line);border-radius:16px;background:none;color:inherit;text-align:left;font:inherit}.hx-toggle span{flex:1}.hx-toggle small{display:block;margin-top:4px;font-size:11px;opacity:.7}.hx-toggle em{flex:none;width:46px;height:26px;border-radius:99px;background:#aab4c2;position:relative}.hx-toggle em:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.hx-toggle.on em{background:#22a06b}.hx-toggle.on em:after{left:23px} .hx-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--s2)}.hx-seg button,.hx-tags button,.hx-count button{border:0;background:none;color:inherit;font:inherit;font-weight:700}.hx-seg button{flex:1;padding:9px 0;border-radius:11px}.hx-seg .on{background:#3d5370;color:#fff}.hx-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.hx-tags button{padding:5px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:12px}.hx-tags .on{border-color:#3d5370;background:#3d537022}.hx-count{display:flex;justify-content:space-between;align-items:center;font-size:12px} .hx-word{display:flex;gap:11px;align-items:center;width:100%;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit}.hx-word em{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #8ea2b9}.hx-word.on em{background:#3d5370;border-color:#3d5370;box-shadow:inset 0 0 0 4px #fff}.hx-word span{flex:1}.hx-word i{font-size:12px;opacity:.6}.hx-word small{display:block;font-size:12px}.hx-word u{text-decoration:none;font-size:10px;padding:2px 7px;border-radius:6px;background:var(--s2)} .hx-div{display:flex;align-items:center;gap:12px;margin:26px 4px}.hx-div>i{flex:1;height:3px;border-block:1px solid #8ea2b9}.hx-div>div{display:grid;justify-items:center;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,#1e2a47,#4c5f8c);color:#fff;box-shadow:0 0 0 4px var(--s),0 0 0 5.5px #8ea2b9,0 10px 24px #1e2a4740}.hx-div b{font-size:20px}.hx-div small{font-size:10px;opacity:.7;letter-spacing:2px} .mk-tag-inp.hx-bad{border-color:#e11d48!important;background:#e11d4812!important}#hxTagErr{color:#e11d48;font-size:12px;font-weight:700;margin:6px 2px}`;
   autoCss.textContent += ` .hx-div{gap:10px;margin:14px 4px}.hx-div>i{height:1px;border:0;background:linear-gradient(90deg,transparent,#8ea2b9,transparent)}.hx-div>span{display:flex;align-items:center;gap:7px;padding:5px 13px;border-radius:99px;background:linear-gradient(135deg,#1e2a47,#4c5f8c);color:#fff;font-size:12px;white-space:nowrap}.hx-div>span b{font-size:12px}.hx-div>span small{font-size:10px;opacity:.7} .hx-row.b .hx-bub{background:linear-gradient(145deg,#34496b,#4d6690);color:#fff;border:0}.hx-row.b .hx-id{border-top-color:#ffffff55}.hx-row.b footer button{background:#ffffff24;border-color:#ffffff55;color:#fff}.hx-row.b .mk-hl{color:#fff;background:#f4729955;border-bottom-color:#fda4c4}.hx-row.a .hx-bub{border:1px solid var(--line)} .hx-bub.talk{outline:0;transform:translateY(-2px);box-shadow:0 0 0 2px #f472b6,0 10px 26px #f472b655} .hx-card{padding:10px;border-radius:18px;border:1.5px solid var(--line);background:var(--s2)}.hx-card .hx-tags{margin:0}.hx-card .hx-tags button{background:var(--s)}.hx-card .hx-tags .on{background:#3d5370;color:#fff} .hx-sep{display:flex;align-items:center;gap:10px;margin:12px 6px;color:#c2668a;font-size:12px}.hx-sep:before,.hx-sep:after{content:"";flex:1;height:1px;background:var(--line)} .hx-count{padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#1e2a47,#4c5f8c);color:#fff;margin-bottom:4px}.hx-count b{font-size:22px;margin-right:4px}.hx-count small{display:block;font-size:10.5px;opacity:.75}.hx-count button{padding:8px 13px;border-radius:99px;background:#fff;color:#1e2a47}.hx-count button:disabled{opacity:.45} .hx-word:disabled{opacity:.45}.hx-word:disabled em{border-style:dashed;background:#8ea2b955}.hx-list{max-height:32vh}`;
   autoCss.textContent += ` .hx-head{display:flex;align-items:center;gap:13px;margin-top:20px}.hx-head>i{flex:none;width:46px;height:46px;line-height:46px;text-align:center;border-radius:15px;font-size:20px;color:#fff;background:var(--pink);box-shadow:0 6px 16px color-mix(in srgb,var(--pink) 40%,transparent)}.hx-head h4{margin:0;font-size:22px;font-weight:900;line-height:1.2}.hx-head small{font-size:11.5px;opacity:.65;letter-spacing:1px} .hx-body .hx-sep{margin:10px 2px 14px;color:var(--pink)}.hx-body .hx-sep:before,.hx-body .hx-sep:after{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pink))}.hx-body .hx-sep:after{background:linear-gradient(90deg,var(--pink),transparent)} .mk-dm-wrap .mk-dm-frame{background:linear-gradient(145deg,color-mix(in srgb,var(--pink) 45%,var(--s)),var(--pink) 50%,color-mix(in srgb,var(--pink) 45%,var(--s)))}.mk-dm-wrap .mk-dm-x{border-color:var(--pink)}`;
+  autoCss.textContent += ` .hx-memo .hx-step:last-child{border-bottom:0}.hx-step p,.hx-memo .hx-step p{margin:2px 0 0;font-size:14px;line-height:1.6} .hx-now{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.hx-now:after{content:"✿";flex:1;height:14px;line-height:14px;text-align:right;color:var(--pink);background:linear-gradient(var(--pink),var(--pink)) left center/calc(100% - 18px) 2px no-repeat} .hx-in{padding:20px 16px 8px}.hx-card .hx-seg{background:var(--s)}.hx-card .hx-sep{margin:10px 2px}.hx-foot{position:sticky;bottom:0;padding:10px 16px 14px;background:var(--s)}.hx-foot button{width:100%;padding:13px} .mk-spot-card .mk-spot-acts{flex-wrap:nowrap;gap:5px}.mk-spot-card .mk-spot-btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:8px 5px;font-size:clamp(10.5px,3vw,12px)}.mk-spot-card #mkSpotClose{flex:none;width:34px}`;
   document.head.appendChild(autoCss);
 
   function dmPanel(cls, icon, label, bodyHtml) {
@@ -2470,7 +2493,7 @@
       '<input type="text" id="mkTagName" class="mk-inp mk-tag-inp" maxlength="24" autocomplete="off" placeholder="Tulis tag… (cth: Anime, JLPT N5, Kerja)">' +
       "</div>" +
       '<div class="mk-icon-pal" id="mkIconPal" style="display:none;"></div>' +
-      '<div class="mk-tag-quick" id="mkTagQuick"></div>' +
+      '<div class="hx-now"><span class="mk-tagbox-lbl">🔖 TAG SAAT INI · 現在</span></div><div class="mk-tag-quick" id="mkTagQuick"></div>' +
       "</div>" +
       '<input type="text" id="mkId" class="mk-inp" placeholder="Arti Indonesia (cth: pemicu)" required>' +
       '<input type="hidden" id="mkNote"><input type="hidden" id="mkExample"><input type="hidden" id="mkMnemonic">' +
@@ -2935,15 +2958,15 @@
             esc(it.idMean) +
             '" placeholder="Arti Indonesia">' +
             "</div>" +
-            '<textarea class="mk-ta" data-f="note" rows="2" placeholder="Konteks & catatan (opsional)">' +
+            '<input type="hidden" data-f="note" value="' +
             esc(it.note || "") +
-            "</textarea>" +
-            '<textarea class="mk-ta" data-f="example" rows="2" placeholder="Contoh ilustrasi kaiwa (A: … / B: …)">' +
+            '">' +
+            '<input type="hidden" data-f="example" value="' +
             esc(it.example || "") +
-            "</textarea>" +
-            '<textarea class="mk-ta" data-f="mnemonic" rows="2" placeholder="Cara mengingat (opsional)">' +
+            '">' +
+            '<input type="hidden" data-f="mnemonic" value="' +
             esc(it.mnemonic || "") +
-            "</textarea>" +
+            '">' +
             '<div class="mk-edit-foot">' +
             '<button type="button" class="mk-cancel-btn" data-mk-cancel-edit="' +
             esc(it.id) +
