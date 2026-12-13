@@ -1,7 +1,8 @@
-/* auth-baru.js — Hana Drill: tombol mata, titik PIN dinamis (4–6), animasi salah PIN, tutup splash. Muat PALING AKHIR. */
+/* auth-baru.js v2 — Hana Drill: tombol mata, titik PIN dinamis (4–6), mode "Buat Akun", animasi salah PIN, tutup splash. Muat PALING AKHIR. */
 (function(){
  'use strict';
  var $=function(id){return document.getElementById(id)};
+ function setCls(el,c,on){if(el&&el.classList.contains(c)!==on)el.classList.toggle(c,on)}
 
  /* Splash: tutup setelah halaman siap (minimal 900ms, maksimal 4 detik) */
  var t0=Date.now(),sp=$('hdSplash');
@@ -12,24 +13,18 @@
  if(document.readyState==='complete')closeSplash();else window.addEventListener('load',closeSplash);
  setTimeout(closeSplash,4000);
 
- /* Tombol mata untuk semua input password (juga yang dibuat belakangan) */
+ /* Ikon mata digambar sebagai background input (tanpa membungkus / memindah elemen,
+    jadi layout grid di halaman profil tidak berubah). Tap area kanan input = tampil/sembunyi. */
  function addEye(inp){
-  if(inp.dataset.hdEye||inp.closest('.hd-pw'))return;
-  inp.dataset.hdEye='1';
-  var w=document.createElement('div');w.className='hd-pw';
-  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
-  var b=document.createElement('button');
-  b.type='button';b.className='hd-eye';b.setAttribute('aria-label','Tampilkan PIN');
-  b.innerHTML='<i class="fa-solid fa-eye"></i>';
-  b.addEventListener('mousedown',function(e){e.preventDefault()});
-  b.addEventListener('click',function(){
+  if(inp.dataset.hdEye)return;
+  inp.dataset.hdEye='1';inp.classList.add('hd-pwi');
+  inp.addEventListener('click',function(e){
+   var r=inp.getBoundingClientRect();
+   if(e.clientX<r.right-48)return;
    var show=inp.type==='password';
    inp.type=show?'text':'password';
-   b.classList.toggle('on',show);
-   b.innerHTML='<i class="fa-solid '+(show?'fa-eye-slash':'fa-eye')+'"></i>';
-   b.setAttribute('aria-label',show?'Sembunyikan PIN':'Tampilkan PIN');
+   inp.classList.toggle('hd-show',show);
   });
-  w.appendChild(b);
  }
  function scan(){document.querySelectorAll('input[type=password]').forEach(addEye)}
 
@@ -37,7 +32,7 @@
  function syncDots(){
   var inp=$('pinVerifyInput'),box=$('pinDots');if(!inp||!box)return;
   var n=Math.min(6,Math.max(4,inp.value.length));
-  box.querySelectorAll('.pdot').forEach(function(d,i){d.classList.toggle('hd-off',i>=n)});
+  box.querySelectorAll('.pdot').forEach(function(d,i){setCls(d,'hd-off',i>=n)});
  }
  function bindPin(){
   var inp=$('pinVerifyInput');if(!inp||inp.dataset.hdDots)return;
@@ -46,14 +41,39 @@
   inp.setAttribute('placeholder','• • • •');
   syncDots();
   var step=$('authStepPin');
-  if(step)new MutationObserver(function(){inp.type='password';var e=document.querySelector('#authStepPin .hd-eye');if(e){e.classList.remove('on');e.innerHTML='<i class="fa-solid fa-eye"></i>'}syncDots()}).observe(step,{attributes:true,attributeFilter:['class']});
+  if(step)new MutationObserver(function(){
+   inp.type='password';inp.classList.remove('hd-show');syncDots();
+  }).observe(step,{attributes:true,attributeFilter:['class']});
   var err=$('pinVerifyErr');
   if(err)new MutationObserver(function(){
-   if(err.textContent.trim()){var c=step;c.classList.remove('hd-shake');void c.offsetWidth;c.classList.add('hd-shake')}
+   if(err.textContent.trim()&&step){step.classList.remove('hd-shake');void step.offsetWidth;step.classList.add('hd-shake')}
   }).observe(err,{childList:true,characterData:true,subtree:true});
  }
 
- function init(){scan();bindPin()}
+ /* Mode "Buat Akun": saat form daftar terbuka, daftar akun & judul Login disembunyikan
+    supaya jelas ini halaman membuat akun baru. */
+ var regBound=false;
+ function syncReg(){
+  var rb=$('regBox'),pick=$('authStepPick'),m=$('playerModal');
+  if(!rb||!pick||!m)return;
+  var on=!rb.classList.contains('hidden')&&!pick.classList.contains('hidden');
+  var was=pick.classList.contains('hd-reg');
+  setCls(pick,'hd-reg',on);setCls(m,'hd-reg',on);
+  if(on&&!was){var mc=m.querySelector('.modal-card');if(mc)mc.scrollTop=0}
+ }
+ function bindReg(){
+  if(regBound)return;
+  var rb=$('regBox'),pick=$('authStepPick');if(!rb||!pick)return;
+  regBound=true;
+  var o=new MutationObserver(syncReg);
+  o.observe(rb,{attributes:true,attributeFilter:['class']});
+  o.observe(pick,{attributes:true,attributeFilter:['class']});
+  var back=$('hdRegBack');
+  if(back)back.addEventListener('click',function(){var t=$('toggleRegBtn');if(t)t.click()});
+  syncReg();
+ }
+
+ function init(){scan();bindPin();bindReg()}
  init();
  new MutationObserver(init).observe(document.body,{childList:true,subtree:true});
 })();
