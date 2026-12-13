@@ -56,11 +56,22 @@
       set: function (val) {
         pending++;
         lastWrite = Date.now();
-        var p = fetch(url(path), val === null || val === undefined ? { method: "DELETE" } : { method: "PUT", body: JSON.stringify(val) })
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return null;
-          });
+        var remove = val === null || val === undefined;
+        function send() {
+          return fetch(url(path), remove ? { method: "DELETE" } : { method: "PUT", body: JSON.stringify(val) })
+            .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return null;
+            });
+        }
+        /* data di dalam players/<akun> hanya boleh ditulis kalau akunnya masih ada,
+           supaya akun yang sudah dikeluarkan admin tidak tercipta lagi */
+        var m = /^\/*players\/([^\/]+)\/./.exec(String(path));
+        var p = m && !remove
+          ? getJson("players/" + m[1] + "/name").then(function (name) {
+              return name === null ? null : send();
+            })
+          : send();
         var done = function () { pending = Math.max(0, pending - 1); lastWrite = Date.now(); };
         p.then(done, done);
         return p;
