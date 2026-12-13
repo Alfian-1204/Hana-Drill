@@ -62,3 +62,25 @@ html body #regBox .pin-back{display:flex;margin:0 auto 10px}
 html body .reg-head{text-align:center;margin:0 0 14px}
 html body .reg-head h3{margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ink)}
 html body .reg-head p{margin:0;font-size:13px;font-weight:600;line-height:1.5;color:var(--muted)}
+
+/* ===== Panel daftar ikon karakter di form Buat Akun (sama seperti di Profil) ===== */
+html body #iconGrid{padding:12px 12px 14px;margin:0 0 14px;border-radius:24px;border:2px solid var(--line);background:var(--s)}
+
+/* ===== Kartu Bersihkan Cache ===== */
+html body .segar-div{align-items:center;gap:10px;margin:20px 0 12px;padding:0}
+html body .segar-line{flex:1;height:2px;border-radius:2px;background:var(--line)}
+html body .segar-lbl{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+html body .segar-card{margin:0 0 14px;padding:16px;border-radius:22px;border:1.5px solid var(--line);text-align:left;background:linear-gradient(160deg,var(--s2),color-mix(in srgb,var(--pink) 9%,var(--s2)));box-shadow:0 10px 22px -16px rgba(0,0,0,.45)}
+html body .segar-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+html body .segar-ico{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:19px;color:#fff;background:var(--grad);box-shadow:0 8px 16px -8px color-mix(in srgb,var(--pink2) 70%,transparent)}
+html body .segar-txt{min-width:0}
+html body .segar-txt b{display:block;font-size:14.5px;font-weight:800;color:var(--ink)}
+html body .segar-txt span{display:block;margin-top:3px;font-size:11.5px;line-height:1.5;font-weight:600;color:var(--muted)}
+html body .segar-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;padding:0 16px;border-radius:14px;font-size:13.5px;font-weight:800;cursor:pointer;color:var(--pink2);background:color-mix(in srgb,var(--pink2) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--pink2) 50%,transparent);transition:transform .15s ease,background .2s}
+html body .segar-btn:active{transform:scale(.97);background:color-mix(in srgb,var(--pink2) 22%,transparent)}
+html body .segar-btn:disabled{opacity:.7}
+html body .segar-btn.busy i{animation:hdSpin .9s linear infinite}
+@keyframes hdSpin{to{transform:rotate(360deg)}}
+
+/* baris error kosong tidak memakan ruang */
+html body #profErr:empty{display:none}
