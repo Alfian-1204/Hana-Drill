@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v2.7)
+/* Hana Drill — catatan-bunpou.js (v2.6)
    Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API).
    Dibuka lewat tombol melayang di beranda (#bunpouFab).
    Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}.
@@ -20,12 +20,7 @@
          (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa).
          (7) Batas karakter 3000 -> 7000.
          Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar).
-         Aturan kuota Hana / model Gemini / prompt TIDAK diubah.
-   v2.7: (1) Placeholder kertas disingkat (bukan hanya bunpou).
-         (2) Tombol "tanpa warna" di bar format benar-benar mengembalikan warna tulisan (warna acuan diubah ke hex).
-         (3) Batas karakter berlaku TOTAL untuk semua kertas dalam satu catatan, bukan per kertas.
-         (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya dengan animasi balik halaman.
-         Aturan kuota Hana / model Gemini / prompt TIDAK diubah (tiap kertas tetap diperiksa terpisah seperti sebelumnya). */
+         Aturan kuota Hana / model Gemini / prompt TIDAK diubah. */
 (function(){
 'use strict';
 
@@ -53,7 +48,6 @@ const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-la
    false = tombol melayang membuka daftar catatan dulu, lalu tekan "Buat Catatan" */
 const FAB_LANGSUNG_EDITOR=true;
 
-/* batas karakter TOTAL untuk semua kertas dalam satu catatan */
 const MAX_CHARS=10000;
 /* 🖼️ Gambar di kertas: jumlah maksimal per kertas, sisi terpanjang (px) dan kualitas JPEG setelah dikecilkan otomatis */
 const MAX_IMGS=5;
@@ -114,8 +108,8 @@ const VM={
  salah:{cls:'bad',emo:'📝',t:'Masih perlu diperbaiki'},
  bukan_bunpou:{cls:'none',emo:'📖',t:'Ini bukan catatan bunpou'}
 };
-const PH_FIRST='Tulis bunpou atau catatan Jepang lainnya…';
-const PH_NEXT='Kertas baru… lanjutkan catatanmu di sini.';
+const PH_FIRST='Tulis bunpou-mu di sini… pola kalimat, contoh kalimat Jepang, artinya, dan penjelasanmu.';
+const PH_NEXT='Kertas baru… tulis bunpou-mu di sini.';
 
 /* ---------- util ---------- */
 function getAuth(){
@@ -250,8 +244,6 @@ function cleanImgs(x,len){
  return out;
 }
 const colorNorm=v=>{try{if(!v)return '';const d=document.createElement('span');d.style.color=v;return d.style.color||''}catch(_){return ''}};
-/* v2.7: ubah warna apa pun (termasuk color-mix / color(srgb …) dari tema) jadi "#rrggbb" supaya execCommand foreColor mau menerimanya */
-const toHex=v=>{try{const g=document.createElement('canvas').getContext('2d');g.fillStyle='#000000';g.fillStyle=v;return g.fillStyle}catch(_){return v}};
 let PALET_RGB=null;
 const paletRgb=()=>PALET_RGB||(PALET_RGB=PALET.map(colorNorm));
 
@@ -550,7 +542,6 @@ function parseEditor(root){
 let tickT=null,page=null,notes=[],loadedFor='',cur=null,view='list',dirty=false,busy=false,toastT=null,keyFrom='list',keyNote='';
 let pg=0,flip=null,gest=null,noClickUntil=0,lastH=0;
 let minimized=false,minFor='',minimizing=false,draftT=null,selT=0;
-let capH=0,chain=0;   /* v2.7: tinggi isi kertas saat keyboard tertutup (batas "kertas penuh") + penghitung rantai pindah kertas */
 const flt={sort:'new',range:'all',from:'',to:''};
 const st={loading:false,loadErr:'',checking:false,idx:-1,err:'',needKey:false};
 const SECTIONS=['bnListV','bnEditV','bnKeyV','bnBoot'];
@@ -621,8 +612,6 @@ function build(){
   '<div class="bn-confirm" id="bnConfirm"></div>'+
   '<div class="bn-light" id="bnLight"></div>'+
   '<input type="file" id="bnFile" accept="image/*" hidden>'+
-  /* v2.7: kolom tak terlihat penahan keyboard selama kertas berpindah otomatis (supaya keyboard tidak menutup) */
-  '<input id="bnHold" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" style="position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none">'+
  '</div>';
  document.body.appendChild(page);
  try{document.execCommand('defaultParagraphSeparator',false,'div')}catch(_){}
@@ -701,14 +690,6 @@ function focusEd(ed){
   const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
  }catch(_){}
 }
-/* v2.7: kursor di awal tulisan editor */
-function focusStart(ed){
- try{
-  ed.focus({preventScroll:true});
-  const r=document.createRange();r.setStart(ed,0);r.collapse(true);
-  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
- }catch(_){}
-}
 function onEditInput(e){
  if(!cur)return;
  const t=e.target;
@@ -717,18 +698,14 @@ function onEditInput(e){
  if(!ed)return;
  syncSec(ed);
 }
-/* v2.7: batas karakter dihitung TOTAL untuk semua kertas dalam satu catatan */
-const lenOf=t=>String(t==null?'':t).replace(/\s+$/,'').length;
-const totalLen=skip=>cur?cur.sections.reduce((a,s,i)=>a+(i===skip?0:lenOf(s&&s.text)),0):0;
 /* salin isi editor ke model catatan (teks polos + rentang format + gambar) */
 function syncSec(ed){
- const idx=+ed.dataset.s;
- const s=cur&&cur.sections[idx];if(!s)return;
+ const s=cur&&cur.sections[+ed.dataset.s];if(!s)return;
  let m=parseEditor(ed);
- if(totalLen(idx)+lenOf(m.text)>MAX_CHARS){
-  /* melebihi batas karakter total: batalkan ketikan terakhir */
+ if(m.text.replace(/\s+$/,'').length>MAX_CHARS){
+  /* melebihi batas karakter: batalkan ketikan terakhir */
   try{document.execCommand('undo')}catch(_){}
-  toast('Batas '+MAX_CHARS+' karakter untuk semua kertas tercapai 🌸');
+  toast('Batas '+MAX_CHARS+' karakter per kertas tercapai 🌸');
   m=parseEditor(ed);
  }
  s.text=m.text;s.fmt=m.fmt;s.imgs=m.imgs;
@@ -736,7 +713,6 @@ function syncSec(ed){
  ed.classList.toggle('empty',!String(m.text).trim()&&!m.imgs.length);
  sizeEd(ed);updateCount();
  renderPager();
- autoTurn(ed,idx);
 }
 function onBeforeInput(e){
  const ed=e.target.closest&&e.target.closest('.bn-body');
@@ -744,7 +720,7 @@ function onBeforeInput(e){
  const it=e.inputType||'';
  if(it.indexOf('insert')!==0||it==='insertCompositionText')return;
  const s=cur.sections[+ed.dataset.s];if(!s)return;
- if(totalLen(-1)>=MAX_CHARS){e.preventDefault();toast('Batas '+MAX_CHARS+' karakter untuk semua kertas tercapai 🌸')}
+ if(String(s.text||'').replace(/\s+$/,'').length>=MAX_CHARS){e.preventDefault();toast('Batas '+MAX_CHARS+' karakter per kertas tercapai 🌸')}
 }
 /* tempel selalu sebagai teks polos (format dari aplikasi lain dibuang) */
 function onEditPaste(e){
@@ -754,8 +730,9 @@ function onEditPaste(e){
  let t='';
  try{t=(e.clipboardData||window.clipboardData).getData('text/plain')||''}catch(_){}
  t=String(t).replace(/\r\n?/g,'\n');
- const room=MAX_CHARS-totalLen(-1);
- if(t.length>room){t=t.slice(0,Math.max(0,room));toast('Batas '+MAX_CHARS+' karakter untuk semua kertas tercapai 🌸')}
+ const s=cur.sections[+ed.dataset.s];
+ const room=MAX_CHARS-String((s&&s.text)||'').replace(/\s+$/,'').length;
+ if(t.length>room){t=t.slice(0,Math.max(0,room));toast('Batas '+MAX_CHARS+' karakter per kertas tercapai 🌸')}
  if(t){try{document.execCommand('insertText',false,t)}catch(_){}}
 }
 function onEditClick(e){
@@ -792,7 +769,6 @@ function fitViewport(){
  /* keyboard terbuka: tinggi halaman mengikuti area yang terlihat, supaya kertas tetap pas di layar */
  if(kb){page.style.bottom='auto';page.style.top=Math.max(0,vv.offsetTop)+'px';page.style.height=vv.height+'px'}
  else{page.style.bottom='';page.style.top='';page.style.height=''}
- if(!kb)measureCap();
  if(view==='edit'&&!flip){const h=page.clientHeight;if(h!==lastH){lastH=h;autosizeAll()}}
 }
 function flashEl(el){
@@ -813,118 +789,7 @@ function updateCount(){
  const c=$('bnCount');if(!c)return;
  const ed=edEl();
  const s=ed&&cur?cur.sections[+ed.dataset.s]:null;
- c.textContent=s?(totalLen(-1)+' / '+MAX_CHARS):'';
-}
-
-/* ---------- v2.7: kertas penuh -> tulisan yang meluap pindah ke kertas berikutnya ---------- */
-/* tinggi isi kertas penuh (saat keyboard tertutup). Dipakai sebagai batas walau keyboard sedang terbuka (kertas jadi pendek). */
-function measureCap(){
- if(!page||!isOpen()||view!=='edit'||page.classList.contains('bn-kbd'))return;
- const sc=page.querySelector('#bnLive .bn-psc');
- if(sc&&sc.clientHeight>200)capH=sc.clientHeight;
-}
-/* tepi bawah garis baris sebuah karakter (px layar) */
-function lineBottom(rect,ln){return (rect.top+rect.bottom)/2+ln/2}
-/* cari karakter pertama di dalam root yang barisnya melewati batas; null = semua muat */
-function firstOver(root,lim,ln){
- const tn=[];
- const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- let nd,tot=0;
- while((nd=w.nextNode())){if(nd.nodeValue.length){tn.push([nd,tot]);tot+=nd.nodeValue.length}}
- if(!tot)return null;
- const at=i=>{let a=0,b=tn.length-1;while(a<b){const m=(a+b+1)>>1;if(tn[m][1]<=i)a=m;else b=m-1}return [tn[a][0],i-tn[a][1]]};
- const rg=document.createRange();
- const rectOf=i=>{
-  for(let d=0;d<80;d++){
-   for(const j of (d?[i+d,i-d]:[i])){
-    if(j<0||j>=tot)continue;
-    const p=at(j);rg.setStart(p[0],p[1]);rg.setEnd(p[0],p[1]+1);
-    const rs=rg.getClientRects();
-    for(let k=0;k<rs.length;k++)if(rs[k].height>0)return rs[k];
-   }
-  }
-  return null;
- };
- const over=i=>{const r=rectOf(i);return !!r&&lineBottom(r,ln)>lim};
- if(!over(tot-1))return null;
- let lo=0,hi=tot-1;
- while(lo<hi){const mid=(lo+hi)>>1;if(over(mid))hi=mid;else lo=mid+1}
- if(lo===0)return {zero:true};
- const p=at(lo);
- return {n:p[0],o:p[1]};
-}
-/* titik pemisah antara isi yang muat dan yang meluap: {n:node,o:offset} di dalam editor, atau null */
-function splitPoint(ed,lim){
- const ln=parseFloat(getComputedStyle(ed).lineHeight)||LN;
- const kids=[...ed.childNodes];
- let seen=0;
- for(let i=0;i<kids.length;i++){
-  const k=kids[i];
-  if(k.nodeType!==1||k.classList.contains('bn-layer'))continue;
-  const r=k.getBoundingClientRect();
-  if(r.bottom<=lim){seen++;continue}
-  if(k.classList.contains('bn-fig')||!seen&&false)return seen?{n:ed,o:i}:null;
-  const p=firstOver(k,lim,ln);
-  if(p&&!p.zero)return {n:p.n,o:p.o};
-  return seen?{n:ed,o:i}:null;   /* baris pertama pun sudah melewati batas: jangan kosongkan kertas */
- }
- return null;
-}
-function autoTurn(ed,idx){
- if(!cur||!page||flip||minimizing||st.checking||view!=='edit'||idx!==pg)return;
- if(!ed||!ed.isContentEditable)return;
- const sc=ed.closest('.bn-psc');if(!sc)return;
- const kb=page.classList.contains('bn-kbd');
- if(!kb)measureCap();
- const H=kb?capH:sc.clientHeight;
- if(!H)return;
- const lim=sc.getBoundingClientRect().top-sc.scrollTop+H+0.5;
- const sp=splitPoint(ed,lim);
- if(!sp)return;
- /* hanya berpindah kalau kursor ada di bagian yang meluap (sedang menulis di bawah kertas) */
- const sel=window.getSelection();
- if(!sel||!sel.rangeCount||!sel.isCollapsed||!ed.contains(sel.anchorNode))return;
- const rg=document.createRange();
- try{rg.setStart(sp.n,sp.o);rg.setEnd(ed,ed.childNodes.length)}catch(_){return}
- let inMoved=false;
- try{inMoved=rg.comparePoint(sel.anchorNode,sel.anchorOffset)===0}catch(_){}
- if(!inMoved)return;
- const nx=cur.sections[idx+1];
- const reuse=!!(nx&&!String(nx.text||'').trim()&&!nx.review&&!(nx.imgs&&nx.imgs.length));
- if(!reuse&&cur.sections.length>=MAX_PAGES){toast('Jumlah kertas sudah maksimal 🌸');return}
- if(++chain>15){chain=0;return}
- /* apakah kursor ada di ujung tulisan? */
- let atEnd=false;
- try{
-  const tail=document.createRange();
-  tail.setStart(sel.anchorNode,sel.anchorOffset);tail.setEnd(ed,ed.childNodes.length);
-  atEnd=!String(tail.toString()).trim()&&!tail.cloneContents().querySelector('img');
- }catch(_){}
- /* tahan keyboard supaya tidak menutup saat kertas berpindah */
- const hold=$('bnHold');
- if(hold){try{hold.value='';hold.focus({preventScroll:true})}catch(_){}}
- /* pisahkan: bagian yang meluap diambil dari editor lalu dibaca sebagai bagian baru */
- const frag=rg.extractContents();
- const tmp=document.createElement('div');tmp.appendChild(frag);
- const moved=parseEditor(tmp),keep=parseEditor(ed);
- const s=cur.sections[idx];
- s.text=keep.text;s.fmt=keep.fmt;s.imgs=keep.imgs;
- const ns={text:moved.text,fmt:moved.fmt,imgs:moved.imgs,review:null};
- if(reuse)Object.assign(nx,ns);
- else cur.sections.splice(idx+1,0,ns);
- dirty=true;queueDraft();
- if(!beginFlip('next',true)){renderPage();if(hold)hold.blur();return}
- flip.after=()=>{
-  const e2=edEl();
-  if(!e2||!e2.isContentEditable)return;
-  if(atEnd)focusEd(e2);else focusStart(e2);
-  const pend=hold?hold.value:'';
-  if(hold)hold.value='';
-  if(pend){try{document.execCommand('insertText',false,pend)}catch(_){}}
-  chain=0;
-  autoTurn(e2,pg);   /* kalau kertas berikutnya juga langsung penuh (mis. tempel teks panjang) */
- };
- endFlip(true);
+ c.textContent=s?(String(s.text||'').replace(/\s+$/,'').length+' / '+MAX_CHARS):'';
 }
 function toast(msg){
  const t=$('bnToast');if(!t)return;
@@ -981,8 +846,7 @@ function onFmtClick(e){
   else if(f==='strike')document.execCommand('strikeThrough');
   else if(f==='color'){
    const c=+b.dataset.c;
-   /* v2.7: warna biasa memakai hex (warna tema bisa berbentuk color-mix / color(srgb …) yang ditolak execCommand) */
-   document.execCommand('foreColor',false,c>=0?PALET[c]:toHex(getComputedStyle(x.ed).color));
+   document.execCommand('foreColor',false,c>=0?PALET[c]:getComputedStyle(x.ed).color);
   }else if(f==='image'){startImgInsert(x);return}
  }catch(_){}
  syncSec(x.ed);
@@ -1541,7 +1405,6 @@ function renderPage(){
  live.innerHTML=pageHTML(pg,true);
  renderNote();
  autosizeAll();updateCount();renderPager();updateFmt();
- setTimeout(measureCap,200);
 }
 /* isi satu kertas. live=true: bisa diketik. live=false: salinan statis (untuk animasi balik halaman) */
 function pageHTML(i,live){
@@ -1688,8 +1551,7 @@ function releaseGest(e,cancel){
 const onPU=e=>releaseGest(e,false);
 const onPC=e=>releaseGest(e,true);
 
-/* keep=true (pindah otomatis saat mengetik): fokus keyboard tidak dilepas */
-function beginFlip(dir,keep){
+function beginFlip(dir){
  if(flip||!cur)return false;
  const stage=$('bnStage'),live=$('bnLive');if(!stage||!live)return false;
  let created=false;
@@ -1700,7 +1562,7 @@ function beginFlip(dir,keep){
  }
  const from=pg,to=dir==='next'?pg+1:pg-1;
  const sc0=live.querySelector('.bn-psc'),top0=sc0?sc0.scrollTop:0;
- if(!keep){try{const ae=document.activeElement;if(ae&&ae.blur&&page.contains(ae))ae.blur()}catch(_){}}
+ try{const ae=document.activeElement;if(ae&&ae.blur&&page.contains(ae))ae.blur()}catch(_){}
  const lead=dir==='next'?from:to,base=dir==='next'?to:from;
  const leaf=document.createElement('div');leaf.className='bn-leaf';
  const cast=document.createElement('div');cast.className='bn-cast';
@@ -1744,7 +1606,6 @@ function endFlip(commit){
   else if(f.created)cur.sections.pop();
   renderPage();
   if(commit&&f.created){try{const ed=edEl();if(ed)focusEd(ed)}catch(_){}}
-  if(commit&&f.after){try{f.after()}catch(_){}}
  };
  f.leaf.addEventListener('transitionend',ev=>{if(ev.target===f.leaf&&ev.propertyName==='transform')fin()});
  f.tm=setTimeout(fin,ms+140);
