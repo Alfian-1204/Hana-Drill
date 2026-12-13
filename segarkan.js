@@ -9,20 +9,22 @@
   /* kartu dibuat di sini dan ditaruh di bawah form (sebelum tombol Simpan); dipasang ulang kalau skrip lain menyusun ulang popup */
   var card = document.createElement("div");
   card.id = "segarCard";
-  card.style.cssText = "display:block!important;margin:0 0 14px;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--s2);text-align:left";
+  card.className = "segar-card";
+  card.style.cssText = "display:block!important";
   card.innerHTML =
-    '<b style="display:block;font-size:13.5px;color:var(--ink)">🧹 Bersihkan Cache</b>' +
-    '<span id="segarInfo" style="display:block;margin:4px 0 10px;font-size:11.5px;line-height:1.5;color:var(--muted)">Ambil versi aplikasi terbaru. Login, warna, sampul, dan data akunmu tetap aman.</span>' +
-    '<button type="button" id="segarBtn" style="display:block;width:100%;padding:11px;border-radius:12px;background:transparent;color:var(--pink2);border:2px solid var(--pink2);font-weight:900">Bersihkan &amp; Muat Ulang</button>';
+    '<div class="segar-top">' +
+      '<div class="segar-ico"><i class="fa-solid fa-broom"></i></div>' +
+      '<div class="segar-txt"><b>Bersihkan Cache</b>' +
+      '<span id="segarInfo">Ambil versi aplikasi terbaru. Login, warna, sampul, dan data akunmu tetap aman.</span></div>' +
+    '</div>' +
+    '<button type="button" id="segarBtn" class="segar-btn"><i class="fa-solid fa-rotate"></i><span>Bersihkan &amp; Muat Ulang</span></button>';
   /* pemisah: garis - label - garis, di atas kartu */
   var divider = document.createElement("div");
   divider.id = "segarDivider";
+  divider.className = "segar-div";
   divider.setAttribute("aria-hidden", "true");
-  divider.style.cssText = "display:flex!important;align-items:center;gap:10px;margin:18px 0 14px;padding:0";
-  divider.innerHTML =
-    '<span style="flex:1;height:2px;border-radius:2px;background:var(--line)"></span>' +
-    '<span style="font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--muted);text-transform:uppercase">Perawatan Aplikasi</span>' +
-    '<span style="flex:1;height:2px;border-radius:2px;background:var(--line)"></span>';
+  divider.style.cssText = "display:flex!important";
+  divider.innerHTML = '<span class="segar-line"></span><span class="segar-lbl">Perawatan Aplikasi</span><span class="segar-line"></span>';
   var btn = card.querySelector("#segarBtn"), info = card.querySelector("#segarInfo");
 
   /* cari catatan "PIN lama wajib diisi..." lalu naik sampai sejajar dengan tombol Simpan */
@@ -94,6 +96,7 @@
   btn.addEventListener("click", function () {
     if (!navigator.onLine) { info.textContent = "Kamu lagi offline. Sambungkan internet dulu ya."; return; }
     btn.disabled = true;
+    btn.classList.add("busy");
     info.textContent = "Membersihkan cache…";
     var clearCaches = window.caches
       ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
