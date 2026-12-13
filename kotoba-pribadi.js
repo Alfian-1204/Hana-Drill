@@ -1516,34 +1516,62 @@
   }
 
   function openPickTag(from) {
-    let tag = "";
+    let tag = "",
+      newIcon = "🏷️";
     const opts = [["", "Ikut nama Lesson", "🌸"]].concat(
       getTagOptions()
         .filter((t) => !/^lesson \d+$/i.test(t.name))
         .map((t) => [t.name, t.name, t.icon])
     );
-    const m = sheet(
-      "hxPick",
-      `<div class="hx-top"><i class="fa-solid fa-tags"></i><h3>Pilih Tag</h3><p>${ picks.size } kotoba mau dimasukkan ke mana?</p></div><div class="hx-card"><div class="hx-tags">${opts .map( (o) => `<button type="button" class="${o[0] ? "" : "on"}" data-v="${esc( o[0] )}">${o[2]} ${esc(o[1])}</button>` ) .join( "" )}</div><div class="hx-sep"><span>✿</span></div><input class="hx-inp" id="hxNewTag" maxlength="24" autocomplete="off" placeholder="Atau tulis tag baru…"></div><div class="hx-bar">${btnH( "close", "✕ Kembali" )}<button type="button" class="hx-btn pri" id="hxOk">✓ Simpan</button></div>`
+    const icons = Array.from(
+      new Set(["🏷️", "❓", "📢", "💬"].concat(ICON_CHOICES))
     );
-    const chips = Array.from(m.querySelectorAll(".hx-tags button"));
-    chips.forEach(
-      (c) =>
-        (c.onclick = () => {
-          tag = c.dataset.v;
+    const m = sheet("hxPick", "");
+    m.innerHTML = `<div class="mk-dm-wrap"><div class="mk-dm-frame"></div><div class="mk-dm-card"><div class="hx-gift"><i class="fa-solid fa-tags"></i><h3>Pilih Tag</h3><p>${ picks.size } kotoba siap disimpan</p></div><div class="hx-in"><div class="hx-step-t"><em>1</em><span>Tag yang ada</span></div>${opts .map( (o, n) => `<button type="button" class="hx-tile tg ${ n ? "" : "on" }" data-n="${n}"><i>${esc(o[2])}</i><span><b>${esc( o[1] )}</b></span><u></u></button>` ) .join( "" )}<div class="hx-sep"><span>✿</span></div><div class="hx-step-t"><em>2</em><span>Atau buat tag baru</span></div><div class="hx-add"><div class="hx-add-row"><span id="hxPv">${newIcon}</span><input id="hxNewTag" maxlength="24" autocomplete="off" placeholder="Nama tag baru…"></div><div class="hx-icons">${icons .map( (x) => `<button type="button" data-ic="${x}" class="${ x === newIcon ? "on" : "" }">${x}</button>` ) .join( "" )}</div><div class="hx-emo"><input id="hxPickEmo" autocomplete="off" placeholder="Atau ketik emoji sendiri…"><button type="button" class="hx-btn pri" id="hxUse">Pakai</button></div></div></div><div class="hx-foot"><button type="button" class="hx-btn pri" id="hxOk"></button></div></div><button type="button" class="mk-dm-x" data-hx="close" aria-label="Tutup">✕</button></div>`;
+    const tiles = Array.from(m.querySelectorAll(".tg"));
+    const paint = () => {
+      const typed = cleanTagName($("hxNewTag").value);
+      tiles.forEach((b) =>
+        b.classList.toggle("on", !typed && opts[+b.dataset.n][0] === tag)
+      );
+      $("hxOk").innerHTML =
+        ico("check") + " Simpan ke " + esc(typed || tag || "Lesson");
+    };
+    const setIcon = (x) => {
+      newIcon = x;
+      $("hxPv").textContent = x;
+      m.querySelectorAll("[data-ic]").forEach((b) =>
+        b.classList.toggle("on", b.getAttribute("data-ic") === x)
+      );
+    };
+    tiles.forEach(
+      (b) =>
+        (b.onclick = () => {
+          tag = opts[+b.dataset.n][0];
           $("hxNewTag").value = "";
-          chips.forEach((x) => x.classList.toggle("on", x === c));
+          paint();
         })
     );
-    $("hxNewTag").oninput = (e) =>
-      chips.forEach((x) =>
-        x.classList.toggle("on", !e.target.value && x.dataset.v === tag)
-      );
+    m.querySelector(".hx-icons").onclick = (e) => {
+      const b = e.target.closest("[data-ic]");
+      if (b) setIcon(b.getAttribute("data-ic"));
+    };
+    $("hxUse").onclick = () => {
+      const raw = $("hxPickEmo").value.trim();
+      if (raw)
+        setIcon(
+          window.Intl && Intl.Segmenter
+            ? Array.from(new Intl.Segmenter().segment(raw))[0].segment
+            : Array.from(raw)[0]
+        );
+    };
+    $("hxNewTag").oninput = paint;
+    paint();
     $("hxOk").onclick = async () => {
       const typed = cleanTagName($("hxNewTag").value);
       const name = typed || tag;
       const hit = getTagOptions().find((t) => t.key === tagKey(name));
-      const icon = hit ? hit.icon : "🏷️";
+      const icon = hit ? hit.icon : newIcon;
       if (typed && !hit) addCustomTag(typed, icon);
       const have = new Set(itemsCache.map((it) => clean(it.jp)));
       const add = Array.from(picks.values())
@@ -1919,7 +1947,7 @@
               '" data-icon="' +
               esc(o.icon) +
               '" aria-label="Edit tag">✏️</button>') +
-          (o.key === "lainnya" && !o.count
+          (sheetCb || (o.key === "lainnya" && !o.count)
             ? ""
             : '<button type="button" class="mk-sheet-del" data-mk-tagdel="' +
               esc(o.key) +
@@ -1960,8 +1988,8 @@
     if (sub)
       sub.textContent = manage
         ? 'Tap ✏️ untuk ubah, 🗑️ untuk hapus. Kotoba di tag itu dipindah ke "Lainnya", tidak ikut terhapus.'
-        : "Pilih tag yang sudah ada atau buat tag barumu sendiri";
-    if (newBox) newBox.style.display = manage ? "none" : "";
+        : "Ketuk tag tujuan. Tambah atau hapus tag lewat Kelola Tag.";
+    if (newBox) newBox.style.display = "none";
     editTag = null;
     addIcon = "🏷️";
     renderTagAdd();
