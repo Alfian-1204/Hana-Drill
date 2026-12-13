@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.3)
+/* Hana Drill — bunpou-fab.js (v1.4)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat
@@ -11,12 +11,16 @@
          - Klik 1x  = buka buku (ditunda sebentar untuk memastikan itu bukan klik 2x).
          - Klik 2x di Beranda = tombol hilang 1 detik, lalu kembali ke posisinya.
          - Klik 2x di halaman lain = tombol hilang dan "pindah" ke Beranda: tidak tampil di halaman
-           lain sampai kamu kembali ke Beranda. */
+           lain sampai kamu kembali ke Beranda.
+   v1.4: tombol ikut tampil di halaman detail (Susunan kalimat, kartu Partikel, Kotoba Dasar, dst).
+         Halaman detail itu adalah lapisan layar penuh (#bnOverlay, #ptOverlay, #kdOverlay, z-index 10003)
+         yang sebelumnya menutupi tombol (z-index 45). Saat salah satunya terbuka, tombol dinaikkan ke 10004. */
 (function(){
 'use strict';
 
 /* ⚙️ PENGATURAN */
 const FAB_SEMUA_HALAMAN=true;  /* true = buku tampil di semua halaman kecuali saat ujian. false = hanya di Beranda (aturan lama) */
+const OVERLAYS=['bnOverlay','ptOverlay','kdOverlay'];  /* id lapisan halaman detail */
 const DBL_MS=280;              /* jeda (ms) untuk membedakan klik 1x dan klik 2x */
 const HIDE_MS=1000;            /* lama tombol hilang saat klik 2x di Beranda (ms) */
 const MARGIN=8;                /* jarak dari tepi layar (px) */
@@ -37,7 +41,8 @@ css.textContent=
  'transition:left .28s cubic-bezier(.3,.9,.3,1),top .28s cubic-bezier(.3,.9,.3,1)!important}'+
  '#bunpouFab.bnf-drag{transition:none!important;animation:none!important;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35));scale:1.07}'+
  'body:not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab.bnf-on{display:inline-flex!important}'+
- 'body #bunpouFab.hana-fab.bnf-off{display:none!important}';
+ 'body #bunpouFab.hana-fab.bnf-off{display:none!important}'+
+ 'body #bunpouFab.hana-fab.bnf-up{z-index:10004!important}';
 document.head.appendChild(css);
 
 /* ---------- penyimpanan posisi (per akun) ---------- */
@@ -150,12 +155,27 @@ function activeId(){
  const s=document.querySelector('.screen.active');
  return s&&s.id?s.id:'home';
 }
+const watched=new WeakSet();
+function overlayOpen(){
+ let open=false;
+ OVERLAYS.forEach(function(oid){
+  const o=document.getElementById(oid);
+  if(!o)return;
+  if(!watched.has(o)){   /* lapisan dibuat belakangan oleh file lain → pantau saat pertama kali ada */
+   watched.add(o);
+   try{new MutationObserver(refresh).observe(o,{attributes:true,attributeFilter:['class']})}catch(_){}
+  }
+  if(o.classList.contains('open'))open=true;
+ });
+ return open;
+}
 function refresh(){
  const id=activeId();
  if(id==='home')parked=false;
  const show=(FAB_SEMUA_HALAMAN?id!=='quiz':id==='home')&&!gone&&!(parked&&id!=='home');
  fab.classList.toggle('bnf-on',show);
  fab.classList.toggle('bnf-off',!show);
+ fab.classList.toggle('bnf-up',overlayOpen());
 }
 function doubleTap(){
  if(activeId()==='home'){
@@ -189,6 +209,8 @@ window.addEventListener('orientationchange',function(){setTimeout(apply,250)});
 window.addEventListener('pageshow',apply);
 /* pindah halaman / keyboard tutup-buka (class & data-screen di <body> berubah) → hitung ulang */
 try{new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class','data-screen']})}catch(_){}
+/* lapisan detail baru ditambahkan ke <body> → langsung dipantau */
+try{new MutationObserver(refresh).observe(document.body,{childList:true})}catch(_){}
 /* ganti halaman (class "active" pada tiap .screen berubah) → perbarui tampil/sembunyi */
 try{
  const so=new MutationObserver(refresh);
