@@ -48,7 +48,7 @@ const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-la
    false = tombol melayang membuka daftar catatan dulu, lalu tekan "Buat Catatan" */
 const FAB_LANGSUNG_EDITOR=true;
 
-const MAX_CHARS=7000;
+const MAX_CHARS=10000;
 /* 🖼️ Gambar di kertas: jumlah maksimal per kertas, sisi terpanjang (px) dan kualitas JPEG setelah dikecilkan otomatis */
 const MAX_IMGS=5;
 const IMG_MAX_PX=800;
