@@ -150,7 +150,12 @@
 .adm-field input::placeholder{color:var(--muted);opacity:.55;font-weight:700}
 .adm-field>.adm-ok{opacity:0;color:#2fbf71}
 .adm-field.match{border-color:#2fbf71;box-shadow:0 0 0 4px rgba(47,191,113,.16)}
-.adm-field.match>.adm-ok{opacity:1}`;
+.adm-field.match>.adm-ok{opacity:1}
+.adm-badges>.adm-chip{height:42px!important;padding:0 14px!important;font-size:12px!important;border-radius:14px!important}
+.adm-badges>.adm-chip.is-admin{background:rgba(34,170,100,.15)!important;border:1.5px dashed rgba(31,157,91,.7)!important;color:#178a4c!important}
+.adm-badges>.adm-chip.is-admin *{color:#178a4c!important;-webkit-text-fill-color:#178a4c}
+.adm-badges>.adm-chip:not(.is-admin){background:color-mix(in srgb,var(--pink2) 16%,var(--s))!important;border:1.5px solid color-mix(in srgb,var(--pink2) 60%,var(--line))!important;color:color-mix(in srgb,var(--pink2) 65%,var(--ink))!important}
+.adm-badges>.adm-chip:not(.is-admin) *{color:inherit!important;-webkit-text-fill-color:currentColor}`;
   document.head.appendChild(css);
 
   function toast(msg) {
