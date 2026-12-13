@@ -157,7 +157,7 @@
       drawn = "";
       return;
     }
-    const items = [{ name: u.name, icon: u.icon, on: true, text: "Aktif sekarang" }];
+    const items = [{ self: true, name: u.name, icon: u.icon, on: true, text: "Aktif sekarang" }];
     const others = Object.keys(data || {})
       .filter(function (k) {
         const v = data[k];
@@ -184,11 +184,20 @@
       av.className = "nh-pres-av" + (it.on ? " on" : "");
       av.appendChild(document.createTextNode(it.icon));
       av.appendChild(document.createElement("i"));
-      const tx = document.createElement("span");
-      tx.className = "nh-pres-tx" + (it.on ? " on" : "");
-      tx.textContent = it.text;
       box.appendChild(av);
-      box.appendChild(tx);
+      if (!it.self) {
+        const col = document.createElement("span");
+        col.className = "nh-pres-col";
+        const nm = document.createElement("span");
+        nm.className = "nh-pres-nm";
+        nm.textContent = it.name;
+        const tx = document.createElement("span");
+        tx.className = "nh-pres-tx" + (it.on ? " on" : "");
+        tx.textContent = it.text;
+        col.appendChild(nm);
+        col.appendChild(tx);
+        box.appendChild(col);
+      }
       row.appendChild(box);
     });
   }
