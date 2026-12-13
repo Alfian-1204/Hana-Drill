@@ -115,7 +115,19 @@
 .adm-acts .go{border:0;color:#fff;background:linear-gradient(135deg,#f0667f,#b8324f);box-shadow:0 8px 18px rgba(184,50,79,.35)}
 .adm-acts .go:disabled{opacity:.4;box-shadow:none}
 .adm-acts .ok{border:0;color:#fff;background:var(--grad);grid-column:1/-1}
-.adm-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:10030;max-width:min(90vw,360px);padding:10px 15px;border-radius:16px;background:#2b1c36;color:#fff;font-size:12px;font-weight:800;line-height:1.4;text-align:center;box-shadow:0 12px 28px rgba(24,10,36,.3)}`;
+.adm-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:10030;max-width:min(90vw,360px);padding:10px 15px;border-radius:16px;background:#2b1c36;color:#fff;font-size:12px;font-weight:800;line-height:1.4;text-align:center;box-shadow:0 12px 28px rgba(24,10,36,.3)}
+.adm-badges{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px!important}
+.adm-badges>.adm-manage,.adm-badges>.adm-chip{box-sizing:border-box;height:44px!important;min-height:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center;gap:7px;line-height:1!important;white-space:nowrap}
+.adm-badges>.adm-chip{padding:0 16px!important;font-size:13px!important}
+.adm-badges>.adm-chip *{margin-top:0!important;margin-bottom:0!important;line-height:1!important}
+.adm-shade .adm-hero p{margin:6px 0 0;color:#fff}
+.adm-shade .adm-hero i,.adm-shade .adm-me i,.adm-shade .adm-kick i,.adm-manage i{color:#fff!important;-webkit-text-fill-color:#fff;opacity:1!important}
+.adm-shade .adm-x{display:grid;place-items:center;padding:0;line-height:1}
+.adm-shade .adm-kick{width:68px;padding:9px 2px;line-height:1.2}
+.adm-shade .adm-box label{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:0 0 14px;line-height:1.4}
+.adm-shade .adm-box input{height:52px;margin:0;box-shadow:none!important;outline:0!important}
+.adm-shade .adm-box input:focus{border-color:#e0556f}
+.adm-shade .adm-acts button{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;padding:0 8px}`;
   document.head.appendChild(css);
 
   function toast(msg) {
@@ -299,6 +311,8 @@
     var row = chip.parentElement;
     if (!row || row === modal) return;
 
+    row.classList.add("adm-badges");
+    chip.classList.add("adm-chip");
     var admin = isAdmin(), label = admin ? "Akun Admin" : "Akun Pribadi";
     var walker = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT), node;
     while ((node = walker.nextNode())) {
