@@ -358,3 +358,12 @@
   sample();
   apply();
 })();
+
+/* ===== Panel Admin: muat admin.js (kick akun, hanya tampil untuk admin). File hilang = diabaikan ===== */
+(function () {
+  "use strict";
+  const s = document.createElement("script");
+  s.src = "admin.js?v=1";
+  s.async = true;
+  document.body.appendChild(s);
+})();
