@@ -195,3 +195,21 @@ body.night #homeStack .hs-open i{color:#fff;opacity:1}
 #home .newhero .nh-body {
   z-index: 2;
 }
+
+/* ===== REVISI 13 Des: sapaan Jepang sesuai jam + baris "terakhir aktif" di kiri tombol Mulai Belajar ===== */
+
+/* 1) Sapaan: baris Jepang kecil (aksen tema) di atas baris besar (warna tema), dengan outline tipis supaya terbaca di sampul apa pun */
+#home .newhero #nhName{--nh-ol:color-mix(in srgb,var(--s) 92%,transparent);display:flex;flex-direction:column;align-items:flex-start;gap:.3cqw;line-height:1.1;font-size:clamp(14px,4.6cqw,30px);font-weight:800;letter-spacing:-.01em;color:var(--purple);text-shadow:-1px -1px 0 var(--nh-ol),1px -1px 0 var(--nh-ol),-1px 1px 0 var(--nh-ol),1px 1px 0 var(--nh-ol),0 0 7px var(--nh-ol)}
+#home .newhero #nhName .nh-greet-jp{display:block;max-width:100%;font-size:clamp(9px,2.8cqw,15px);font-weight:800;letter-spacing:.06em;color:var(--pink2)}
+#home .newhero #nhName .nh-greet-main{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 2) Baris avatar "terakhir aktif": menempati sel yang sama dengan tombol, rata kiri (tombol tetap rata kanan) */
+.nh-pres{grid-area:btn;justify-self:start;align-self:center;display:flex;align-items:center;gap:2.6cqw;min-width:0;max-width:56%;overflow:hidden}
+.nh-pres[hidden]{display:none}
+.nh-pres-item{display:flex;align-items:center;gap:1.2cqw;min-width:0}
+.nh-pres-av{position:relative;flex:none;width:clamp(24px,7.4cqw,38px);height:clamp(24px,7.4cqw,38px);border-radius:50%;display:grid;place-items:center;font-size:clamp(13px,4cqw,21px);line-height:1;background:rgba(255,255,255,.92);color:#1e293b;border:clamp(1.5px,.5cqw,2.5px) solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nh-pres-av.on{border-color:var(--good)}
+.nh-pres-av i{position:absolute;right:-1px;bottom:-1px;width:28%;height:28%;border-radius:50%;background:var(--muted);border:1.5px solid var(--s)}
+.nh-pres-av.on i{background:var(--good)}
+.nh-pres-tx{min-width:0;font-size:clamp(8px,2.2cqw,12px);font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px color-mix(in srgb,var(--s) 90%,transparent)}
+.nh-pres-tx.on{color:var(--good)}
