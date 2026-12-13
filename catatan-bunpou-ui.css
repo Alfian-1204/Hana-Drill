@@ -1,0 +1,35 @@
+/* Hana Drill — lapisan UI Catatan Bunpou. Muat SETELAH catatan-bunpou.css */
+@import url("https://fonts.googleapis.com/css2?family=Itim&family=Klee+One:wght@600&display=swap");
+.bn-page{--hw:"Itim","Klee One","Noto Sans JP",cursive;--pen-t:"Itim","Klee One","Noto Sans JP",cursive}
+.bn-page .bn-body,.bn-page .bn-text{font-size:19px;text-align:justify}
+.bn-page .bn-hn{font-size:18px}
+/* tanpa binder */
+.bn-page .bn-paper::before,.bn-page .bn-paper::after{display:none}
+/* garis presisi: baris atas setinggi baris lain */
+.bn-page .bn-psc{padding:var(--ry) 16px 0;background-position:0 var(--ry)}
+/* judul: sorotan stabilo, tanpa kotak */
+.bn-page input.bn-title,.bn-page input.bn-title:focus,.bn-page input.bn-title:focus-visible{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
+.bn-page input.bn-title:focus{background:linear-gradient(177deg,transparent 46%,color-mix(in srgb,#facc15 45%,transparent) 47% 77%,transparent 78%)!important}
+/* gambar: teks mengalir di sampingnya */
+.bn-page .bn-body figure.bn-fig,.bn-page .bn-text figure.bn-fig{float:left;width:48%;margin:0 12px 0 0;padding:0;justify-content:center}
+.bn-page figure.bn-fig:has(img[src*=";side=r;"]){float:right;margin:0 0 0 12px}
+.bn-page .bn-pol{max-width:100%}
+.bn-page .bn-gap,.bn-page .bn-hn{clear:both}
+.bn-side{position:absolute;left:-9px;bottom:-9px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;background:var(--s);color:var(--ink);font:700 14px/1 system-ui;padding:0;cursor:pointer}
+/* tombol gambar doodle di samping lampu */
+.bn-pic{margin-left:auto;align-self:flex-start;height:calc(var(--ln) - var(--ry));width:36px;padding:0 0 3px;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;color:var(--ink-pen);cursor:pointer}
+.bn-pic svg{width:27px;height:26px;transform:rotate(-5deg)}
+.bn-page .bn-pic+.bn-help{margin-left:4px}
+.bn-page .bn-fb[data-f="image"]{display:none}
+.bn-al svg{width:18px;height:18px}
+/* ikon koreksi Hana: doodle pulpen merah */
+.bn-page .bn-hn i[class*="fa-"]{color:var(--red-pen)}
+.bn-page .bn-hn :is(i.fa-spa,i.fa-seedling,i.fa-comment,i.fa-comment-dots,i.fa-lightbulb){display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--d) center/contain no-repeat;mask:var(--d) center/contain no-repeat;transform:rotate(-5deg)}
+.bn-page .bn-hn :is(i.fa-spa,i.fa-seedling,i.fa-comment,i.fa-comment-dots,i.fa-lightbulb)::before{content:none}
+.bn-hn i:is(.fa-spa,.fa-seedling){--d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 10C8 7 9 2 12 4c3-2 4 3 0 6zm2 2c1-5 7-5 6-2 3 2-1 6-6 2zm-1 2c5 1 5 7 2 6-2 3-6-1-2-6zm-2 0c-1 5-7 5-6 2-3-2 1-6 6-2zm-1-2c-5-1-5-7-2-6 2-3 6 1 2 6z'/%3E%3C/svg%3E")}
+.bn-hn i:is(.fa-comment,.fa-comment-dots){--d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6c4-4 15-3 17 3s-5 10-11 8l-6 4 2-6C2 12 2 8 4 6zM8 10h.1M12 10.5h.1M16 10h.1'/%3E%3C/svg%3E")}
+.bn-hn i.fa-lightbulb{--d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M9 16c0-3-4-4-3-9 2-6 11-5 12 0 1 4-3 6-3 9zM9.500 19h5M10.500 22h3'/%3E%3C/svg%3E")}
+/* pratinjau gambar */
+.bn-page .bn-light.open{display:grid;place-content:center;padding:24px;background:rgba(12,10,18,.86)}
+.bn-page .bn-light img{grid-area:1/1;box-sizing:border-box;max-width:calc(100vw - 48px);max-height:78vh;padding:8px 8px 22px;border-radius:6px;background:#fffdf7}
+.bn-page .bn-light-x{grid-area:1/1;position:relative;top:auto;right:auto;justify-self:end;align-self:start;margin:-18px -12px 0 0;background:#d9363e;border:3px solid #fffdf7;box-shadow:0 4px 12px rgba(0,0,0,.4)}
