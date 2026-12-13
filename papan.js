@@ -142,7 +142,7 @@ function hintBadgeHTML(usedHint){
  try{
   const iconSvg="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd3e6'/%3E%3Cstop offset='1' stop-color='%23dcd1ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E";
   const manifest={
-   name:"Hana Drill — Ujian Lesson",
+   name:"Hana Drill — Belajar Bahasa Jepang",
    short_name:"Hana Drill",
    description:"Latihan bahasa Jepang Lesson 1–12",
    start_url:location.href,
@@ -379,7 +379,7 @@ function showPinStep(userObj){
  $('pinTargetSub').textContent=userObj.hasPin
   ?'Masukkan Hana PIN untuk masuk ke akun '+userObj.name
   :'Akun ini belum punya PIN. Ketik 4–6 digit PIN baru untuk menguncinya.';
- $('pinVerifyBtn').textContent=userObj.hasPin?'Buka Akun 🌸':'Simpan PIN & Masuk 🌸';
+ $('pinVerifyBtn').innerHTML=userObj.hasPin?'<i class="fa-solid fa-lock-open"></i><span>Buka Akun</span>':'<i class="fa-solid fa-shield-halved"></i><span>Simpan PIN & Masuk</span>';
  $('pinVerifyInput').value='';
  $('pinVerifyErr').textContent='';
  updatePinDots('');
