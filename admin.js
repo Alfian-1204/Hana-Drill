@@ -71,7 +71,7 @@
     ".adm-btn{flex:none;padding:10px 16px;border:0;border-radius:14px;background:var(--grad);color:#fff;font:inherit;font-size:13px;font-weight:900;box-shadow:0 6px 14px color-mix(in srgb,var(--pink2) 28%,transparent)}" +
     ".adm-btn:disabled{opacity:.5}" +
     ".adm-shade{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,8,24,.58)}" +
-    ".adm-shade.open{display:flex}.adm-shade.top{z-index:10021}" +
+    ".adm-shade.open{display:flex}.adm-shade.adm-front{z-index:10021}" +
     ".adm-card{width:100%;max-width:400px;max-height:86vh;max-height:86dvh;overflow-y:auto;padding:16px;border-radius:26px;background:var(--s);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--pink) 34%,var(--line));box-shadow:0 22px 44px rgba(12,8,24,.4)}" +
     ".adm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}" +
     ".adm-pill{padding:5px 12px;border-radius:999px;background:var(--grad);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.07em}" +
@@ -196,7 +196,7 @@
   function openConfirm(row) {
     if (!confirmBox) {
       confirmBox = document.createElement("div");
-      confirmBox.className = "adm-shade top";
+      confirmBox.className = "adm-shade adm-front";
       document.body.appendChild(confirmBox);
     }
     confirmBox.innerHTML =
@@ -314,7 +314,7 @@
     try { name = localStorage.getItem(NOTICE_KEY) || ""; localStorage.removeItem(NOTICE_KEY); } catch (_) {}
     if (!name) return;
     var m = document.createElement("div");
-    m.className = "adm-shade top open";
+    m.className = "adm-shade adm-front open";
     m.innerHTML = '<div class="adm-box" style="border-color:var(--line)"><div class="e">🌸</div><h3>Akunmu dikeluarkan</h3><p>Akun <b>' + esc(name) + '</b> telah dikeluarkan oleh admin Hana Drill, jadi kamu logout otomatis. Kalau ini keliru, hubungi admin.</p><div class="adm-acts"><button type="button" class="ok" id="admNoticeOk">Mengerti</button></div></div>';
     document.body.appendChild(m);
     m.querySelector("#admNoticeOk").onclick = function () { m.remove(); };
