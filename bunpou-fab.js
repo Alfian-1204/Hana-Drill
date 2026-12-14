@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.8)
+/* Hana Drill — bunpou-fab.js (v1.9)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat (jadi bisa di atas-kiri, atas-kanan, bawah-kiri, bawah-kanan, atau di tengah sisi).
@@ -15,7 +15,8 @@
    v1.8: tombol buku sekarang tampil di halaman DETAIL partikel (#ptOverlay) dan detail bunpou (#bnOverlay).
          Penyebab sebelumnya: kedua halaman detail itu overlay layar penuh dengan z-index 10003, jadi menutupi tombol buku.
          Sekarang saat halaman detail terbuka, tombol buku dinaikkan ke z-index FAB_Z_DETAIL (di atas overlay, di bawah toast & halaman catatan).
-         z-index tombol di halaman lain TIDAK diubah (z-index global 9000 dari v1.7 dibuang). */
+         z-index tombol di halaman lain TIDAK diubah (z-index global 9000 dari v1.7 dibuang).
+   v1.9: penaikan z-index sekarang lewat JS (tidak bergantung CSS :has) + dicek berkala, dan celah 'overlay baru dibuat' ditutup. Ada mode diagnosa: tambahkan ?fabdebug=1 di alamat aplikasi. */
 (function () {
   "use strict";
 
@@ -339,11 +340,20 @@
       }).observe(home, { attributes: true, attributeFilter: ["class"] });
   } catch (_) {}
 
-  /* ---------- v1.8: pastikan tombol tidak ketutup halaman detail ---------- */
-  /* Kalau z-index saja belum cukup (misal pembungkus .app punya lapisan sendiri), tombol dipindah ke <body> supaya benar-benar di atas overlay. */
-  function liftAboveDetail() {
+  /* ---------- v1.9: pastikan tombol tidak ketutup halaman detail ---------- */
+  /* Tidak bergantung pada CSS :has() maupun pada waktu overlay dibuat: dicek berkala + tiap overlay berubah.
+     Saat detail partikel / bunpou terbuka: (1) z-index tombol dinaikkan lewat style langsung,
+     (2) kalau masih ketutup (misal pembungkus .app punya lapisan sendiri) tombol dipindah ke <body>. */
+  const DETAIL_SEL = "#ptOverlay.open #ptStatus,#bnOverlay.open #bnStatus";
+  function syncDetail() {
     if (!FAB_Z_DETAIL) return;
-    if (!document.querySelector("#ptOverlay.open #ptStatus,#bnOverlay.open #bnStatus")) return;
+    const open = !!document.querySelector(DETAIL_SEL);
+    if (!open) {
+      if (fab.style.getPropertyValue("z-index")) fab.style.removeProperty("z-index");
+      return;
+    }
+    if (fab.style.getPropertyValue("z-index") !== String(FAB_Z_DETAIL))
+      fab.style.setProperty("z-index", String(FAB_Z_DETAIL), "important");
     if (fab.parentNode === document.body || isAway()) return;
     const r = fab.getBoundingClientRect();
     const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -357,9 +367,11 @@
     if (!o || o._bnfWatch) return;
     o._bnfWatch = 1;
     new MutationObserver(function () {
-      setTimeout(liftAboveDetail, 80);
-      setTimeout(liftAboveDetail, 400);
+      setTimeout(syncDetail, 30);
+      setTimeout(syncDetail, 400);
     }).observe(o, { attributes: true, attributeFilter: ["class"] });
+    setTimeout(syncDetail, 30); /* overlay baru dibuat & langsung terbuka: perubahan class pertama belum terpantau */
+    setTimeout(syncDetail, 400);
   }
   try {
     watchOverlay("ptOverlay");
@@ -369,6 +381,32 @@
       watchOverlay("ptOverlay");
       watchOverlay("bnOverlay");
     }).observe(document.body, { childList: true });
+  } catch (_) {}
+  setInterval(syncDetail, 400); /* jaring pengaman */
+
+  /* ---------- mode diagnosa: buka aplikasi dengan ?fabdebug=1 di alamatnya ---------- */
+  try {
+    if (/[?&]fabdebug/.test(location.search)) {
+      const dbg = document.createElement("div");
+      dbg.style.cssText =
+        "position:fixed;left:4px;right:4px;top:4px;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.82);color:#7CFC8A;font:10px/1.35 monospace;padding:5px 7px;border-radius:8px;white-space:pre-wrap;word-break:break-all";
+      document.body.appendChild(dbg);
+      const d = function (n) {
+        return n ? n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + (n.className && n.className.baseVal === undefined ? "." + String(n.className).trim().split(/\s+/).join(".") : "") : "-";
+      };
+      setInterval(function () {
+        const cs = getComputedStyle(fab),
+          r = fab.getBoundingClientRect();
+        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        dbg.textContent =
+          "FAB display=" + cs.display + " vis=" + cs.visibility + " op=" + cs.opacity + " z=" + cs.zIndex + " pos=" + cs.position +
+          "\nrect=" + Math.round(r.left) + "," + Math.round(r.top) + " " + Math.round(r.width) + "x" + Math.round(r.height) +
+          " parent=" + d(fab.parentNode) + " away=" + isAway() +
+          "\nbody=" + document.body.className + " screen=" + document.body.getAttribute("data-screen") +
+          "\ndetailOpen=" + !!document.querySelector(DETAIL_SEL) + " has=" + (window.CSS && CSS.supports && CSS.supports("selector(:has(*))")) +
+          "\ntopElemAtFab=" + d(el);
+      }, 500);
+    }
   } catch (_) {}
 
   /* ---------- jaga posisi tetap benar ---------- */
