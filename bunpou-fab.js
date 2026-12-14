@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.9)
+/* Hana Drill — bunpou-fab.js (v2.0)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat (jadi bisa di atas-kiri, atas-kanan, bawah-kiri, bawah-kanan, atau di tengah sisi).
@@ -16,7 +16,8 @@
          Penyebab sebelumnya: kedua halaman detail itu overlay layar penuh dengan z-index 10003, jadi menutupi tombol buku.
          Sekarang saat halaman detail terbuka, tombol buku dinaikkan ke z-index FAB_Z_DETAIL (di atas overlay, di bawah toast & halaman catatan).
          z-index tombol di halaman lain TIDAK diubah (z-index global 9000 dari v1.7 dibuang).
-   v1.9: penaikan z-index sekarang lewat JS (tidak bergantung CSS :has) + dicek berkala, dan celah 'overlay baru dibuat' ditutup. Ada mode diagnosa: tambahkan ?fabdebug=1 di alamat aplikasi. */
+   v1.9: penaikan z-index sekarang lewat JS (tidak bergantung CSS :has) + dicek berkala, dan celah 'overlay baru dibuat' ditutup. Ada mode diagnosa: tambahkan ?fabdebug=1 di alamat aplikasi.
+   v2.0: detail Kotoba Dasar (#kdOverlay) ikut ditangani seperti detail partikel / bunpou. */
 (function () {
   "use strict";
 
@@ -52,7 +53,7 @@
       : "") +
     /* halaman detail partikel / detail bunpou (hanya tampilan detail: ada #ptStatus / #bnStatus; layar kuis Rakit & Lab tidak ikut) */
     (FAB_Z_DETAIL > 0
-      ? "body:has(#ptOverlay.open #ptStatus) #bunpouFab.hana-fab,body:has(#bnOverlay.open #bnStatus) #bunpouFab.hana-fab{z-index:" +
+      ? "body:has(#ptOverlay.open #ptStatus) #bunpouFab.hana-fab,body:has(#bnOverlay.open #bnStatus) #bunpouFab.hana-fab,body:has(#kdOverlay.open) #bunpouFab.hana-fab{z-index:" +
         FAB_Z_DETAIL +
         "!important}"
       : "");
@@ -344,7 +345,7 @@
   /* Tidak bergantung pada CSS :has() maupun pada waktu overlay dibuat: dicek berkala + tiap overlay berubah.
      Saat detail partikel / bunpou terbuka: (1) z-index tombol dinaikkan lewat style langsung,
      (2) kalau masih ketutup (misal pembungkus .app punya lapisan sendiri) tombol dipindah ke <body>. */
-  const DETAIL_SEL = "#ptOverlay.open #ptStatus,#bnOverlay.open #bnStatus";
+  const DETAIL_SEL = "#ptOverlay.open #ptStatus,#bnOverlay.open #bnStatus,#kdOverlay.open";
   function syncDetail() {
     if (!FAB_Z_DETAIL) return;
     const open = !!document.querySelector(DETAIL_SEL);
@@ -376,10 +377,12 @@
   try {
     watchOverlay("ptOverlay");
     watchOverlay("bnOverlay");
-    /* kedua overlay dibuat belakangan oleh partikel.js / bunpou.js */
+    watchOverlay("kdOverlay");
+    /* ketiga overlay dibuat belakangan oleh partikel.js / bunpou.js */
     new MutationObserver(function () {
       watchOverlay("ptOverlay");
       watchOverlay("bnOverlay");
+      watchOverlay("kdOverlay");
     }).observe(document.body, { childList: true });
   } catch (_) {}
   setInterval(syncDetail, 400); /* jaring pengaman */
