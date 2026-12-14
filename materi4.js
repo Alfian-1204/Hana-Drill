@@ -1730,5 +1730,165 @@ HANA.GUIDE[4] = [
     "Gunakan pola N は N の N です untuk menjelaskan jenis atau komposisi suatu makanan.",
     "Gunakan kosakata makanan dan kata sifat untuk menceritakan makanan khas negara sendiri serta mendeskripsikan rasanya."
   ]
+},
+{
+  id: "l4-kotoba",
+  isKotobaCard: true,
+  kind: "kotoba",
+  title: "Kotoba List (ことばリスト) — Video 1 s/d 14",
+  subtitle: "Daftar kosakata per video · だい4か",
+  focus: "Kumpulan kosakata penting Lesson 4 lengkap dengan bacaan kana, romaji, arti bahasa Indonesia, dan audio.",
+  sections: [
+    {
+      code: "MATERI VIDEO 1 TENTANG ARAH DAN POSISI",
+      kotobaNote: "Kosakata untuk menunjukkan arah mata angin dan posisi suatu tempat.",
+      kotoba: [
+        ["きた", "kita", "Utara"],
+        ["みなみ", "minami", "Selatan"],
+        ["ひがし", "higashi", "Timur"],
+        ["にし", "nishi", "Barat"],
+        ["まんなか", "mannaka", "Tengah"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 2 TENTANG WAKTU DAN DURASI",
+      kotobaNote: "Kosakata untuk menanyakan dan menyatakan lama waktu atau perkiraan durasi.",
+      kotoba: [
+        ["どのくらい", "dono kurai", "Berapa lama"],
+        ["～じかん", "~jikan", "~ jam"],
+        ["～ふん／～ぷん", "~fun / ~pun", "Menit"],
+        ["くらい", "kurai", "Kira-kira"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 3 TENTANG KENDARAAN DAN TRANSPORTASI",
+      kotobaNote: "Kosakata nama kendaraan, tempat transportasi, dan cara bepergian.",
+      kotoba: [
+        ["くるま", "kuruma", "Mobil"],
+        ["しんかんせん", "shinkansen", "Shinkansen / Kereta cepat"],
+        ["でんしゃ", "densha", "Kereta api"],
+        ["ひこうき", "hikouki", "Pesawat terbang"],
+        ["じてんしゃ", "jitensha", "Sepeda"],
+        ["バイク", "baiku", "Motor"],
+        ["えき", "eki", "Stasiun"],
+        ["まち", "machi", "Kota"],
+        ["あるいて", "aruite", "Dengan berjalan kaki"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 4 TENTANG TEMPAT DAN KARAKTERISTIK KOTA",
+      kotobaNote: "Kosakata tentang bangunan, lingkungan, ukuran, keadaan, dan suasana suatu tempat.",
+      kotoba: [
+        ["おてら", "otera", "Kuil Buddha"],
+        ["ビル", "biru", "Gedung"],
+        ["かわ", "kawa", "Sungai"],
+        ["ひと", "hito", "Orang"],
+        ["みどり", "midori", "Hijau / Pepohonan"],
+        ["あたらしい", "atarashii", "Baru"],
+        ["ふるい", "furui", "Lama"],
+        ["おおきい", "ookii", "Besar"],
+        ["ちいさい", "chiisai", "Kecil"],
+        ["たかい", "takai", "Tinggi"],
+        ["ひくい", "hikui", "Pendek"],
+        ["おおい", "ooi", "Banyak"],
+        ["すくない", "sukunai", "Sedikit"],
+        ["しずかな", "shizukana", "Tenang"],
+        ["にぎやかな", "nigiyakana", "Ramai"],
+        ["きれいな", "kireina", "Indah"],
+        ["やま", "yama", "Gunung"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 5 TENTANG SIFAT DAN KEPopulerAN TEMPAT",
+      kotobaNote: "Kata sifat untuk menyatakan bahwa sesuatu terkenal atau bagus.",
+      kotoba: [
+        ["ゆうめいな", "yuumeina", "Terkenal"],
+        ["いい", "ii", "Bagus"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 6 TENTANG BANGUNAN DAN TEMPAT IBADAH",
+      kotobaNote: "Kosakata nama bangunan bersejarah dan tempat ibadah.",
+      kotoba: [
+        ["きょうかい", "kyoukai", "Gereja"],
+        ["おしろ", "oshiro", "Istana"],
+        ["じんじゃ", "jinja", "Kuil tempat ibadah umat Shinto"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 7 TENTANG TEMPAT TERKENAL",
+      kotobaNote: "Kosakata untuk memberikan penilaian dan menyebutkan suatu tempat.",
+      kotoba: [
+        ["いい", "ii", "Bagus"],
+        ["ゆうめいな", "yuumeina", "Terkenal"],
+        ["ところ", "tokoro", "Tempat"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 8 TENTANG PEMANDIAN AIR PANAS",
+      kotobaNote: "Kosakata untuk menyebutkan keberadaan sesuatu atau fasilitas di suatu tempat.",
+      kotoba: [
+        ["おんせん", "onsen", "Pemandian air panas"],
+        ["あります", "arimasu", "Ada"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 9 TENTANG KATA PENGHUBUNG",
+      kotobaNote: "Kata penghubung untuk menambahkan informasi dalam percakapan.",
+      kotoba: [
+        ["そして", "soshite", "Dan / Selain itu"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 11 TENTANG CUACA DAN MUSIM",
+      kotobaNote: "Kosakata untuk menggambarkan kondisi cuaca, suhu udara, dan keadaan alam sepanjang tahun.",
+      kotoba: [
+        ["あつい", "atsui", "Panas (cuaca)"],
+        ["さむい", "samui", "Dingin (cuaca)"],
+        ["あたたかい", "atatakai", "Hangat"],
+        ["すずしい", "suzushii", "Sejuk"],
+        ["てんきがいい", "tenki ga ii", "Cuacanya bagus"],
+        ["てんきがわるい", "tenki ga warui", "Cuacanya buruk"],
+        ["いちねんじゅう", "ichinenjuu", "Satu tahun penuh / Sepanjang tahun"],
+        ["ゆき", "yuki", "Salju"],
+        ["あめ", "ame", "Hujan"],
+        ["そうですね", "sou desu ne", "Iya, begitu ya / Iya ya"],
+        ["ペキン", "pekin", "Beijing"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 12 TENTANG TINGKAT DAN INTENSITAS",
+      kotobaNote: "Kata keterangan untuk menyatakan tingkat, jumlah, atau intensitas suatu keadaan.",
+      kotoba: [
+        ["とても", "totemo", "Sangat"],
+        ["すこし", "sukoshi", "Sedikit (tidak dapat dihitung)"],
+        ["あまり", "amari", "Tidak terlalu"],
+        ["プサン", "pusan", "Busan (Korea)"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 13 TENTANG UNGKAPAN PERTANYAAN",
+      kotobaNote: "Kata tanya untuk menanyakan keadaan atau meminta pendapat.",
+      kotoba: [
+        ["どう", "dou", "Bagaimana"]
+      ]
+    },
+    {
+      code: "MATERI VIDEO 14 TENTANG SUHU DAN RASA MAKANAN",
+      kotobaNote: "Kosakata untuk mendeskripsikan suhu benda, minuman, dan rasa makanan. Catatan: PDF menuliskan しっぱい untuk arti asam; bentuk tersebut dipertahankan sesuai sumber.",
+      kotoba: [
+        ["あたたかい", "atatakai", "Hangat (benda)"],
+        ["あつい", "atsui", "Panas (benda)"],
+        ["つめたい", "tsumetai", "Dingin (benda)"],
+        ["おいしい", "oishii", "Enak"],
+        ["あまい", "amai", "Manis"],
+        ["からい", "karai", "Pedas"],
+        ["にがい", "nigai", "Pahit"],
+        ["しっぱい", "shippai", "Asam (sesuai arti dalam PDF)"],
+        ["ひ", "hi", "Hari"],
+        ["サムゲタン", "samgetan", "Samgyetang (makanan Korea)"]
+      ]
+    }
+  ]
 }
 ];
