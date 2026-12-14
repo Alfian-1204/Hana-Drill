@@ -48,6 +48,13 @@ function decorate(){
  });
  const h2=q('#bnLive .bn-help');
  if(h2&&!q('#bnLive .bn-kertas'))h2.insertAdjacentHTML('afterend','<button type="button" class="bn-kertas" aria-label="Pilih kertas">'+svg('<path d="M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h6"/>')+'</button>');
+ const kt=q('#bnLive .bn-kertas')||q('#bnLive .bn-help');
+ if(kt&&!q('#bnLive .bn-prev')){
+  const on=page.classList.contains('bn-preview');
+  kt.insertAdjacentHTML('afterend','<button type="button" class="bn-prev" data-act="preview" aria-pressed="'+on+'" aria-label="'+(on?'Tutup mode baca':'Mode baca')+'">'+svg(on
+   ?'<path d="M4 20l1.2-4.6L16 4.6c.9-.9 2.3-.8 3.2.1.9.9 1 2.3.1 3.2L8.6 18.8zM14 6.8l3.2 3.2M12 20.5c2-.9 4 .8 7-.4"/>'
+   :'<path d="M2.5 12.4C5 7.6 8.4 5.6 12.2 5.700c3.900.1 7 2.500 9.300 6.4-2.600 4.300-5.800 6.300-9.600 6.200-3.800-.1-7-2-9.400-5.900zM12 9.300a2.800 2.800 0 1 0 .1 0M18.500 4.500l1.300-1.600"/>')+'</button>');
+ }
  const k=paperNow();if(page.dataset.paper!==k)page.dataset.paper=k;
  layers();
  document.querySelectorAll('#bnPage figure.bn-fig').forEach(size);
@@ -60,7 +67,7 @@ function snap(){
  const h=Math.floor((s.clientHeight-2)/32)*32+2+'px';
  document.querySelectorAll('#bnStage .bn-paper').forEach(p=>{if(p.style.height!==h)p.style.height=h});
 }
-document.addEventListener('mousedown',e=>{if(e.target.closest('.bn-pic,.bn-rep,.bn-al,.bn-kertas,.bn-coret'))e.preventDefault()},true);
+document.addEventListener('mousedown',e=>{if(e.target.closest('.bn-pic,.bn-rep,.bn-al,.bn-kertas,.bn-coret,.bn-prev'))e.preventDefault()},true);
 document.addEventListener('click',e=>{
  /* gambar terkunci: ketuk sekali = modal gambar (diteruskan ke catatan-bunpou.js). Gambar sedang diedit / baru selesai ditekan lama: klik diabaikan */
  const inPol=e.target.closest('#bnLive .bn-body .bn-pol'),inFig=inPol&&inPol.closest('figure');
