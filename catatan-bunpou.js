@@ -463,6 +463,8 @@
           text: x.text,
           review: x.review ? cleanReview(x.review) : null,
           reviewedAt: +x.reviewedAt || 0,
+          more: typeof x.more === "string" ? x.more : "",
+          stale: !!x.stale,
           fmt: cleanFmt(x.fmt, x.text.length),
           imgs: cleanImgs(x.imgs, x.text.length),
         });
@@ -505,6 +507,7 @@
       t = String(s.text || "").replace(/\s+$/, "");
     return m.trim() ? (t ? t + "\n" : "") + m : t;
   };
+  const perlu = (s) => !s.review || !!s.stale || !!String(s.more || "").trim();
   const JEDA_MS = 3000; /* jeda sebelum request dikirim; 0 = langsung */
   let batal = null;
   const dibatalkan = () => coded("Dibatalkan", "CANCEL");
@@ -517,6 +520,8 @@
       .filter((s) => String(s.text).trim())
       .map((s) => {
         const o = { text: s.text };
+        if (String(s.more || "").trim()) o.more = s.more;
+        if (s.stale) o.stale = true;
         if (s.title) o.title = s.title;
         if (s.fmt && s.fmt.length) o.fmt = s.fmt;
         if (s.imgs && s.imgs.length) o.imgs = s.imgs;
@@ -540,8 +545,10 @@
         .filter((s) => merged(s).trim())
         .map((s) => ({
           title: s.title || "",
-          text: merged(s),
-          review: String(s.more || "").trim() ? null : s.review || null,
+          text: String(s.text).trim() ? s.text : merged(s),
+          more: String(s.text).trim() ? s.more || "" : "",
+          stale: !!s.stale,
+          review: s.review || null,
           reviewedAt: s.reviewedAt || 0,
           fmt: s.fmt || [],
           imgs: s.imgs || [],
@@ -1382,7 +1389,7 @@
         v = t.value.trim();
       const beda = !!v && v !== secTitle(cur, i - 1);
       cur.sections[i].title = beda ? v : "";
-      t.size = Math.max(6, t.value.length + 2);
+      pasJudul(t);
       t.nextElementSibling.classList.toggle("hidden", beda);
       dirty = true;
       queueDraft();
@@ -1438,6 +1445,7 @@
       toast(LIMIT_MSG);
       m = parseEditor(ed);
     }
+    if (s.review && m.text !== s.text) s.stale = true;
     s.text = m.text;
     s.fmt = m.fmt;
     s.imgs = m.imgs;
@@ -1601,8 +1609,9 @@
   /* tinggi minimum editor = sisa tinggi kertas (kelipatan tinggi baris) */
   function sizeEd(ed) {
     const sc = ed.closest(".bn-psc");
-    let mn = LN * 3;
-    if (sc) {
+    const s = cur && cur.sections[+ed.dataset.s];
+    let mn = s && s.review ? LN : LN * 3;
+    if (sc && !(s && s.review)) {
       ed.style.minHeight = "0px";
       const room = sc.clientHeight - ed.offsetTop - LN;
       mn = Math.max(mn, Math.floor(room / LN) * LN);
@@ -2975,6 +2984,7 @@
     live.style.transform = "";
     live.innerHTML = pageHTML(pg, !page.classList.contains("bn-preview"));
     renderNote();
+    live.querySelectorAll("input.bn-sub").forEach(pasJudul);
     autosizeAll();
     updateCount();
     renderPager();
@@ -3016,8 +3026,6 @@
         (live
           ? '<input class="bn-cont-t bn-sub" maxlength="60" autocomplete="off" aria-label="Judul kertas ini" placeholder="Tanpa judul" data-s="' +
             i +
-            '" size="' +
-            Math.max(6, judul.length + 2) +
             '" value="' +
             esc(judul) +
             '">'
@@ -3028,7 +3036,7 @@
         (s.title ? " hidden" : "") +
         '">~ lanjutan ~</span></div>';
     }
-    if (s.review && !s.editing) {
+    if (s.review && (!s.editing || !live)) {
       const mk = markedHTML(s.text, s.review.kesalahan, i);
       h +=
         '<div class="bn-text"' +
@@ -3084,6 +3092,16 @@
       "</div>";
     return h;
   }
+  /* lebar kolom judul = selebar tulisannya, supaya "~ lanjutan ~" menempel */
+  function pasJudul(t) {
+    const g = document.createElement("canvas").getContext("2d"),
+      c = getComputedStyle(t);
+    g.font = c.fontWeight + " " + c.fontSize + " " + c.fontFamily;
+    const teks = t.value || t.placeholder;
+    const jarak = parseFloat(c.letterSpacing) || 0;
+    t.style.width =
+      Math.ceil(g.measureText(teks).width + jarak * teks.length + 4) + "px";
+  }
   function renderNote() {
     const el = $("bnNote");
     if (!el) return;
@@ -3133,11 +3151,18 @@
     const t = $("bnThink");
     if (!t) return;
     t.innerHTML =
-      '<div class="bn-tbox bn-hx"><div class="bn-hx-paper" aria-hidden="true"><i></i><i></i><i></i><span class="pen">🖍️</span><span class="fl">🌸</span></div>' +
+      '<div class="bn-tbox bn-hx">' +
+      '<svg class="bn-hx-art" viewBox="0 0 200 120" aria-hidden="true">' +
+      '<path class="kertas" d="M30 10h140l-3 102H33z"/>' +
+      '<path class="garis" d="M45 42h110M45 66h110M45 90h110"/>' +
+      '<text x="52" y="38">ぶんぽう を</text><text x="52" y="62">べんきょう する</text>' +
+      '<path class="merah m1" pathLength="1" d="M48 20C90 12 148 18 146 32S60 52 46 38 52 20 70 18"/>' +
+      '<path class="merah m2" pathLength="1" d="M52 70q12-6 24 0t24 0 24 0 24 0"/>' +
+      '<path class="merah m3" pathLength="1" d="M118 92l12 12 28-30"/></svg>' +
       "<h3>Hana sedang mengoreksi tulisanmu…</h3>" +
       '<p><span id="bnThinkPg">' +
       esc(sub || "Mohon tunggu sebentar ya") +
-      '</span><b id="bnThinkSec" style="margin-left:6px"></b></p><div class="bn-hx-bar"><i></i></div>' +
+      '</span><b id="bnThinkSec" style="margin-left:6px"></b></p><div class="bn-hx-bar"><span></span></div>' +
       '<button type="button" class="bn-hx-stop"><i class="fa-solid fa-circle-xmark"></i> Batalkan</button></div>';
     t.querySelector(".bn-hx-stop").onclick = () => {
       if (batal) batal.abort();
@@ -3451,17 +3476,17 @@
     const curBlank = !String((cur.sections[pg] || {}).text || "").trim();
     let np = 0;
     cur.sections.forEach((s, i) => {
-      const text = merged(s);
-      if (!text.trim()) return;
-      let review = s.review || null,
+      if (!merged(s).trim()) return;
+      /* koreksi lama tetap disimpan sampai ada hasil periksa baru */
+      const kosong = !String(s.text).trim(),
+        text = kosong ? merged(s) : s.text;
+      const review = s.review || null,
         at = s.reviewedAt || 0;
-      if (String(s.more || "").trim() || (s.editing && text !== s.orig)) {
-        review = null;
-        at = 0;
-      }
       saved.push({
         title: s.title || "",
         text: text,
+        more: kosong ? "" : s.more || "",
+        stale: !!s.stale,
         review: review,
         reviewedAt: at,
         fmt: cleanFmt(s.fmt, text.length),
@@ -3483,8 +3508,8 @@
     }
     /* Periksa pada tulisan tanpa huruf Jepang: tanya dulu, supaya kuota Hana tidak terbuang */
     if (check && !skipWarn) {
-      const need = saved.filter((s) => !s.review);
-      if (need.length && !need.some((s) => looksBunpou(s.text))) {
+      const need = saved.filter(perlu);
+      if (need.length && !need.some((s) => looksBunpou(merged(s)))) {
         askNotBunpou(
           () => saveCurrent(true, true),
           () => saveCurrent(false)
@@ -3496,7 +3521,7 @@
     renderBar();
     const now = Date.now();
     const id = cur.id || newId();
-    const body = joinBody(saved);
+    const body = joinBody(saved.map((s) => ({ text: merged(s) })));
     const n = {
       id: id,
       title: title || autoTitle(body),
@@ -3527,7 +3552,7 @@
     st.needKey = false;
     clearDraft();
     renderHead();
-    const need = cur.sections.some((s) => String(s.text).trim() && !s.review);
+    const need = cur.sections.some((s) => merged(s).trim() && perlu(s));
     if (check) {
       if (need) {
         await runReviews();
@@ -3549,7 +3574,7 @@
     const target = cur;
     const todo = [];
     target.sections.forEach((s, i) => {
-      if (String(s.text).trim() && !s.review) todo.push(i);
+      if (merged(s).trim() && perlu(s)) todo.push(i);
     });
     if (!todo.length) {
       renderPage();
@@ -3597,15 +3622,23 @@
       const s = target.sections[i];
       if (sig.aborted) break;
       try {
-        const r = await askHana({ title: secTitle(target, i), body: s.text });
+        const r = await askHana({
+          title: secTitle(target, i),
+          body: merged(s),
+        });
         if (sig.aborted) break;
+        if (String(s.more || "").trim()) {
+          s.text = merged(s);
+          s.more = "";
+        }
+        s.stale = false;
         s.review = r;
         s.reviewedAt = Date.now();
         s.editing = false;
         delete s.orig;
         fb(notePath(a.key, target.id), "PATCH", {
           sections: dbSections(target),
-          body: joinBody(target.sections),
+          body: joinBody(target.sections.map((x) => ({ text: merged(x) }))),
           updatedAt: Date.now(),
         }).catch(() => {
           if (isOpen()) toast("Hasil periksa gagal disimpan ke akun");
