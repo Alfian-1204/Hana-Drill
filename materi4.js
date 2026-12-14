@@ -136,5 +136,130 @@ HANA.GUIDE[4] = [
     "Bedakan どちら untuk pertanyaan negara asal yang sopan dan どこ untuk menanyakan lokasi.",
     "Contoh utama: アユタヤはタイのまんなかです。Artinya Ayutthaya terletak di tengah Thailand."
   ]
+},
+{
+  id: "l4-2",
+  title: "Negaraku dan Kotaku",
+  subtitle: "Perjalanan dan Durasi — だい4か(2) POINT 1 & かいわ",
+  situation: "Percakapan tentang menanyakan dan menjelaskan perkiraan lama perjalanan dari satu tempat ke tempat lain menggunakan satuan jam dan menit.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Penanya",
+      side: "a",
+      jp: "とうきょうからアユタヤまでどのくらいですか。",
+      romaji: "Toukyou kara Ayutaya made dono kurai desu ka.",
+      id: "Dari Tokyo sampai Ayutthaya berapa lama?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Penjawab",
+      side: "b",
+      jp: "とうきょうからバンコクまでろくじかんくらいです。",
+      romaji: "Toukyou kara Bankoku made roku jikan kurai desu.",
+      id: "Dari Tokyo sampai Bangkok kira-kira 6 jam."
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Penjawab",
+      side: "b",
+      jp: "バンコクからアユタヤまでいちじかんはんくらいです。",
+      romaji: "Bankoku kara Ayutaya made ichi jikan han kurai desu.",
+      id: "Dari Bangkok sampai Ayutthaya kira-kira 1 jam setengah."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Penanya",
+      side: "a",
+      jp: "へえ。",
+      romaji: "Hee.",
+      id: "Oh, begitu."
+    }
+  ],
+  sections: [
+    {
+      code: "P1",
+      kotobaNote: "Kosakata tentang jarak perjalanan dan ungkapan durasi waktu. じかん digunakan untuk menghitung jam, sedangkan ふん atau ぷん digunakan untuk menghitung menit. くらい menyatakan perkiraan.",
+      kotoba: [
+        ["どのくらい", "dono kurai", "Berapa lama / seberapa jauh"],
+        ["から", "kara", "Dari"],
+        ["まで", "made", "Sampai"],
+        ["じかん", "jikan", "Jam (durasi)"],
+        ["ふん", "fun", "Menit"],
+        ["ぷん", "pun", "Menit"],
+        ["くらい", "kurai", "Kira-kira / sekitar"],
+        ["はん", "han", "Setengah"],
+        ["きた", "kita", "Utara"],
+        ["みなみ", "minami", "Selatan"],
+        ["ひがし", "higashi", "Timur"],
+        ["にし", "nishi", "Barat"],
+        ["まんなか", "mannaka", "Tengah"]
+      ],
+      bunpou: {
+        pattern: "ばしょ + から + ばしょ + まで + どのくらい + ですか。",
+        desc: "Digunakan untuk menanyakan berapa lama perjalanan dari satu tempat ke tempat lain. Jawaban menggunakan pola ばしょ + から + ばしょ + まで + じかん + です。 Untuk menyatakan perkiraan, tambahkan くらい setelah durasi waktu.",
+        exampleJp: "とうきょうからバンコクまでろくじかんくらいです。",
+        exampleId: "Dari Tokyo sampai Bangkok kira-kira 6 jam.",
+        breakdown: [
+          "ばしょ = tempat asal atau tujuan.",
+          "から = penanda tempat asal, berarti dari.",
+          "ばしょ = tempat tujuan.",
+          "まで = penanda batas tujuan, berarti sampai.",
+          "どのくらい = menanyakan berapa lama.",
+          "じかん = menyatakan durasi dalam jam.",
+          "ですか = akhiran kalimat tanya sopan.",
+          "くらい = menyatakan perkiraan atau sekitar.",
+          "です = akhiran kalimat pernyataan sopan."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "どのくらい", "dono kurai", "Berapa lama"],
+    [2, "から", "kara", "Dari"],
+    [3, "まで", "made", "Sampai"],
+    [4, "じかん", "jikan", "Jam (durasi)"],
+    [5, "ふん", "fun", "Menit"],
+    [6, "ぷん", "pun", "Menit"],
+    [7, "くらい", "kurai", "Kira-kira / sekitar"],
+    [8, "はん", "han", "Setengah"],
+    [9, "じかんはん", "jikan han", "Satu jam setengah (mengikuti angka di depannya)"],
+    [10, "まんなか", "mannaka", "Tengah"],
+    [11, "きた", "kita", "Utara"],
+    [12, "みなみ", "minami", "Selatan"],
+    [13, "ひがし", "higashi", "Timur"],
+    [14, "にし", "nishi", "Barat"]
+  ],
+  notes: [
+    "じかん digunakan sebagai satuan durasi jam. Contoh: いちじかん = 1 jam, にじかん = 2 jam, さんじかん = 3 jam, よじかん = 4 jam, ごじかん = 5 jam, ろくじかん = 6 jam, ななじかん = 7 jam, はちじかん = 8 jam, くじかん = 9 jam, じゅうじかん = 10 jam.",
+    "ふん atau ぷん digunakan sebagai satuan menit. Materi memperkenalkan durasi 1 sampai 10 menit, 15 menit, dan 30 menit.",
+    "Contoh perubahan waktu: dari pukul 2:00 sampai 5:00 adalah さんじかん (3 jam).",
+    "Contoh perubahan waktu: dari pukul 3:00 sampai 3:30 adalah さんじゅっぷん (30 menit).",
+    "Untuk menyatakan 1 jam 30 menit, gunakan いちじかんさんじゅっぷん.",
+    "じかんはん digunakan untuk menyatakan satu jam setengah. Contoh: いちじかんはん = 1 jam setengah.",
+    "Contoh pola perjalanan: うちからがっこうまでにじゅっぷんです。Artinya: Dari rumah sampai sekolah 20 menit.",
+    "Contoh pola perjalanan: とうきょうからおおさかまでにじかんはんです。Artinya: Dari Tokyo sampai Osaka 2 jam setengah.",
+    "Contoh pola perjalanan: ジャカルタからボゴールまでいちじかんです。Artinya: Dari Jakarta sampai Bogor 1 jam.",
+    "Percakapan utama pada halaman 14 menjelaskan perjalanan Tokyo–Bangkok sekitar 6 jam dan Bangkok–Ayutthaya sekitar 1 jam setengah.",
+    "Materi halaman 3 merupakan pengulangan kosakata arah mata angin dan posisi tengah."
+  ],
+  summaryTable: [
+    ["Menanyakan durasi perjalanan", "ばしょ + から + ばしょ + まで + どのくらい + ですか。", "Dari tempat A sampai tempat B berapa lama?"],
+    ["Menjawab durasi perjalanan", "ばしょ + から + ばしょ + まで + じかん + です。", "Dari tempat A sampai tempat B membutuhkan waktu ..."],
+    ["Menyatakan perkiraan waktu", "じかん + くらい + です。", "Kira-kira ... jam."],
+    ["Menyatakan durasi setengah jam", "さんじゅっぷん", "30 menit."],
+    ["Menyatakan durasi satu jam setengah", "いちじかんはん", "1 jam setengah."],
+    ["Menyatakan durasi jam dan menit", "じかん + ぷん", "Jam dan menit, misalnya 1 jam 30 menit."]
+  ],
+  takeaways: [
+    "Gunakan から untuk menunjukkan tempat asal dan まで untuk menunjukkan tempat tujuan.",
+    "Gunakan どのくらいですか untuk menanyakan berapa lama perjalanan.",
+    "Gunakan じかん untuk menyatakan durasi dalam jam.",
+    "Gunakan ふん atau ぷん untuk menyatakan durasi dalam menit.",
+    "Tambahkan くらい untuk menyampaikan perkiraan durasi.",
+    "Gunakan はん untuk menyatakan setengah jam dalam pola durasi, seperti いちじかんはん.",
+    "Pahami perbedaan いちじかんさんじゅっぷん (1 jam 30 menit) dan いちじかんはん (1 jam setengah).",
+    "Pola utama materi ini adalah menanyakan dan menjawab lama perjalanan antara dua tempat."
+  ]
 }
 ];
