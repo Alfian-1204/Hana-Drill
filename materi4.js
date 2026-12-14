@@ -139,7 +139,7 @@ HANA.GUIDE[4] = [
 },
 {
   id: "l4-2",
-  title: "Negaraku dan Kotaku",
+  title: "Durasi Perjalanan",
   subtitle: "Perjalanan dan Durasi — だい4か(2) POINT 1 & かいわ",
   situation: "Percakapan tentang menanyakan dan menjelaskan perkiraan lama perjalanan dari satu tempat ke tempat lain menggunakan satuan jam dan menit.",
   kaiwa: [
