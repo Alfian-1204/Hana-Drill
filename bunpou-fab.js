@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.7)
+/* Hana Drill — bunpou-fab.js (v1.8)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat (jadi bisa di atas-kiri, atas-kanan, bawah-kiri, bawah-kanan, atau di tengah sisi).
@@ -11,7 +11,11 @@
          - klik 2x di Beranda = buku hilang sebentar (sekitar 1 detik) lalu muncul lagi
          - klik 3x di tempat buku tadi berada (saat buku sedang hilang) = buku muncul lagi di halaman itu
    v1.7: (1) klik 3x hanya MEMUNCULKAN buku, tidak ikut membuka catatan (ketukan ke-3 yang 'jatuh' ke tombol setelah buku muncul sekarang diabaikan). Membuka catatan tetap klik 1x.
-         (2) tombol buku diberi z-index tinggi (FAB_Z) supaya tidak ketutup lapisan halaman detail partikel / detail bunpou. */
+         (2) (diganti di v1.8)
+   v1.8: tombol buku sekarang tampil di halaman DETAIL partikel (#ptOverlay) dan detail bunpou (#bnOverlay).
+         Penyebab sebelumnya: kedua halaman detail itu overlay layar penuh dengan z-index 10003, jadi menutupi tombol buku.
+         Sekarang saat halaman detail terbuka, tombol buku dinaikkan ke z-index FAB_Z_DETAIL (di atas overlay, di bawah toast & halaman catatan).
+         z-index tombol di halaman lain TIDAK diubah (z-index global 9000 dari v1.7 dibuang). */
 (function () {
   "use strict";
 
@@ -29,7 +33,7 @@
   const TRIPLE_GAP = 450; /* ms: jarak maksimum antar ketukan pada klik 3x */
   const ZONE_PAD = 16; /* px: area ketuk klik 3x = ukuran tombol + jarak ini di sekelilingnya */
   const REVIVE_CLICK_GUARD = 600; /* ms: setelah buku muncul lewat klik 3x, klik pada tombol diabaikan (supaya tidak ikut membuka) */
-  const FAB_Z = 9000; /* z-index tombol buku, supaya tampil di atas halaman detail. Isi 0 untuk mematikan (kembali ke z-index bawaan style.css) */
+  const FAB_Z_DETAIL = 10005; /* z-index tombol buku HANYA saat halaman detail partikel / bunpou terbuka (overlay mereka = 10003, toast = 10011, halaman catatan = 100000). Isi 0 untuk mematikan */
 
   const fab = document.getElementById("bunpouFab");
   if (!fab) return;
@@ -43,9 +47,13 @@
     /* buku "hilang": transparan & tidak bisa disentuh, sentuhan lewat ke layar di bawahnya */
     "#bunpouFab.hana-fab.bnf-away{opacity:0!important;scale:.6!important;pointer-events:none!important}" +
     (FAB_SEMUA_HALAMAN
-      ? 'body:not([data-screen="quiz"]):not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab{display:block!important' +
-        (FAB_Z > 0 ? ";z-index:" + FAB_Z + "!important" : "") +
-        "}"
+      ? 'body:not([data-screen="quiz"]):not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab{display:block!important}'
+      : "") +
+    /* halaman detail partikel / detail bunpou (hanya tampilan detail: ada #ptStatus / #bnStatus; layar kuis Rakit & Lab tidak ikut) */
+    (FAB_Z_DETAIL > 0
+      ? "body:has(#ptOverlay.open #ptStatus) #bunpouFab.hana-fab,body:has(#bnOverlay.open #bnStatus) #bunpouFab.hana-fab{z-index:" +
+        FAB_Z_DETAIL +
+        "!important}"
       : "");
   document.head.appendChild(css);
 
@@ -329,6 +337,38 @@
       new MutationObserver(function () {
         if (dismissed && isHome()) reviveBook();
       }).observe(home, { attributes: true, attributeFilter: ["class"] });
+  } catch (_) {}
+
+  /* ---------- v1.8: pastikan tombol tidak ketutup halaman detail ---------- */
+  /* Kalau z-index saja belum cukup (misal pembungkus .app punya lapisan sendiri), tombol dipindah ke <body> supaya benar-benar di atas overlay. */
+  function liftAboveDetail() {
+    if (!FAB_Z_DETAIL) return;
+    if (!document.querySelector("#ptOverlay.open #ptStatus,#bnOverlay.open #bnStatus")) return;
+    if (fab.parentNode === document.body || isAway()) return;
+    const r = fab.getBoundingClientRect();
+    const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (el && !fab.contains(el)) {
+      document.body.appendChild(fab);
+      apply();
+    }
+  }
+  function watchOverlay(id) {
+    const o = document.getElementById(id);
+    if (!o || o._bnfWatch) return;
+    o._bnfWatch = 1;
+    new MutationObserver(function () {
+      setTimeout(liftAboveDetail, 80);
+      setTimeout(liftAboveDetail, 400);
+    }).observe(o, { attributes: true, attributeFilter: ["class"] });
+  }
+  try {
+    watchOverlay("ptOverlay");
+    watchOverlay("bnOverlay");
+    /* kedua overlay dibuat belakangan oleh partikel.js / bunpou.js */
+    new MutationObserver(function () {
+      watchOverlay("ptOverlay");
+      watchOverlay("bnOverlay");
+    }).observe(document.body, { childList: true });
   } catch (_) {}
 
   /* ---------- jaga posisi tetap benar ---------- */
