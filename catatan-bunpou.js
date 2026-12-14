@@ -162,7 +162,6 @@
       return await r.json();
     } finally {
       clearTimeout(t);
-      if (sig) sig.removeEventListener("abort", stop);
     }
   }
   const notePath = (key, id) =>
@@ -605,6 +604,7 @@
       return { ok: res.ok, status: res.status, data: data };
     } finally {
       clearTimeout(t);
+      if (sig) sig.removeEventListener("abort", stop);
     }
   }
   function parseGemini(data) {
