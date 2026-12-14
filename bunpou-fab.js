@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v2.0)
+/* Hana Drill — bunpou-fab.js (v2.1)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat (jadi bisa di atas-kiri, atas-kanan, bawah-kiri, bawah-kanan, atau di tengah sisi).
@@ -17,7 +17,10 @@
          Sekarang saat halaman detail terbuka, tombol buku dinaikkan ke z-index FAB_Z_DETAIL (di atas overlay, di bawah toast & halaman catatan).
          z-index tombol di halaman lain TIDAK diubah (z-index global 9000 dari v1.7 dibuang).
    v1.9: penaikan z-index sekarang lewat JS (tidak bergantung CSS :has) + dicek berkala, dan celah 'overlay baru dibuat' ditutup. Ada mode diagnosa: tambahkan ?fabdebug=1 di alamat aplikasi.
-   v2.0: detail Kotoba Dasar (#kdOverlay) ikut ditangani seperti detail partikel / bunpou. */
+   v2.0: detail Kotoba Dasar (#kdOverlay) ikut ditangani seperti detail partikel / bunpou.
+   v2.1: (1) klik 3x untuk memunculkan buku lagi sekarang bisa di MANA SAJA di layar (bukan hanya di tempat buku tadi),
+             kecuali ketukan pada tombol / link / kolom isian / area tulis, dan saat halaman catatan terbuka (lihat TRIPLE_DI_MANA_SAJA).
+         (2) ukuran tombol buku bisa diatur lewat satu angka: FAB_SCALE (0.8 = 80%). Isi 1 untuk ukuran asli. */
 (function () {
   "use strict";
 
@@ -33,6 +36,8 @@
   const TAP_WAIT = 280; /* ms: jeda menunggu ketukan ke-2 sebelum klik 1x dianggap "buka buku" */
   const HOME_HIDE_MS = 1000; /* ms: lama buku hilang kalau diklik 2x di Beranda */
   const TRIPLE_GAP = 450; /* ms: jarak maksimum antar ketukan pada klik 3x */
+  const TRIPLE_DI_MANA_SAJA = true; /* true = klik 3x di mana saja memunculkan buku lagi (ketukan pada tombol/link/kolom isian tidak dihitung). false = hanya di sekitar tempat buku tadi (cara lama) */
+  const FAB_SCALE = 0.8; /* ukuran tombol buku: 1 = asli, 0.85 / 0.8 / 0.75 = lebih kecil. Di bawah 0.75 tulisan cover jadi terlalu kecil */
   const ZONE_PAD = 16; /* px: area ketuk klik 3x = ukuran tombol + jarak ini di sekelilingnya */
   const REVIVE_CLICK_GUARD = 600; /* ms: setelah buku muncul lewat klik 3x, klik pada tombol diabaikan (supaya tidak ikut membuka) */
   const FAB_Z_DETAIL = 10005; /* z-index tombol buku HANYA saat halaman detail partikel / bunpou terbuka (overlay mereka = 10003, toast = 10011, halaman catatan = 100000). Isi 0 untuk mematikan */
@@ -43,11 +48,14 @@
   /* ---------- CSS tambahan (disuntik dari sini, file CSS lama tidak diubah) ---------- */
   const css = document.createElement("style");
   css.textContent =
-    "#bunpouFab.hana-fab{position:fixed!important;right:auto!important;bottom:auto!important;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;" +
+    "#bunpouFab.hana-fab{position:fixed!important;right:auto!important;bottom:auto!important;scale:" + FAB_SCALE + ";touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;" +
     "transition:left .28s cubic-bezier(.3,.9,.3,1),top .28s cubic-bezier(.3,.9,.3,1),opacity .22s ease,scale .22s ease!important}" +
-    "#bunpouFab.bnf-drag{transition:none!important;animation:none!important;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35));scale:1.07}" +
+    "#bunpouFab.bnf-drag{transition:none!important;animation:none!important;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35));scale:" + FAB_SCALE * 1.07 + "}" +
     /* buku "hilang": transparan & tidak bisa disentuh, sentuhan lewat ke layar di bawahnya */
-    "#bunpouFab.hana-fab.bnf-away{opacity:0!important;scale:.6!important;pointer-events:none!important}" +
+    "#bunpouFab.hana-fab.bnf-away{opacity:0!important;scale:" + FAB_SCALE * 0.6 + "!important;pointer-events:none!important}" +
+    /* hentakan saat muncul lagi: versi sendiri supaya tidak melompat ke ukuran asli */
+    "@keyframes bnfPopS{0%{scale:" + FAB_SCALE + "}35%{scale:" + FAB_SCALE * 1.22 + "}65%{scale:" + FAB_SCALE * 0.95 + "}100%{scale:" + FAB_SCALE + "}}" +
+    "body #bunpouFab.hana-fab.bnf-pop{animation-name:float,bnfPopS}" +
     (FAB_SEMUA_HALAMAN
       ? 'body:not([data-screen="quiz"]):not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab{display:block!important}'
       : "") +
@@ -97,8 +105,8 @@
   let dragging = false;
 
   function bounds() {
-    const w = fab.offsetWidth || 82,
-      h = fab.offsetHeight || 108;
+    const w = (fab.offsetWidth || 82) * FAB_SCALE,
+      h = (fab.offsetHeight || 108) * FAB_SCALE;
     const vw = window.innerWidth,
       vh = window.innerHeight;
     const nav = document.getElementById("hanaNav");
@@ -113,6 +121,9 @@
     return { w: w, h: h, vw: vw, vh: vh, minTop: minTop, maxTop: maxTop };
   }
   function put(left, top) {
+    /* left/top = posisi tampilan (visual). Tombol diskalakan dari tengahnya, jadi kotak layout digeser sebesar selisihnya */
+    left -= ((fab.offsetWidth || 82) * (1 - FAB_SCALE)) / 2;
+    top -= ((fab.offsetHeight || 108) * (1 - FAB_SCALE)) / 2;
     fab.style.setProperty("left", Math.round(left) + "px", "important");
     fab.style.setProperty("top", Math.round(top) + "px", "important");
     fab.style.setProperty("right", "auto", "important");
@@ -279,7 +290,7 @@
     true
   );
 
-  /* klik 3x di tempat buku tadi berada (selagi buku hilang) = buku muncul lagi.
+  /* klik 3x (selagi buku hilang) = buku muncul lagi (v2.1: di mana saja; lihat TRIPLE_DI_MANA_SAJA).
      Hanya "mendengarkan": ketukan tetap diteruskan ke layar di bawahnya. */
   const zt = { n: 0, t: 0 };
   let pd = null;
@@ -292,11 +303,20 @@
       y <= r.bottom + ZONE_PAD
     );
   }
+  /* ketukan yang TIDAK dihitung untuk klik 3x: pada tombol / link / kolom isian / area tulis, atau saat halaman catatan terbuka */
+  function blockedTap(t) {
+    if (document.body.classList.contains("bn-lock") || document.querySelector(".bn-page.open")) return true;
+    const el = t && t.closest ? t : t && t.parentElement;
+    if (!el || !el.closest) return false;
+    return !!el.closest(
+      'button,a,input,textarea,select,label,summary,[role="button"],[contenteditable="true"],[contenteditable=""],[data-open],[data-go],[data-tab],[onclick]'
+    );
+  }
   window.addEventListener(
     "pointerdown",
     function (e) {
       pd = isAway()
-        ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() }
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), tg: e.target }
         : null;
     },
     true
@@ -314,7 +334,12 @@
         return;
       }
       if (now < hideGuard) return;
-      if (!inZone(e.clientX, e.clientY)) {
+      if (TRIPLE_DI_MANA_SAJA) {
+        if (blockedTap(p.tg) || blockedTap(e.target)) {
+          zt.n = 0;
+          return;
+        }
+      } else if (!inZone(e.clientX, e.clientY)) {
         zt.n = 0;
         return;
       }
