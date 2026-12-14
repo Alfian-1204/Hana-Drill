@@ -158,3 +158,6 @@ window.syncThemeColor=syncThemeColor;
 })();
 
 renderHome();
+
+/* muat editor materi (judul, tabel, format teks) */
+(function(){const s=document.createElement("script");s.src="materi-editor.js?v=1";document.body.appendChild(s)})();
