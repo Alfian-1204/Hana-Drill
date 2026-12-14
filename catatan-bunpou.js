@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v2.6)
+/* Hana Drill — catatan-bunpou.js (v2.7)
    Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API).
    Dibuka lewat tombol melayang di beranda (#bunpouFab).
    Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}.
@@ -20,7 +20,17 @@
          (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa).
          (7) Batas karakter 3000 -> 7000.
          Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar).
-         Aturan kuota Hana / model Gemini / prompt TIDAK diubah. */
+         Aturan kuota Hana / model Gemini / prompt TIDAK diubah.
+   v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah):
+         (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi.
+             (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur)
+         (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi.
+         (3) Placeholder isi kertas diperpendek.
+         (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama).
+         (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi).
+         (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab).
+         (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah).
+         (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. */
 (function(){
 'use strict';
 
@@ -48,7 +58,9 @@ const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-la
    false = tombol melayang membuka daftar catatan dulu, lalu tekan "Buat Catatan" */
 const FAB_LANGSUNG_EDITOR=true;
 
-const MAX_CHARS=7000;
+/* Batas karakter untuk SEMUA kertas dalam satu catatan (bukan per kertas) */
+const MAX_CHARS=10000;
+const LIMIT_MSG='Batas '+MAX_CHARS+' karakter untuk semua kertas tercapai 🌸';
 /* 🖼️ Gambar di kertas: jumlah maksimal per kertas, sisi terpanjang (px) dan kualitas JPEG setelah dikecilkan otomatis */
 const MAX_IMGS=5;
 const IMG_MAX_PX=800;
@@ -60,6 +72,8 @@ const LN=44;
 const MAX_PAGES=60;
 const FLIP_MS=520;
 const MIN_MS=460;                       /* lama animasi minimize / maximize (ms) */
+const TAB_SPACES=6;                     /* lebar satu "Tab" (jumlah spasi) */
+const HIST_MAX=80;                      /* jumlah langkah Undo yang diingat per kertas */
 const DRAFT_KEY='hana_bunpou_draft_v1'; /* draf kertas per akun, disimpan di HP */
 const DB_URL='https://hana-drill-default-rtdb.asia-southeast1.firebasedatabase.app';
 const AUTH_KEY='hana_auth_v7';
@@ -108,8 +122,8 @@ const VM={
  salah:{cls:'bad',emo:'📝',t:'Masih perlu diperbaiki'},
  bukan_bunpou:{cls:'none',emo:'📖',t:'Ini bukan catatan bunpou'}
 };
-const PH_FIRST='Tulis bunpou-mu di sini… pola kalimat, contoh kalimat Jepang, artinya, dan penjelasanmu.';
-const PH_NEXT='Kertas baru… tulis bunpou-mu di sini.';
+const PH_FIRST='Tulis bunpou atau catatan Jepang lainnya…';
+const PH_NEXT='Lanjutkan catatanmu di sini…';
 
 /* ---------- util ---------- */
 function getAuth(){
@@ -542,6 +556,9 @@ function parseEditor(root){
 let tickT=null,page=null,notes=[],loadedFor='',cur=null,view='list',dirty=false,busy=false,toastT=null,keyFrom='list',keyNote='';
 let pg=0,flip=null,gest=null,noClickUntil=0,lastH=0;
 let minimized=false,minFor='',minimizing=false,draftT=null,selT=0;
+/* v2.7: undo/redo per kertas + pindah kertas otomatis */
+let H={},histT=0,histSec=-1,hpool=new Map();
+let composing=false,autoT=0,autoBlock=0;
 const flt={sort:'new',range:'all',from:'',to:''};
 const st={loading:false,loadErr:'',checking:false,idx:-1,err:'',needKey:false};
 const SECTIONS=['bnListV','bnEditV','bnKeyV','bnBoot'];
@@ -627,8 +644,13 @@ function build(){
  $('bnStage').addEventListener('input',onEditInput);
  $('bnStage').addEventListener('beforeinput',onBeforeInput);
  $('bnStage').addEventListener('paste',onEditPaste);
- /* klik di area edit: Ubah, Coba Lagi, bohlam petunjuk, stabilo, gambar */
+ $('bnStage').addEventListener('keydown',onEditKey);
+ $('bnStage').addEventListener('compositionstart',()=>{composing=true});
+ $('bnStage').addEventListener('compositionend',()=>{composing=false});
+ /* klik di area edit: Ubah, Coba Lagi, bohlam petunjuk, stabilo, gambar, undo/redo/tab */
  $('bnEditV').addEventListener('click',onEditClick);
+ /* tombol undo/redo/tab: jaga supaya keyboard & kursor tidak hilang saat ditekan */
+ $('bnEditV').addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.bn-qt'))e.preventDefault()});
  /* bar format + sisip gambar + gambar membesar */
  const fm=$('bnFmt');
  fm.addEventListener('mousedown',e=>{e.preventDefault()});   /* jaga supaya blok tulisan & keyboard tidak hilang saat bar ditekan */
@@ -696,16 +718,26 @@ function onEditInput(e){
  if(t&&t.matches&&t.matches('input.bn-title')){cur.title=t.value;dirty=true;queueDraft();return}
  const ed=t&&t.closest&&t.closest('.bn-body');
  if(!ed)return;
- syncSec(ed);
+ const it=e.inputType||'';
+ /* ketikan biasa digabung jadi satu langkah undo; format, tempel, gambar, geser = satu langkah sendiri */
+ syncSec(ed,!it||/^(format|insertFromPaste|insertFromDrop|insertReplacementText|deleteByCut|history)/.test(it));
+ if(/^insert/.test(it))scheduleAuto();
 }
+/* karakter yang sudah terpakai di SEMUA kertas */
+const trimLen=s=>String((s&&s.text)||'').replace(/\s+$/,'').length;
+const usedChars=()=>cur?cur.sections.reduce((a,s)=>a+trimLen(s),0):0;
+const otherChars=i=>cur?cur.sections.reduce((a,s,j)=>a+(j===i?0:trimLen(s)),0):0;
 /* salin isi editor ke model catatan (teks polos + rentang format + gambar) */
-function syncSec(ed){
- const s=cur&&cur.sections[+ed.dataset.s];if(!s)return;
+function syncSec(ed,discrete){
+ const i=+ed.dataset.s;
+ const s=cur&&cur.sections[i];if(!s)return;
+ if(!H[i])H[i]={st:[snapOf(s)],p:0};                       /* kondisi sebelum perubahan pertama = titik awal undo */
+ if(discrete&&histT){clearTimeout(histT);histT=0;histCommit(histSec)}
  let m=parseEditor(ed);
- if(m.text.replace(/\s+$/,'').length>MAX_CHARS){
-  /* melebihi batas karakter: batalkan ketikan terakhir */
+ if(otherChars(i)+m.text.replace(/\s+$/,'').length>MAX_CHARS){
+  /* melebihi batas karakter (total semua kertas): batalkan ketikan terakhir */
   try{document.execCommand('undo')}catch(_){}
-  toast('Batas '+MAX_CHARS+' karakter per kertas tercapai 🌸');
+  toast(LIMIT_MSG);
   m=parseEditor(ed);
  }
  s.text=m.text;s.fmt=m.fmt;s.imgs=m.imgs;
@@ -713,14 +745,17 @@ function syncSec(ed){
  ed.classList.toggle('empty',!String(m.text).trim()&&!m.imgs.length);
  sizeEd(ed);updateCount();
  renderPager();
+ clearTimeout(histT);histSec=i;
+ if(discrete){histT=0;histCommit(i)}
+ else histT=setTimeout(()=>{histT=0;histCommit(i)},500);
+ updateQt();
 }
 function onBeforeInput(e){
  const ed=e.target.closest&&e.target.closest('.bn-body');
  if(!ed||!cur)return;
  const it=e.inputType||'';
  if(it.indexOf('insert')!==0||it==='insertCompositionText')return;
- const s=cur.sections[+ed.dataset.s];if(!s)return;
- if(String(s.text||'').replace(/\s+$/,'').length>=MAX_CHARS){e.preventDefault();toast('Batas '+MAX_CHARS+' karakter per kertas tercapai 🌸')}
+ if(usedChars()>=MAX_CHARS){e.preventDefault();toast(LIMIT_MSG)}
 }
 /* tempel selalu sebagai teks polos (format dari aplikasi lain dibuang) */
 function onEditPaste(e){
@@ -730,10 +765,17 @@ function onEditPaste(e){
  let t='';
  try{t=(e.clipboardData||window.clipboardData).getData('text/plain')||''}catch(_){}
  t=String(t).replace(/\r\n?/g,'\n');
- const s=cur.sections[+ed.dataset.s];
- const room=MAX_CHARS-String((s&&s.text)||'').replace(/\s+$/,'').length;
- if(t.length>room){t=t.slice(0,Math.max(0,room));toast('Batas '+MAX_CHARS+' karakter per kertas tercapai 🌸')}
+ const room=MAX_CHARS-usedChars();
+ if(t.length>room){t=t.slice(0,Math.max(0,room));toast(LIMIT_MSG)}
  if(t){try{document.execCommand('insertText',false,t)}catch(_){}}
+}
+/* tombol Tab di keyboard fisik */
+function onEditKey(e){
+ if(e.key!=='Tab'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+ const ed=e.target.closest&&e.target.closest('.bn-body');
+ if(!ed)return;
+ e.preventDefault();
+ doTab();
 }
 function onEditClick(e){
  if(Date.now()<noClickUntil)return;
@@ -741,6 +783,9 @@ function onEditClick(e){
  if(b){
   const a=b.dataset.act;
   if(a==='help')showHint();
+  else if(a==='undo')histStep(-1);
+  else if(a==='redo')histStep(1);
+  else if(a==='tab')doTab();
   else if(a==='editSec'){
    const s=cur&&cur.sections[+b.dataset.s];
    if(s){s.editing=true;s.orig=s.text;renderPage();
@@ -748,7 +793,7 @@ function onEditClick(e){
   }else if(a==='recheck'){if(cur&&cur.id){if(dirty)saveCurrent(true);else runReviews()}}
   else if(a==='delImg'){
    const fig=b.closest('.bn-fig'),ed=edEl();
-   if(fig&&ed){fig.remove();syncSec(ed);updateFmt()}
+   if(fig&&ed){fig.remove();syncSec(ed,true);updateFmt()}
   }
   return;
  }
@@ -785,11 +830,14 @@ function sizeEd(ed){
  ed.style.minHeight=mn+'px';
 }
 function autosizeAll(){if(page)page.querySelectorAll('#bnLive .bn-body').forEach(sizeEd)}
+/* v2.7: badge hitungan karakter (total semua kertas) */
+const PEN_SVG='<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.4L16.5 4.3a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8z"/><path d="M14.5 6.3l3.2 3.2"/></svg>';
 function updateCount(){
  const c=$('bnCount');if(!c)return;
- const ed=edEl();
- const s=ed&&cur?cur.sections[+ed.dataset.s]:null;
- c.textContent=s?(String(s.text||'').replace(/\s+$/,'').length+' / '+MAX_CHARS):'';
+ const used=usedChars();
+ c.innerHTML='<i class="bar"></i>'+PEN_SVG+'<b class="n">'+used+'</b><span class="m">/ '+MAX_CHARS+'</span>';
+ c.style.setProperty('--p',Math.min(1,used/MAX_CHARS).toFixed(3));
+ c.classList.toggle('warn',used>=MAX_CHARS*0.9);
 }
 function toast(msg){
  const t=$('bnToast');if(!t)return;
@@ -807,6 +855,159 @@ function ask(emo,title,desc,okText,onOk,cancelText,danger){
  };
 }
 function closeConfirm(){const c=$('bnConfirm');if(c){c.classList.remove('open');c.innerHTML=''}}
+
+/* ---------- v2.7: UNDO / REDO (per kertas, tersimpan di memori selama catatan terbuka) ---------- */
+const intern=v=>{let r=hpool.get(v);if(r===undefined){hpool.set(v,v);r=v}return r};
+const snapOf=s=>({text:String(s.text||''),fmt:(s.fmt||[]).map(f=>Object.assign({},f)),imgs:(s.imgs||[]).map(m=>({at:m.at,src:intern(m.src)}))});
+function sameSnap(a,b){
+ if(a.text!==b.text||a.imgs.length!==b.imgs.length)return false;
+ if(JSON.stringify(a.fmt)!==JSON.stringify(b.fmt))return false;
+ for(let i=0;i<a.imgs.length;i++){if(a.imgs[i].at!==b.imgs[i].at||a.imgs[i].src!==b.imgs[i].src)return false}
+ return true;
+}
+function resetHist(){clearTimeout(histT);histT=0;histSec=-1;H={};hpool=new Map();updateQt()}
+function histCommit(i){
+ const s=cur&&cur.sections[i],h=H[i];
+ if(!s||!h)return;
+ const sn=snapOf(s);
+ if(sameSnap(sn,h.st[h.p]))return;
+ h.st.length=h.p+1;           /* langkah redo yang tersisa dibuang kalau ada perubahan baru */
+ h.st.push(sn);
+ if(h.st.length>HIST_MAX)h.st.shift();
+ h.p=h.st.length-1;
+ updateQt();
+}
+function updateQt(){
+ if(!page)return;
+ const ed=edEl();
+ const i=ed?+ed.dataset.s:-1,h=H[i];
+ const u=page.querySelector('.bn-qt [data-act="undo"]'),r=page.querySelector('.bn-qt [data-act="redo"]');
+ const pend=!!histT&&histSec===i;
+ if(u)u.disabled=!(pend||(h&&h.p>0));
+ if(r)r.disabled=!(h&&!pend&&h.p<h.st.length-1);
+}
+function applySnap(i,sn){
+ const s=cur&&cur.sections[i];if(!s)return;
+ s.text=sn.text;
+ s.fmt=sn.fmt.map(f=>Object.assign({},f));
+ s.imgs=sn.imgs.map(m=>({at:m.at,src:m.src}));
+ const ed=edEl();
+ if(ed&&+ed.dataset.s===i){
+  ed.innerHTML=richHTML(s,null,true,i);
+  ed.classList.toggle('empty',!String(s.text).trim()&&!s.imgs.length);
+  sizeEd(ed);focusEd(ed);
+ }
+ dirty=true;queueDraft();
+ updateCount();renderPager();updateQt();updateFmt();
+}
+function histStep(dir){
+ const ae=document.activeElement;
+ /* judul = kolom input biasa, pakai undo/redo bawaan browser */
+ if(ae&&ae.matches&&ae.matches('input.bn-title')){try{document.execCommand(dir<0?'undo':'redo')}catch(_){}return}
+ const ed=edEl();if(!ed||!cur||!ed.isContentEditable)return;
+ const i=+ed.dataset.s;
+ if(histT){clearTimeout(histT);histT=0;histCommit(histSec)}
+ const h=H[i];if(!h)return;
+ const np=h.p+dir;
+ if(np<0||np>=h.st.length)return;
+ h.p=np;
+ applySnap(i,h.st[np]);
+}
+
+/* ---------- v2.7: TAB (indentasi) ---------- */
+function doTab(){
+ const ed=edEl();
+ if(!ed||!ed.isContentEditable)return;
+ let x=selInEd();
+ if(!x){focusEd(ed);x=selInEd();if(!x)return}
+ if(!x.sel.isCollapsed){try{x.sel.collapseToStart()}catch(_){}}   /* tulisan yang diblok tidak boleh tertimpa */
+ try{document.execCommand('insertText',false,new Array(TAB_SPACES+1).join(' '))}catch(_){}
+}
+
+/* ---------- v2.7: KERTAS PENUH -> tulisan yang meluap otomatis pindah ke kertas berikutnya ---------- */
+function scheduleAuto(){
+ if(autoT||flip||st.checking||busy||!cur)return;
+ autoT=setTimeout(()=>{autoT=0;runAuto(0)},320);
+}
+function runAuto(tries){
+ const ed=edEl();
+ if(!ed||!cur||flip||st.checking||busy||minimizing||view!=='edit')return;
+ /* jangan potong kata yang sedang diketik lewat keyboard prediksi */
+ if(composing){if(tries<12)autoT=setTimeout(()=>{autoT=0;runAuto(tries+1)},300);return}
+ autoFlip(ed);
+}
+const pageFull=ed=>ed.offsetHeight>(parseFloat(ed.style.minHeight)||0)+2;
+function caretAtEnd(ed){
+ const sel=window.getSelection();
+ if(!sel||!sel.rangeCount||!sel.isCollapsed)return false;
+ const r=sel.getRangeAt(0);
+ if(!ed.contains(r.endContainer))return false;
+ try{
+  const t=document.createRange();t.selectNodeContents(ed);t.setStart(r.endContainer,r.endOffset);
+  return t.toString().replace(/[\s\u200b\ufeff]/g,'')==='';
+ }catch(_){return false}
+}
+/* cari huruf pertama yang jatuh di luar kertas (diukur dari posisi sebenarnya di layar) */
+function findSplit(ed){
+ const lim=ed.getBoundingClientRect().top+(parseFloat(ed.style.minHeight)||0);
+ const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,null);
+ const r=document.createRange();
+ let n;
+ while((n=w.nextNode())){
+  if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('figure'))continue;
+  const L=n.nodeValue.length;
+  for(let k=0;k<L;k++){
+   r.setStart(n,k);r.setEnd(n,k+1);
+   const rc=r.getClientRects()[0];
+   if(!rc||!rc.height)continue;
+   if(rc.top+rc.height/2>lim)return {n:n,k:k};
+  }
+ }
+ return null;
+}
+function autoFlip(ed){
+ if(Date.now()<autoBlock)return;
+ const i=+ed.dataset.s;
+ if(!cur||i!==cur.sections.length-1||cur.sections.length>=MAX_PAGES)return;   /* hanya kertas paling akhir */
+ sizeEd(ed);
+ if(!pageFull(ed)||!caretAtEnd(ed))return;
+ const s=cur.sections[i];
+ const restore=()=>{
+  autoBlock=Date.now()+1500;
+  ed.innerHTML=richHTML(s,null,true,i);
+  sizeEd(ed);focusEd(ed);
+ };
+ const sp=findSplit(ed);
+ if(!sp){autoBlock=Date.now()+1500;return}
+ let n=sp.n,k=sp.k;
+ const v=n.nodeValue;
+ /* jangan memotong kata di tengah (kecuali kata sangat panjang / tulisan Jepang tanpa spasi) */
+ if(k>0&&!/\s/.test(v[k-1])&&!/\s/.test(v[k])){
+  let j=k;while(j>0&&!/\s/.test(v[j-1]))j--;
+  if(j>0&&k-j<=24)k=j;
+ }
+ let a,b;
+ try{
+  const rg=document.createRange();
+  rg.setStart(n,k);rg.setEnd(ed,ed.childNodes.length);
+  const box=document.createElement('div');
+  box.appendChild(rg.extractContents());
+  a=parseEditor(ed);b=parseEditor(box);
+ }catch(_){restore();return}
+ const hText=a.text.replace(/\s+$/,'');
+ const lead=(b.text.match(/^\s*/)||[''])[0].length;
+ const tText=b.text.slice(lead);
+ const tFmt=b.fmt.map(f=>Object.assign({},f,{s:Math.max(0,f.s-lead),e:f.e-lead})).filter(f=>f.e>f.s);
+ const tImgs=b.imgs.map(m=>({at:Math.max(0,m.at-lead),src:m.src}));
+ if(!hText.trim()||(!tText.trim()&&!tImgs.length)){restore();return}
+ s.text=hText;s.fmt=cleanFmt(a.fmt,hText.length);s.imgs=cleanImgs(a.imgs,hText.length);
+ cur.sections.push({text:tText,review:null,fmt:cleanFmt(tFmt,tText.length),imgs:cleanImgs(tImgs,tText.length)});
+ clearTimeout(histT);histT=0;delete H[i];     /* riwayat undo kertas ini diulang karena isinya dibagi dua */
+ dirty=true;queueDraft();
+ const sc=ed.closest('.bn-psc');if(sc)sc.scrollTop=0;
+ if(beginFlip('next')){flip.focus=true;endFlip(true)}
+ else renderPage();
+}
 
 /* ---------- v2.6: bar format (tebal, miring, coret, warna, gambar) ---------- */
 function selInEd(){
@@ -835,6 +1036,40 @@ function updateFmt(){
  const k=paletRgb().indexOf(cv);
  page.querySelectorAll('#bnFmt .bn-fc').forEach(b=>{const c=+b.dataset.c;b.classList.toggle('on',c>=0?c===k:k<0)});
 }
+/* v2.7: hapus warna dari tulisan yang diblok (tanpa bergantung pada nilai warna bawaan) */
+const colored=el=>!!(el&&el.nodeType===1&&(el.tagName==='FONT'||el.tagName==='SPAN')&&(el.getAttribute('color')||(el.style&&el.style.color)));
+function colorAnc(n,ed){
+ for(let p=n.parentNode;p&&p!==ed;p=p.parentNode){if(colored(p))return p}
+ return null;
+}
+/* keluarkan satu node teks dari pembungkus warna (pembungkus dipecah jadi bagian sebelum & sesudahnya) */
+function isolate(anc,node){
+ const ra=document.createRange();ra.setStart(node,node.nodeValue.length);ra.setEnd(anc,anc.childNodes.length);
+ const rb=document.createRange();rb.setStart(anc,0);rb.setEnd(node,0);
+ const after=ra.extractContents(),before=rb.extractContents();
+ const pre=anc.cloneNode(false),post=anc.cloneNode(false);
+ pre.appendChild(before);post.appendChild(after);
+ const p=anc.parentNode;
+ if(pre.textContent)p.insertBefore(pre,anc);
+ if(post.textContent)p.insertBefore(post,anc.nextSibling);
+ while(anc.firstChild)p.insertBefore(anc.firstChild,anc);
+ p.removeChild(anc);
+}
+function clearColor(ed){
+ /* 1) tandai tulisan yang diblok dengan warna penanda supaya browser memisahkannya dari tulisan lain */
+ try{document.execCommand('foreColor',false,'#010203')}catch(_){return}
+ const hit=[].slice.call(ed.querySelectorAll('font,span')).filter(el=>colorNorm(el.getAttribute('color')||(el.style&&el.style.color)||'')==='rgb(1, 2, 3)');
+ const texts=[];
+ hit.forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);let n;while((n=w.nextNode()))texts.push(n)});
+ /* 2) keluarkan tulisan itu dari SEMUA pembungkus warna (penanda maupun warna lama) */
+ texts.forEach(n=>{let a,g=0;while(g++<8&&(a=colorAnc(n,ed)))isolate(a,n)});
+ if(!texts.length)return;
+ try{
+  const f=texts[0],l=texts[texts.length-1],r=document.createRange(),sel=window.getSelection();
+  r.setStart(f,0);r.setEnd(l,l.nodeValue.length);
+  sel.removeAllRanges();sel.addRange(r);
+ }catch(_){}
+}
 function onFmtClick(e){
  const b=e.target.closest('[data-f]');if(!b)return;
  const x=selInEd();if(!x)return;
@@ -846,10 +1081,11 @@ function onFmtClick(e){
   else if(f==='strike')document.execCommand('strikeThrough');
   else if(f==='color'){
    const c=+b.dataset.c;
-   document.execCommand('foreColor',false,c>=0?PALET[c]:getComputedStyle(x.ed).color);
+   if(c>=0)document.execCommand('foreColor',false,PALET[c]);
+   else clearColor(x.ed);
   }else if(f==='image'){startImgInsert(x);return}
  }catch(_){}
- syncSec(x.ed);
+ syncSec(x.ed,true);
  updateFmt();
 }
 /* ---------- v2.6: sisipkan gambar di bawah baris yang diblok ---------- */
@@ -901,12 +1137,13 @@ async function onPickImg(e){
   const holder=document.createElement('div');
   holder.innerHTML=figHTML({src:src},true);
   const fig=holder.firstChild;
+  fig.classList.add('bn-sel');   /* gambar baru langsung terpilih supaya bisa diatur; ketuk di luar = terkunci */
   const blk=ed.querySelector('[data-ins]');
   if(blk){blk.removeAttribute('data-ins');blk.parentNode.insertBefore(fig,blk.nextSibling)}
   else ed.appendChild(fig);
   if(!fig.nextElementSibling){const d=document.createElement('div');d.innerHTML='<br>';ed.appendChild(d)}
   try{window.getSelection().removeAllRanges()}catch(_){}
-  syncSec(ed);
+  syncSec(ed,true);
   updateFmt();
   try{fig.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}
  }catch(_){clear();toast('Gambar tidak bisa dimuat. Coba gambar lain 🌸')}
@@ -1084,6 +1321,7 @@ function startOrResume(){
  pg=Math.max(0,Math.min(+d.pg||0,cur.sections.length-1));
  dirty=!!d.dirty;
  st.err='';st.checking=false;st.idx=-1;st.needKey=false;
+ resetHist();
  showEdit();
  focusPaper(MIN_MS+140);
 }
@@ -1164,6 +1402,7 @@ function closePage(fromHw){
  document.body.classList.remove('bn-lock');
  abortFlip();thinkHide();
  cur=null;dirty=false;pg=0;
+ resetHist();
  if(!fromHw)popBn();
 }
 function goBack(fromHw){
@@ -1365,6 +1604,7 @@ function renderBar(){
 function showList(){
  abortFlip();clearDraft();closeLight();
  view='list';cur=null;dirty=false;pg=0;
+ resetHist();
  showOnly('bnListV');
  if(page)page.classList.remove('bn-fmt-on');
  renderShelf();renderHead();renderBar();
@@ -1381,6 +1621,7 @@ function startNew(){
  clearDraft();
  cur={id:null,title:'',body:'',createdAt:0,sections:[{text:'',review:null}]};
  pg=0;dirty=false;st.err='';st.checking=false;st.idx=-1;st.needKey=false;
+ resetHist();
  showEdit();
  try{const ed=edEl();if(ed)focusEd(ed)}catch(_){}
 }
@@ -1388,6 +1629,7 @@ function openNote(id){
  const n=notes.find(x=>x.id===id);if(!n)return;
  cur=cloneNote(n);
  pg=0;dirty=false;st.err='';st.checking=false;st.idx=-1;st.needKey=false;
+ resetHist();
  showEdit();
 }
 
@@ -1404,13 +1646,21 @@ function renderPage(){
  live.style.transition='';live.style.transform='';
  live.innerHTML=pageHTML(pg,true);
  renderNote();
- autosizeAll();updateCount();renderPager();updateFmt();
+ autosizeAll();updateCount();renderPager();updateFmt();updateQt();
 }
+/* v2.7: alat cepat di pojok kiri bawah kertas (Undo, Redo, Tab) */
+const QI=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const QT_HTML='<div class="bn-qt" role="toolbar" aria-label="Alat cepat">'+
+ '<button type="button" data-act="undo" aria-label="Urungkan" disabled>'+QI('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')+'</button>'+
+ '<button type="button" data-act="redo" aria-label="Ulangi" disabled>'+QI('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>')+'</button>'+
+ '<button type="button" data-act="tab" aria-label="Tab (indentasi)">'+QI('<path d="M3 12h13M12 7l5 5-5 5M21 5v14"/>')+'</button>'+
+'</div>';
 /* isi satu kertas. live=true: bisa diketik. live=false: salinan statis (untuk animasi balik halaman) */
 function pageHTML(i,live){
  const s=cur.sections[i];
  if(!s)return '<div class="bn-paper"></div>';
  const ph=i===0?PH_FIRST:PH_NEXT;
+ const editable=live&&!(s.review&&!s.editing);
  let h='<div class="bn-paper"><div class="bn-psc">';
  h+='<div class="bn-date"><i class="fa-regular fa-calendar"></i><span>'+esc(fmtLong(cur.createdAt))+'</span><button type="button" class="bn-help" data-act="help" aria-label="Petunjuk dari Hana">'+
   '<svg viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
@@ -1432,7 +1682,7 @@ function pageHTML(i,live){
  }else{
   h+='<div class="bn-text">'+(String(s.text).trim()?richHTML(s,null,false,i):'<span class="ph">'+esc(ph)+'</span>')+'</div>';
  }
- h+='</div>'+(live?'<div class="bn-count" id="bnCount"></div>':'')+'</div>';
+ h+='</div>'+(live?'<div class="bn-count" id="bnCount"></div>':'')+(editable?QT_HTML:'')+'</div>';
  return h;
 }
 function renderNote(){
@@ -1454,7 +1704,7 @@ function renderPager(){
 function showHint(){
  const c=$('bnConfirm');if(!c)return;
  c.innerHTML='<div class="bn-cbox"><div class="e">🪄</div><h3>Hana siap mengoreksi</h3>'+
-  '<p style="margin-bottom:12px">Tulis dulu di kertas, lalu tekan Periksa. Hana menandai bagian yang salah dengan stabilo langsung di kertasmu. Mau menulis lagi? Geser kertas ke kiri untuk kertas baru, geser ke kanan untuk kembali. Blok tulisan untuk membuka editor: tebal, miring, coret, warna, atau sisipkan gambar di bawahnya (gambar tidak dibaca Hana).</p>'+
+  '<p style="margin-bottom:12px">Tulis dulu di kertas, lalu tekan Periksa. Hana menandai bagian yang salah dengan stabilo langsung di kertasmu. Kertas penuh? Tulisan otomatis lanjut ke kertas berikutnya, atau geser kertas ke kiri untuk kertas baru dan ke kanan untuk kembali. Blok tulisan untuk membuka editor: tebal, miring, coret, warna, atau sisipkan gambar di bawahnya (gambar tidak dibaca Hana). Gambar dan coretan otomatis terkunci: ketuk sekali untuk mengaturnya, ketuk di luar untuk mengunci lagi. Di pojok kiri bawah kertas ada Undo, Redo, dan Tab.</p>'+
   '<div class="tags"><span>Partikel</span><span>Bentuk kata</span><span>Urutan kata</span><span>Terjemahan</span><span>Penjelasan aturan</span></div>'+
   '<button type="button" class="bn-btn" data-c="no" style="width:100%;min-height:46px">Mengerti</button></div>';
  c.classList.add('open');
@@ -1572,7 +1822,7 @@ function beginFlip(dir){
  stage.appendChild(cast);stage.appendChild(leaf);
  if(dir==='next'){const p=leaf.querySelector('.front .bn-psc');if(p)p.scrollTop=top0}
  else{const p=live.querySelector('.bn-psc');if(p)p.scrollTop=top0}
- flip={dir:dir,from:from,to:to,created:created,leaf:leaf,cast:cast,fsh:leaf.querySelector('.front .sh'),bsh:leaf.querySelector('.back .sh'),p:dir==='next'?0:1,settling:false,done:false,tm:0};
+ flip={dir:dir,from:from,to:to,created:created,leaf:leaf,cast:cast,fsh:leaf.querySelector('.front .sh'),bsh:leaf.querySelector('.back .sh'),p:dir==='next'?0:1,settling:false,done:false,tm:0,focus:false};
  setP(flip.p);
  return true;
 }
@@ -1605,7 +1855,10 @@ function endFlip(commit){
   if(commit)pg=f.to;
   else if(f.created)cur.sections.pop();
   renderPage();
-  if(commit&&f.created){try{const ed=edEl();if(ed)focusEd(ed)}catch(_){}}
+  /* kertas baru (digeser / otomatis karena penuh): kursor langsung di akhir tulisan */
+  if(commit&&(f.created||f.focus)){
+   try{const ed=edEl();if(ed){focusEd(ed);if(f.focus)scheduleAuto()}}catch(_){}
+  }
  };
  f.leaf.addEventListener('transitionend',ev=>{if(ev.target===f.leaf&&ev.propertyName==='transform')fin()});
  f.tm=setTimeout(fin,ms+140);
@@ -1658,6 +1911,7 @@ async function saveCurrent(check,skipWarn){
  try{await fb(notePath(a.key,id),'PUT',dbNote(n))}
  catch(_){busy=false;renderBar();toast('Gagal menyimpan. Cek koneksi internetmu.');return}
  cur=cloneNote(n);
+ resetHist();
  if(curBlank){cur.sections.push({text:'',review:null});pg=cur.sections.length-1}
  else pg=Math.max(0,Math.min(np,cur.sections.length-1));
  upsert(n);loadedFor=a.key;
@@ -1778,64 +2032,4 @@ function renderKeyView(){
    '<p>Hana memeriksa catatan lewat Google Gemini. Pasang key sekali saja, lalu semua akun otomatis bisa memakai fitur koreksi.</p>'+
    '<span class="bn-kv-st '+(has?'ok':'')+'"><i></i>'+(has?'Key sudah terpasang':'Key belum dipasang')+'</span>'+
   '</div>'+
-  (keyNote?'<div class="bn-notice err">⚠️ '+esc(keyNote)+'</div>':'')+
-  '<ol class="bn-kv-steps">'+
-   '<li><span class="n">1</span><div><b>Buka Google AI Studio</b><small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></small></div></li>'+
-   '<li><span class="n">2</span><div><b>Buat API key</b><small>Tekan “Create API key”, lalu salin hasilnya.</small></div></li>'+
-   '<li><span class="n">3</span><div><b>Tempel di bawah</b><small>Tekan Simpan. Key dipakai semua akun.</small></div></li>'+
-  '</ol>'+
-  '<div class="bn-kv-card">'+
-   '<label for="bnKeyIn">'+(has?'GANTI API KEY':'API KEY GEMINI')+'</label>'+
-   '<div class="bn-kv-in"><input id="bnKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(has?'Tempel key baru untuk mengganti…':'Tempel API key di sini…')+'">'+
-    '<button type="button" data-act="eye" aria-label="Tampilkan key"><i class="fa-regular fa-eye"></i></button>'+
-    '<button type="button" data-act="paste" aria-label="Tempel dari clipboard"><i class="fa-regular fa-clipboard"></i></button></div>'+
-   '<button type="button" class="bn-btn" data-act="saveKey"><i class="fa-solid fa-floppy-disk"></i> Simpan Key</button>'+
-   (has?'<button type="button" class="bn-linkbtn" data-act="delKey">Hapus key untuk semua akun</button>':'')+
-  '</div>'+
-  '<p class="bn-kv-note">🔒 Halaman ini hanya muncul untuk akun Alfian. Key disimpan di Firebase, tidak ditulis di kode GitHub.</p>'+
- '</div>';
-}
-function onKeyViewClick(e){
- const b=e.target.closest('[data-act]');if(!b)return;
- const a=b.dataset.act;
- const inp=$('bnKeyIn');
- if(a==='eye'&&inp){
-  const show=inp.type==='password';
-  inp.type=show?'text':'password';
-  b.innerHTML=show?'<i class="fa-regular fa-eye-slash"></i>':'<i class="fa-regular fa-eye"></i>';
- }else if(a==='paste'&&inp){
-  if(navigator.clipboard&&navigator.clipboard.readText){
-   navigator.clipboard.readText().then(t=>{inp.value=(t||'').trim();inp.focus()}).catch(()=>toast('Tidak bisa membaca clipboard. Tempel manual ya'));
-  }else toast('Tempel manual ya (tekan lama di kolom)');
- }else if(a==='saveKey'){
-  const v=((inp||{}).value||'').trim();
-  if(v.length<20||/\s/.test(v)){toast('Key kelihatannya belum benar. Tempel ulang ya');return}
-  b.disabled=true;
-  const adm=isAdmin();
-  const doSave=adm?saveSharedKey(v):Promise.resolve().then(()=>{setMyKey(v);if(getMyKey()!==v)throw new Error('simpan')});
-  doSave.then(()=>{
-   keyNote='';st.needKey=false;st.err='';
-   toast(adm?'API key tersimpan untuk semua akun ✓':'Key pribadi tersimpan ✓');
-   if(keyFrom==='edit'&&cur){showEdit();if(cur.id)runReviews()}
-   else renderKeyView();
-  }).catch(()=>{b.disabled=false;toast(adm?'Gagal menyimpan key. Cek koneksi dan aturan Firebase (hanaConfig).':'Gagal menyimpan key di HP ini.')});
- }else if(a==='delKey'){
-  if(isAdmin()){
-   removeSharedKey().then(()=>{keyNote='';renderKeyView();toast('API key dihapus untuk semua akun')}).catch(()=>toast('Gagal menghapus key.'));
-  }else{
-   delMyKey();renderKeyView();toast('Key pribadi dihapus. Memakai key bersama');
-  }
- }
-}
-
-/* ---------- tombol buku mengikuti status draf + simpan draf saat aplikasi ditinggal ---------- */
-syncFab();setTimeout(syncFab,600);setTimeout(syncFab,2000);setInterval(syncFab,2500);
-const keepDraft=()=>{if(isOpen()&&view==='edit'&&cur&&dirty){clearTimeout(draftT);putDraft()}};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')keepDraft()});
-window.addEventListener('pagehide',keepDraft);
-
-/* ---------- pasang tombol melayang ---------- */
-document.addEventListener('click',e=>{
- if(e.target.closest&&e.target.closest('#bunpouFab'))openPage();
-});
-})();
+  (keyNote?'<div class="bn-notice err">⚠️ '+esc(keyNote)+'</div>':'')
