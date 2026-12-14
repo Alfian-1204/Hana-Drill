@@ -1309,6 +1309,30 @@ body.night .bubble {
 .lesson:nth-child(4) {
   --c: #f2a24b;
 }
+.lesson[data-lesson="5"] {
+  --c: #4ea8de;
+}
+.lesson[data-lesson="6"] {
+  --c: #e8645f;
+}
+.lesson[data-lesson="7"] {
+  --c: #8cc152;
+}
+.lesson[data-lesson="8"] {
+  --c: #2fb5b0;
+}
+.lesson[data-lesson="9"] {
+  --c: #c76fd6;
+}
+.lesson[data-lesson="10"] {
+  --c: #e7c04a;
+}
+.lesson[data-lesson="11"] {
+  --c: #6f86e8;
+}
+.lesson[data-lesson="12"] {
+  --c: #ee8aa0;
+}
 .lesson:hover {
   transform: translateY(-5px) rotate(-0.5deg);
   border-color: var(--c);
@@ -1338,6 +1362,30 @@ body.night .bubble {
 }
 .lesson:nth-child(4) .lico {
   animation-delay: -3.6s;
+}
+.lesson[data-lesson="5"] .lico {
+  animation-delay: -1.2s;
+}
+.lesson[data-lesson="6"] .lico {
+  animation-delay: -2.4s;
+}
+.lesson[data-lesson="7"] .lico {
+  animation-delay: -3.6s;
+}
+.lesson[data-lesson="8"] .lico {
+  animation-delay: -1.2s;
+}
+.lesson[data-lesson="9"] .lico {
+  animation-delay: -2.4s;
+}
+.lesson[data-lesson="10"] .lico {
+  animation-delay: -3.6s;
+}
+.lesson[data-lesson="11"] .lico {
+  animation-delay: -1.2s;
+}
+.lesson[data-lesson="12"] .lico {
+  animation-delay: -2.4s;
 }
 .lnum {
   background: var(--c);
@@ -1420,6 +1468,30 @@ body.night .bubble {
 }
 .screen.active .lesson:nth-child(4) {
   animation-delay: 0.3s;
+}
+.screen.active .lesson[data-lesson="5"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="6"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="7"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="8"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="9"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="10"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="11"] {
+  animation-delay: 0.4s;
+}
+.screen.active .lesson[data-lesson="12"] {
+  animation-delay: 0.4s;
 }
 .backline {
   gap: 12px;
@@ -2490,6 +2562,30 @@ body.night .blank.filled {
 }
 .pn.l4 {
   --c: #f2a24b;
+}
+.pn.l5 {
+  --c: #4ea8de;
+}
+.pn.l6 {
+  --c: #e8645f;
+}
+.pn.l7 {
+  --c: #8cc152;
+}
+.pn.l8 {
+  --c: #2fb5b0;
+}
+.pn.l9 {
+  --c: #c76fd6;
+}
+.pn.l10 {
+  --c: #e7c04a;
+}
+.pn.l11 {
+  --c: #6f86e8;
+}
+.pn.l12 {
+  --c: #ee8aa0;
 }
 .pn.on {
   background: linear-gradient(
@@ -6558,7 +6654,15 @@ body.theme-mono.night .lesson .open {
 body.theme-mono .pn.l1,
 body.theme-mono .pn.l2,
 body.theme-mono .pn.l3,
-body.theme-mono .pn.l4 {
+body.theme-mono .pn.l4,
+body.theme-mono .pn.l5,
+body.theme-mono .pn.l6,
+body.theme-mono .pn.l7,
+body.theme-mono .pn.l8,
+body.theme-mono .pn.l9,
+body.theme-mono .pn.l10,
+body.theme-mono .pn.l11,
+body.theme-mono .pn.l12 {
   --c: #475569;
 }
 body.theme-mono .pn.on {
