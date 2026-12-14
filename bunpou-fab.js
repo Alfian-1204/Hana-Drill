@@ -1,4 +1,4 @@
-/* Hana Drill — bunpou-fab.js (v1.6)
+/* Hana Drill — bunpou-fab.js (v1.7)
    Membuat tombol buku "Catatan Bunpou" (#bunpouFab) bisa digeser bebas.
    - Default: menempel di sisi KANAN layar.
    - Geser (drag) ke mana saja; saat dilepas otomatis menempel ke sisi kiri/kanan terdekat (jadi bisa di atas-kiri, atas-kanan, bawah-kiri, bawah-kanan, atau di tengah sisi).
@@ -9,7 +9,9 @@
          - klik 1x = buka buku
          - klik 2x di halaman selain Beranda = buku hilang & pindah ke Beranda (muncul lagi saat kembali ke Beranda)
          - klik 2x di Beranda = buku hilang sebentar (sekitar 1 detik) lalu muncul lagi
-         - klik 3x di tempat buku tadi berada (saat buku sedang hilang) = buku muncul lagi di halaman itu */
+         - klik 3x di tempat buku tadi berada (saat buku sedang hilang) = buku muncul lagi di halaman itu
+   v1.7: (1) klik 3x hanya MEMUNCULKAN buku, tidak ikut membuka catatan (ketukan ke-3 yang 'jatuh' ke tombol setelah buku muncul sekarang diabaikan). Membuka catatan tetap klik 1x.
+         (2) tombol buku diberi z-index tinggi (FAB_Z) supaya tidak ketutup lapisan halaman detail partikel / detail bunpou. */
 (function () {
   "use strict";
 
@@ -26,6 +28,8 @@
   const HOME_HIDE_MS = 1000; /* ms: lama buku hilang kalau diklik 2x di Beranda */
   const TRIPLE_GAP = 450; /* ms: jarak maksimum antar ketukan pada klik 3x */
   const ZONE_PAD = 16; /* px: area ketuk klik 3x = ukuran tombol + jarak ini di sekelilingnya */
+  const REVIVE_CLICK_GUARD = 600; /* ms: setelah buku muncul lewat klik 3x, klik pada tombol diabaikan (supaya tidak ikut membuka) */
+  const FAB_Z = 9000; /* z-index tombol buku, supaya tampil di atas halaman detail. Isi 0 untuk mematikan (kembali ke z-index bawaan style.css) */
 
   const fab = document.getElementById("bunpouFab");
   if (!fab) return;
@@ -39,7 +43,9 @@
     /* buku "hilang": transparan & tidak bisa disentuh, sentuhan lewat ke layar di bawahnya */
     "#bunpouFab.hana-fab.bnf-away{opacity:0!important;scale:.6!important;pointer-events:none!important}" +
     (FAB_SEMUA_HALAMAN
-      ? 'body:not([data-screen="quiz"]):not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab{display:block!important}'
+      ? 'body:not([data-screen="quiz"]):not(.hn-kb):not(.bn-lock) #bunpouFab.hana-fab{display:block!important' +
+        (FAB_Z > 0 ? ";z-index:" + FAB_Z + "!important" : "") +
+        "}"
       : "");
   document.head.appendChild(css);
 
@@ -195,7 +201,8 @@
     tapT = 0,
     homeT = 0,
     dismissed = false /* buku "pindah ke Beranda" (disembunyikan di halaman selain Beranda) */,
-    hideGuard = 0;
+    hideGuard = 0,
+    reviveGuard = 0; /* sampai kapan klik pada tombol diabaikan setelah buku muncul lewat klik 3x */
   const isAway = function () {
     return fab.classList.contains("bnf-away");
   };
@@ -240,6 +247,7 @@
       e.stopImmediatePropagation();
       e.preventDefault();
       if (isAway()) return;
+      if (Date.now() < reviveGuard) return; /* ketukan ke-3 yang baru memunculkan buku: jangan dihitung / jangan buka */
       taps++;
       clearTimeout(tapT);
       if (taps >= 2) {
@@ -305,6 +313,9 @@
       zt.t = now;
       if (zt.n >= 3) {
         zt.n = 0;
+        reviveGuard = Date.now() + REVIVE_CLICK_GUARD;
+        taps = 0;
+        clearTimeout(tapT);
         reviveBook();
       }
     },
