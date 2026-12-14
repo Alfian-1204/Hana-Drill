@@ -1153,6 +1153,9 @@
       ic('<path d="M3 12h13M12 7l5 5-5 5M21 5v14"/>') +
       "</button>" +
       "</div>" +
+      "</div>" +
+      '<div class="bn-frow">' +
+      '<div class="bn-fgrp bn-ins-slot"></div>' +
       '<div class="bn-fgrp">' +
       '<button type="button" class="bn-fb" data-f="image" aria-label="Sisipkan gambar di bawah baris ini"><i class="fa-regular fa-image"></i></button>' +
       '<button type="button" class="bn-fb bn-fmin" data-f="close" aria-label="Kecilkan alat tulis">' +
@@ -2924,7 +2927,7 @@
   }
   /* v2.8: tombol kecil di pojok kiri bawah kertas; ketuk = buka card alat tulis */
   const QT_HTML =
-    '<button type="button" class="bn-qt" data-act="tools" aria-label="Buka alat tulis" title="Alat tulis"><span class="bn-qt-t">Aa</span></button>';
+    '<button type="button" class="bn-qt" data-act="tools" aria-label="Buka alat tulis" title="Alat tulis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.7c3.6-.3 6.5 2.5 6.4 6.1-.1 3.7-3 6.6-6.5 6.5-3.5-.1-6.3-3-6.2-6.4.1-3.4 2.6-6.3 6.3-6.2z"/><path d="M12 9.6c1.3-.1 2.4 1 2.4 2.3 0 1.3-1.1 2.4-2.4 2.4-1.3 0-2.4-1.1-2.3-2.4.1-1.3 1-2.3 2.3-2.3z"/><path stroke-width="2.4" d="M19.3 11.6L22.5 11.5M16.8 17.5L18.7 19.7M12.4 19.3L12.5 22.2M6.5 16.8L4.1 18.9M4.7 12.4L1.8 12.5M7.2 6.5L5.3 4.3M11.6 4.7L11.5 1.5M17.5 7.2L19.7 5.3"/></svg></button>';
   /* isi satu kertas. live=true: bisa diketik. live=false: salinan statis (untuk animasi balik halaman) */
   function pageHTML(i, live) {
     const s = cur.sections[i];
