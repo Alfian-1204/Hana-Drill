@@ -162,6 +162,7 @@
       return await r.json();
     } finally {
       clearTimeout(t);
+      if (sig) sig.removeEventListener("abort", stop);
     }
   }
   const notePath = (key, id) =>
@@ -459,6 +460,7 @@
         x.text.trim()
       )
         secs.push({
+          title: typeof x.title === "string" ? x.title : "",
           text: x.text,
           review: x.review ? cleanReview(x.review) : null,
           reviewedAt: +x.reviewedAt || 0,
@@ -494,6 +496,19 @@
       sections: secs,
     };
   }
+  const secTitle = (n, i) => {
+    for (let k = i; k > 0; k--)
+      if (n.sections[k] && n.sections[k].title) return n.sections[k].title;
+    return n.title || "";
+  };
+  const merged = (s) => {
+    const m = String(s.more || "").replace(/\s+$/, ""),
+      t = String(s.text || "").replace(/\s+$/, "");
+    return m.trim() ? (t ? t + "\n" : "") + m : t;
+  };
+  const JEDA_MS = 3000; /* jeda sebelum request dikirim; 0 = langsung */
+  let batal = null;
+  const dibatalkan = () => coded("Dibatalkan", "CANCEL");
   const cloneNote = (n) =>
     Object.assign({}, n, {
       sections: (n.sections || []).map((s) => Object.assign({}, s)),
@@ -503,6 +518,7 @@
       .filter((s) => String(s.text).trim())
       .map((s) => {
         const o = { text: s.text };
+        if (s.title) o.title = s.title;
         if (s.fmt && s.fmt.length) o.fmt = s.fmt;
         if (s.imgs && s.imgs.length) o.imgs = s.imgs;
         if (s.review) {
@@ -520,12 +536,13 @@
   });
   const toSaved = (n) =>
     Object.assign({}, n, {
-      body: joinBody(n.sections),
+      body: joinBody(n.sections.map((s) => ({ text: merged(s) }))),
       sections: n.sections
-        .filter((s) => String(s.text).trim())
+        .filter((s) => merged(s).trim())
         .map((s) => ({
-          text: s.text,
-          review: s.review || null,
+          title: s.title || "",
+          text: merged(s),
+          review: String(s.more || "").trim() ? null : s.review || null,
           reviewedAt: s.reviewedAt || 0,
           fmt: s.fmt || [],
           imgs: s.imgs || [],
@@ -553,6 +570,9 @@
   async function callGemini(model, prompt, maxTok) {
     const ctl = new AbortController(),
       t = setTimeout(() => ctl.abort(), 50000);
+    const sig = batal && batal.signal,
+      stop = () => ctl.abort();
+    if (sig) sig.addEventListener("abort", stop);
     /* tanpa thinkingConfig (sama seperti Kotoba Pribadi); batas output longgar supaya JSON tidak terpotong */
     const gc = {
       responseMimeType: "application/json",
@@ -621,10 +641,12 @@
     for (const model of GEMINI_MODELS) {
       let maxTok = 8192; /* kalau jawaban terpotong, percobaan ke-2 memakai batas lebih besar */
       for (let attempt = 0; attempt < 2; attempt++) {
+        if (batal && batal.signal.aborted) throw dibatalkan();
         let r;
         try {
           r = await callGemini(model, prompt, maxTok);
         } catch (e) {
+          if (batal && batal.signal.aborted) throw dibatalkan();
           lastErr =
             e && e.name === "AbortError"
               ? "Hana kelamaan mikir. Coba periksa lagi sebentar lagi."
@@ -1075,7 +1097,10 @@
       const e = $(s);
       if (e) e.classList.toggle("hidden", s !== id);
     });
-    if (page) page.classList.toggle("bn-edit", id === "bnEditV");
+    if (page) {
+      page.classList.toggle("bn-edit", id === "bnEditV");
+      page.classList.remove("bn-preview");
+    }
   }
 
   /* ---------- bangun halaman ---------- */
@@ -1221,6 +1246,14 @@
 
     /* ketikan di kertas (judul + isi) */
     $("bnStage").addEventListener("input", onEditInput);
+    $("bnStage").addEventListener("focusin", (e) => {
+      if (e.target.matches("input.bn-sub")) e.target.select();
+    });
+    $("bnStage").addEventListener("focusout", (e) => {
+      const t = e.target;
+      if (t.matches("input.bn-sub") && !t.value.trim() && cur)
+        t.value = secTitle(cur, +t.dataset.s);
+    });
     $("bnStage").addEventListener("beforeinput", onBeforeInput);
     $("bnStage").addEventListener("paste", onEditPaste);
     $("bnStage").addEventListener("keydown", onEditKey);
@@ -1344,6 +1377,23 @@
       queueDraft();
       return;
     }
+    if (t && t.matches && t.matches("input.bn-sub")) {
+      const i = +t.dataset.s,
+        v = t.value.trim();
+      const beda = !!v && v !== secTitle(cur, i - 1);
+      cur.sections[i].title = beda ? v : "";
+      t.size = Math.max(6, t.value.length + 2);
+      t.nextElementSibling.classList.toggle("hidden", beda);
+      dirty = true;
+      queueDraft();
+      return;
+    }
+    if (t && t.classList && t.classList.contains("bn-more")) {
+      cur.sections[+t.dataset.s].more = t.innerText;
+      dirty = true;
+      queueDraft();
+      return;
+    }
     const ed = t && t.closest && t.closest(".bn-body");
     if (!ed) return;
     const it = e.inputType || "";
@@ -1357,7 +1407,7 @@
     );
   }
   /* karakter yang sudah terpakai di SEMUA kertas */
-  const trimLen = (s) => String((s && s.text) || "").replace(/\s+$/, "").length;
+  const trimLen = (s) => merged(s || {}).length;
   const usedChars = () =>
     cur ? cur.sections.reduce((a, s) => a + trimLen(s), 0) : 0;
   const otherChars = (i) =>
@@ -1454,7 +1504,12 @@
     const b = e.target.closest("[data-act]");
     if (b) {
       const a = b.dataset.act;
-      if (a === "help") showHint();
+      if (a === "preview") {
+        if (st.checking) return;
+        if (document.activeElement) document.activeElement.blur();
+        page.classList.toggle("bn-preview");
+        renderPage();
+      } else if (a === "help") showHint();
       else if (a === "tools") toggleTools(true);
       else if (a === "undo") histStep(-1);
       else if (a === "redo") histStep(1);
@@ -2901,6 +2956,7 @@
   const canAdd = () =>
     !!(
       cur &&
+      !page.classList.contains("bn-preview") &&
       cur.sections.length < MAX_PAGES &&
       String((cur.sections[cur.sections.length - 1] || {}).text || "").trim()
     );
@@ -2917,7 +2973,7 @@
     if (!live) return;
     live.style.transition = "";
     live.style.transform = "";
-    live.innerHTML = pageHTML(pg, true);
+    live.innerHTML = pageHTML(pg, !page.classList.contains("bn-preview"));
     renderNote();
     autosizeAll();
     updateCount();
@@ -2934,6 +2990,7 @@
     if (!s) return '<div class="bn-paper"></div>';
     const ph = i === 0 ? PH_FIRST : PH_NEXT;
     const editable = live && !(s.review && !s.editing);
+    const judul = secTitle(cur, i);
     let h = '<div class="bn-paper"><div class="bn-psc">';
     h +=
       '<div class="bn-date"><i class="fa-regular fa-calendar"></i><span>' +
@@ -2955,17 +3012,40 @@
           "</div>";
     } else {
       h +=
-        '<div class="bn-title cont"><span class="bn-cont-t">' +
-        esc(cur.title || "Tanpa judul") +
-        '</span><span class="bn-cont-tag">~ lanjutan ~</span></div>';
+        '<div class="bn-title cont">' +
+        (live
+          ? '<input class="bn-cont-t bn-sub" maxlength="60" autocomplete="off" aria-label="Judul kertas ini" placeholder="Tanpa judul" data-s="' +
+            i +
+            '" size="' +
+            Math.max(6, judul.length + 2) +
+            '" value="' +
+            esc(judul) +
+            '">'
+          : '<span class="bn-cont-t">' +
+            esc(judul || "Tanpa judul") +
+            "</span>") +
+        '<span class="bn-cont-tag' +
+        (s.title ? " hidden" : "") +
+        '">~ lanjutan ~</span></div>';
     }
     if (s.review && !s.editing) {
       const mk = markedHTML(s.text, s.review.kesalahan, i);
       h +=
-        '<div class="bn-text">' +
+        '<div class="bn-text"' +
+        (live ? ' data-act="editSec" data-s="' + i + '"' : "") +
+        ">" +
         richHTML(s, mk, false, i) +
         '</div><div class="bn-gap"></div>' +
-        hanaTextHTML(s, i, mk);
+        hanaTextHTML(s, i, mk) +
+        (live
+          ? '<div class="bn-more" contenteditable="plaintext-only" spellcheck="false" data-s="' +
+            i +
+            '" data-ph="Tulis lagi di sini…">' +
+            esc(s.more || "") +
+            "</div>"
+          : s.more
+          ? '<div class="bn-text">' + esc(s.more) + "</div>"
+          : "");
     } else if (live) {
       const empty = !String(s.text || "").trim() && !(s.imgs || []).length;
       h +=
@@ -2979,7 +3059,16 @@
         (st.checking ? "false" : "true") +
         '" role="textbox" aria-multiline="true" aria-label="Isi catatan" spellcheck="false">' +
         richHTML(s, null, true, i) +
-        "</div>";
+        "</div>" +
+        (s.review
+          ? '<div class="bn-gap"></div>' +
+            hanaTextHTML(s, i, markedHTML(s.text, s.review.kesalahan, i)) +
+            '<div class="bn-more" contenteditable="plaintext-only" spellcheck="false" data-s="' +
+            i +
+            '" data-ph="Tulis lagi di sini…">' +
+            esc(s.more || "") +
+            "</div>"
+          : "");
     } else {
       h +=
         '<div class="bn-text">' +
@@ -3044,10 +3133,15 @@
     const t = $("bnThink");
     if (!t) return;
     t.innerHTML =
-      '<div class="bn-tbox"><div class="bn-orb"><span class="fl">🌸</span></div><h3>Hana sedang mengoreksi tulisanmu…</h3>' +
+      '<div class="bn-tbox bn-hx"><div class="bn-hx-paper" aria-hidden="true"><i></i><i></i><i></i><span class="pen">🖍️</span><span class="fl">🌸</span></div>' +
+      "<h3>Hana sedang mengoreksi tulisanmu…</h3>" +
       '<p><span id="bnThinkPg">' +
       esc(sub || "Mohon tunggu sebentar ya") +
-      '</span><b id="bnThinkSec" style="margin-left:6px"></b></p><div class="bn-bar"><i></i></div></div>';
+      '</span><b id="bnThinkSec" style="margin-left:6px"></b></p><div class="bn-hx-bar"><i></i></div>' +
+      '<button type="button" class="bn-hx-stop"><i class="fa-solid fa-circle-xmark"></i> Batalkan</button></div>';
+    t.querySelector(".bn-hx-stop").onclick = () => {
+      if (batal) batal.abort();
+    };
     t.classList.add("open");
   }
   function thinkSub(txt) {
@@ -3081,10 +3175,7 @@
           "Catatanmu rapi dan tepat. Pertahankan ya! 🌸"
         : r.ringkasan || "";
     let h = '<div class="bn-hn">';
-    h +=
-      '<div class="bn-hn-h"><b>🖍️ Koreksi Hana</b><button type="button" class="bn-mini" data-act="editSec" data-s="' +
-      i +
-      '" aria-label="Ubah tulisan"><i class="fa-solid fa-pencil"></i>ubah</button></div>';
+    h += '<div class="bn-hn-h"><b>🖍️ Koreksi Hana</b></div>';
     h +=
       '<div class="bn-hn-v"><span class="bn-tag ' +
       vt[0] +
@@ -3140,7 +3231,9 @@
       mouse: e.pointerType === "mouse",
       onTa: !!(
         e.target.closest &&
-        e.target.closest('textarea,input,[contenteditable="true"]')
+        e.target.closest(
+          'textarea,input,[contenteditable="true"],[contenteditable="plaintext-only"]'
+        )
       ),
     };
   }
@@ -3358,15 +3451,16 @@
     const curBlank = !String((cur.sections[pg] || {}).text || "").trim();
     let np = 0;
     cur.sections.forEach((s, i) => {
-      const text = String(s.text || "").replace(/\s+$/, "");
+      const text = merged(s);
       if (!text.trim()) return;
       let review = s.review || null,
         at = s.reviewedAt || 0;
-      if (s.editing && text !== s.orig) {
+      if (String(s.more || "").trim() || (s.editing && text !== s.orig)) {
         review = null;
         at = 0;
       }
       saved.push({
+        title: s.title || "",
         text: text,
         review: review,
         reviewedAt: at,
@@ -3467,12 +3561,29 @@
     st.needKey = false;
     renderPage();
     renderBar();
+    batal = new AbortController();
+    const sig = batal.signal;
     thinkShow(
       todo.length > 1
         ? "Kertas 1 dari " + todo.length
         : "Hana membaca catatanmu dengan teliti"
     );
     let keyProblem = null;
+    if (JEDA_MS) {
+      const teks = $("bnThinkPg").textContent,
+        box = $("bnThink").querySelector(".bn-hx");
+      box.classList.add("jeda");
+      box.style.setProperty("--jeda", JEDA_MS + "ms");
+      for (let d = Math.ceil(JEDA_MS / 1000); d > 0 && !sig.aborted; d--) {
+        thinkSub("Dikirim dalam " + d + "… masih bisa batal tanpa pakai kuota");
+        await Promise.race([
+          sleep(1000),
+          new Promise((r) => sig.addEventListener("abort", r, { once: true })),
+        ]);
+      }
+      box.classList.remove("jeda");
+      thinkSub(teks);
+    }
     const t0 = Date.now();
     clearInterval(tickT);
     tickT = setInterval(() => {
@@ -3484,8 +3595,10 @@
       if (todo.length > 1)
         thinkSub("Kertas " + (k + 1) + " dari " + todo.length);
       const s = target.sections[i];
+      if (sig.aborted) break;
       try {
-        const r = await askHana({ title: target.title, body: s.text });
+        const r = await askHana({ title: secTitle(target, i), body: s.text });
+        if (sig.aborted) break;
         s.review = r;
         s.reviewedAt = Date.now();
         s.editing = false;
@@ -3498,6 +3611,7 @@
           if (isOpen()) toast("Hasil periksa gagal disimpan ke akun");
         });
       } catch (e) {
+        if (e && e.code === "CANCEL") break;
         if (e && (e.code === "NOKEY" || e.code === "BADKEY")) {
           keyProblem = e;
         } else st.err = (e && e.message) || "Gagal memeriksa catatan.";
@@ -3508,6 +3622,8 @@
     st.checking = false;
     st.idx = -1;
     thinkHide();
+    batal = null;
+    if (sig.aborted) toast("Pemeriksaan dibatalkan");
     upsert(target);
     if (keyProblem) {
       if (isAdmin()) {
