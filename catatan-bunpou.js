@@ -1054,14 +1054,12 @@
     minimizing = false,
     draftT = null,
     selT = 0;
-  /* v2.7: undo/redo per kertas + pindah kertas otomatis */
+  /* v2.7: undo/redo per kertas */
   let H = {},
     histT = 0,
     histSec = -1,
     hpool = new Map();
-  let composing = false,
-    autoT = 0,
-    autoBlock = 0;
+  let composing = false;
   const flt = { sort: "new", range: "all", from: "", to: "" };
   const st = {
     loading: false,
@@ -1109,7 +1107,7 @@
       "</div>"
     );
   }
-  /* bar format (muncul saat tulisan diblok) */
+  /* v2.8: card alat tulis (Tebal, Miring, Coret, Warna, Rata, Undo, Redo, Tab). Dibuka lewat tombol kecil di pojok kiri bawah kertas */
   function fmtBarHTML() {
     const sw = PALET.map(
       (c, i) =>
@@ -1121,16 +1119,47 @@
         ["merah", "oranye", "hijau", "biru"][i] +
         '"></button>'
     ).join("");
+    const ic = (d) =>
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      d +
+      "</svg>";
     return (
-      '<div class="bn-fmt" id="bnFmt" role="toolbar" aria-label="Format tulisan">' +
+      '<div class="bn-fmt" id="bnFmt" role="toolbar" aria-label="Alat tulis">' +
+      '<div class="bn-frow">' +
+      '<div class="bn-fgrp">' +
       '<button type="button" class="bn-fb" data-f="bold" aria-label="Tebal"><b>B</b></button>' +
       '<button type="button" class="bn-fb" data-f="italic" aria-label="Miring"><i>I</i></button>' +
       '<button type="button" class="bn-fb" data-f="strike" aria-label="Coret"><s>S</s></button>' +
-      '<span class="bn-fsep"></span>' +
+      "</div>" +
+      '<div class="bn-fgrp">' +
       sw +
       '<button type="button" class="bn-fc none" data-f="color" data-c="-1" aria-label="Warna biasa"></button>' +
-      '<span class="bn-fsep"></span>' +
+      "</div>" +
+      "</div>" +
+      '<div class="bn-frow">' +
+      '<div class="bn-fgrp bn-al-slot"></div>' +
+      '<div class="bn-fgrp">' +
+      '<button type="button" class="bn-fb" data-f="undo" aria-label="Urungkan" disabled>' +
+      ic(
+        '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'
+      ) +
+      "</button>" +
+      '<button type="button" class="bn-fb" data-f="redo" aria-label="Ulangi" disabled>' +
+      ic(
+        '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'
+      ) +
+      "</button>" +
+      '<button type="button" class="bn-fb" data-f="tab" aria-label="Tab (indentasi)">' +
+      ic('<path d="M3 12h13M12 7l5 5-5 5M21 5v14"/>') +
+      "</button>" +
+      "</div>" +
+      '<div class="bn-fgrp">' +
       '<button type="button" class="bn-fb" data-f="image" aria-label="Sisipkan gambar di bawah baris ini"><i class="fa-regular fa-image"></i></button>' +
+      '<button type="button" class="bn-fb bn-fmin" data-f="close" aria-label="Kecilkan alat tulis">' +
+      ic('<path d="M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5"/>') +
+      "</button>" +
+      "</div>" +
+      "</div>" +
       "</div>"
     );
   }
@@ -1323,7 +1352,6 @@
           it
         )
     );
-    if (/^insert/.test(it)) scheduleAuto();
   }
   /* karakter yang sudah terpakai di SEMUA kertas */
   const trimLen = (s) => String((s && s.text) || "").replace(/\s+$/, "").length;
@@ -1424,6 +1452,7 @@
     if (b) {
       const a = b.dataset.act;
       if (a === "help") showHint();
+      else if (a === "tools") toggleTools(true);
       else if (a === "undo") histStep(-1);
       else if (a === "redo") histStep(1);
       else if (a === "tab") doTab();
@@ -1633,8 +1662,8 @@
     const ed = edEl();
     const i = ed ? +ed.dataset.s : -1,
       h = H[i];
-    const u = page.querySelector('.bn-qt [data-act="undo"]'),
-      r = page.querySelector('.bn-qt [data-act="redo"]');
+    const u = page.querySelector('#bnFmt [data-f="undo"]'),
+      r = page.querySelector('#bnFmt [data-f="redo"]');
     const pend = !!histT && histSec === i;
     if (u) u.disabled = !(pend || (h && h.p > 0));
     if (r) r.disabled = !(h && !pend && h.p < h.st.length - 1);
@@ -1708,160 +1737,7 @@
     } catch (_) {}
   }
 
-  /* ---------- v2.7: KERTAS PENUH -> tulisan yang meluap otomatis pindah ke kertas berikutnya ---------- */
-  function scheduleAuto() {
-    if (autoT || flip || st.checking || busy || !cur) return;
-    autoT = setTimeout(() => {
-      autoT = 0;
-      runAuto(0);
-    }, 320);
-  }
-  function runAuto(tries) {
-    const ed = edEl();
-    if (
-      !ed ||
-      !cur ||
-      flip ||
-      st.checking ||
-      busy ||
-      minimizing ||
-      view !== "edit"
-    )
-      return;
-    /* jangan potong kata yang sedang diketik lewat keyboard prediksi */
-    if (composing) {
-      if (tries < 12)
-        autoT = setTimeout(() => {
-          autoT = 0;
-          runAuto(tries + 1);
-        }, 300);
-      return;
-    }
-    autoFlip(ed);
-  }
-  const pageFull = (ed) =>
-    ed.offsetHeight > (parseFloat(ed.style.minHeight) || 0) + 2;
-  function caretAtEnd(ed) {
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount || !sel.isCollapsed) return false;
-    const r = sel.getRangeAt(0);
-    if (!ed.contains(r.endContainer)) return false;
-    try {
-      const t = document.createRange();
-      t.selectNodeContents(ed);
-      t.setStart(r.endContainer, r.endOffset);
-      return t.toString().replace(/[\s\u200b\ufeff]/g, "") === "";
-    } catch (_) {
-      return false;
-    }
-  }
-  /* cari huruf pertama yang jatuh di luar kertas (diukur dari posisi sebenarnya di layar) */
-  function findSplit(ed) {
-    const lim =
-      ed.getBoundingClientRect().top + (parseFloat(ed.style.minHeight) || 0);
-    const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, null);
-    const r = document.createRange();
-    let n;
-    while ((n = w.nextNode())) {
-      if (
-        n.parentNode &&
-        n.parentNode.closest &&
-        n.parentNode.closest("figure")
-      )
-        continue;
-      const L = n.nodeValue.length;
-      for (let k = 0; k < L; k++) {
-        r.setStart(n, k);
-        r.setEnd(n, k + 1);
-        const rc = r.getClientRects()[0];
-        if (!rc || !rc.height) continue;
-        if (rc.top + rc.height / 2 > lim) return { n: n, k: k };
-      }
-    }
-    return null;
-  }
-  function autoFlip(ed) {
-    if (Date.now() < autoBlock) return;
-    const i = +ed.dataset.s;
-    if (
-      !cur ||
-      i !== cur.sections.length - 1 ||
-      cur.sections.length >= MAX_PAGES
-    )
-      return; /* hanya kertas paling akhir */
-    sizeEd(ed);
-    if (!pageFull(ed) || !caretAtEnd(ed)) return;
-    const s = cur.sections[i];
-    const restore = () => {
-      autoBlock = Date.now() + 1500;
-      ed.innerHTML = richHTML(s, null, true, i);
-      sizeEd(ed);
-      focusEd(ed);
-    };
-    const sp = findSplit(ed);
-    if (!sp) {
-      autoBlock = Date.now() + 1500;
-      return;
-    }
-    let n = sp.n,
-      k = sp.k;
-    const v = n.nodeValue;
-    /* jangan memotong kata di tengah (kecuali kata sangat panjang / tulisan Jepang tanpa spasi) */
-    if (k > 0 && !/\s/.test(v[k - 1]) && !/\s/.test(v[k])) {
-      let j = k;
-      while (j > 0 && !/\s/.test(v[j - 1])) j--;
-      if (j > 0 && k - j <= 24) k = j;
-    }
-    let a, b;
-    try {
-      const rg = document.createRange();
-      rg.setStart(n, k);
-      rg.setEnd(ed, ed.childNodes.length);
-      const box = document.createElement("div");
-      box.appendChild(rg.extractContents());
-      a = parseEditor(ed);
-      b = parseEditor(box);
-    } catch (_) {
-      restore();
-      return;
-    }
-    const hText = a.text.replace(/\s+$/, "");
-    const lead = (b.text.match(/^\s*/) || [""])[0].length;
-    const tText = b.text.slice(lead);
-    const tFmt = b.fmt
-      .map((f) =>
-        Object.assign({}, f, { s: Math.max(0, f.s - lead), e: f.e - lead })
-      )
-      .filter((f) => f.e > f.s);
-    const tImgs = b.imgs.map((m) => ({
-      at: Math.max(0, m.at - lead),
-      src: m.src,
-    }));
-    if (!hText.trim() || (!tText.trim() && !tImgs.length)) {
-      restore();
-      return;
-    }
-    s.text = hText;
-    s.fmt = cleanFmt(a.fmt, hText.length);
-    s.imgs = cleanImgs(a.imgs, hText.length);
-    cur.sections.push({
-      text: tText,
-      review: null,
-      fmt: cleanFmt(tFmt, tText.length),
-      imgs: cleanImgs(tImgs, tText.length),
-    });
-    clearTimeout(histT);
-    histT = 0;
-    delete H[i]; /* riwayat undo kertas ini diulang karena isinya dibagi dua */
-    dirty = true;
-    queueDraft();
-    const sc = ed.closest(".bn-psc");
-    if (sc) sc.scrollTop = 0;
-    if (beginFlip("next")) {
-      flip.focus = true;
-      endFlip(true);
-    } else renderPage();
-  }
+  /* v2.8: pindah kertas otomatis DIHAPUS. Kertas hanya berpindah kalau user menggesernya sendiri */
 
   /* ---------- v2.6: bar format (tebal, miring, coret, warna, gambar) ---------- */
   function selInEd() {
@@ -1878,18 +1754,16 @@
     clearTimeout(selT);
     selT = setTimeout(updateFmt, 60);
   }
-  /* bar muncul HANYA saat ada tulisan yang diblok; menggantikan tombol Simpan/Periksa selama itu */
+  /* v2.8: card alat tulis dibuka / ditutup manual (tombol kecil di pojok kiri bawah kertas); selama terbuka menggantikan tombol Simpan/Periksa */
   function updateFmt() {
     if (!page) return;
-    const x =
-      view === "edit" && !st.checking && !flip && !minimizing
-        ? selInEd()
-        : null;
+    if (flip || minimizing)
+      return; /* saat balik kertas / minimize, status card dibiarkan */
+    const ed = view === "edit" && !st.checking ? edEl() : null;
     const on = !!(
-      x &&
-      !x.sel.isCollapsed &&
-      String(x.sel.toString()).trim().length &&
-      x.ed.isContentEditable
+      page.classList.contains("bn-fmt-on") &&
+      ed &&
+      ed.isContentEditable
     );
     page.classList.toggle("bn-fmt-on", on);
     if (!on) return;
@@ -1917,6 +1791,16 @@
       const c = +b.dataset.c;
       b.classList.toggle("on", c >= 0 ? c === k : k < 0);
     });
+  }
+  function toggleTools(open) {
+    if (!page) return;
+    const ed = view === "edit" && !st.checking && !flip ? edEl() : null;
+    if (open && !(ed && ed.isContentEditable)) return;
+    page.classList.toggle("bn-fmt-on", !!open);
+    updateQt();
+    updateFmt();
+    /* tinggi area kertas berubah (card lebih tinggi dari tombol) -> ukur ulang area tulis */
+    [120, 380].forEach((ms) => setTimeout(autosizeAll, ms));
   }
   /* v2.7: hapus warna dari tulisan yang diblok (tanpa bergantung pada nilai warna bawaan) */
   const colored = (el) =>
@@ -1994,6 +1878,23 @@
   function onFmtClick(e) {
     const b = e.target.closest("[data-f]");
     if (!b) return;
+    const f0 = b.dataset.f;
+    if (f0 === "close") {
+      toggleTools(false);
+      return;
+    }
+    if (f0 === "undo") {
+      histStep(-1);
+      return;
+    }
+    if (f0 === "redo") {
+      histStep(1);
+      return;
+    }
+    if (f0 === "tab") {
+      doTab();
+      return;
+    }
     const x = selInEd();
     if (!x) return;
     const f = b.dataset.f;
@@ -3021,25 +2922,9 @@
     updateFmt();
     updateQt();
   }
-  /* v2.7: alat cepat di pojok kiri bawah kertas (Undo, Redo, Tab) */
-  const QI = (d) =>
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    d +
-    "</svg>";
+  /* v2.8: tombol kecil di pojok kiri bawah kertas; ketuk = buka card alat tulis */
   const QT_HTML =
-    '<div class="bn-qt" role="toolbar" aria-label="Alat cepat">' +
-    '<button type="button" data-act="undo" aria-label="Urungkan" disabled>' +
-    QI('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>') +
-    "</button>" +
-    '<button type="button" data-act="redo" aria-label="Ulangi" disabled>' +
-    QI(
-      '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'
-    ) +
-    "</button>" +
-    '<button type="button" data-act="tab" aria-label="Tab (indentasi)">' +
-    QI('<path d="M3 12h13M12 7l5 5-5 5M21 5v14"/>') +
-    "</button>" +
-    "</div>";
+    '<button type="button" class="bn-qt" data-act="tools" aria-label="Buka alat tulis" title="Alat tulis"><span class="bn-qt-t">Aa</span></button>';
   /* isi satu kertas. live=true: bisa diketik. live=false: salinan statis (untuk animasi balik halaman) */
   function pageHTML(i, live) {
     const s = cur.sections[i];
@@ -3434,7 +3319,6 @@
           const ed = edEl();
           if (ed) {
             focusEd(ed);
-            if (f.focus) scheduleAuto();
           }
         } catch (_) {}
       }
