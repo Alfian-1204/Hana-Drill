@@ -7,7 +7,7 @@ const PH='Tulis bunpou atau catatan Jepang lainnya…';
 const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const PIC=svg('<path d="M3 5c5-2 13-1 18 0 1 4 0 10-1 14-6 1-12 0-17 0-1-5-1-9 0-14zM4 17l5-6 4 5 3-3 4 4"/><circle cx="16" cy="9" r="1.5"/>');
 const AL=[['l','Rata kiri','M4 6h16M4 10h10M4 14h16M4 18h10'],['r','Rata kanan','M4 6h16M10 10h10M4 14h16M10 18h10'],['j','Rata kiri kanan','M4 6h16M4 10h16M4 14h16M4 18h16']];
-/* undo / redo / tab sekarang ada di baris atas card toolbar */
+/* undo / redo / tab ada di baris atas card toolbar */
 const QK='<div class="bn-qk">'
  +'<button type="button" data-qk="undo" aria-label="Urungkan">'+svg('<path d="M9 14L4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/>')+'</button>'
  +'<button type="button" data-qk="redo" aria-label="Ulangi">'+svg('<path d="M15 14l5-5-5-5M20 9H9.500a5.500 5.500 0 0 0 0 11H13"/>')+'</button>'
@@ -23,9 +23,9 @@ const q=s=>document.querySelector(s);
 const editor=()=>q('#bnLive .bn-body[contenteditable="true"]');
 const changed=ed=>ed.dispatchEvent(new Event('input',{bubbles:true}));
 
-/* status card toolbar: dikecilkan atau tidak (diingat antar sesi) */
-let min=false;
-try{min=localStorage.getItem('hdFmtMin')==='1'}catch(_){}
+/* status card toolbar: dikecilkan atau tidak (diingat antar sesi). Awal pertama = dikecilkan, jadi Simpan & Periksa langsung terlihat */
+let min=true;
+try{const sv=localStorage.getItem('hdFmtMin');if(sv!==null)min=sv==='1'}catch(_){}
 
 /* pesan singkat */
 let tt=0;
@@ -182,7 +182,8 @@ function freshFigs(){
  });
 }
 
-/* ===== card toolbar: kecil/besar. Terbuka = Simpan & Periksa sembunyi; dikecilkan = muncul lagi ===== */
+/* ===== card toolbar: kecil/besar. Terbuka = Simpan & Periksa sembunyi; dikecilkan = muncul lagi.
+   Card selalu ada selama kertas bisa diedit (tidak lagi bergantung pada blok teks) ===== */
 const vis=el=>{
  if(!el)return false;
  const s=getComputedStyle(el);
@@ -200,9 +201,13 @@ function setMin(v){
  syncFmt();
 }
 function syncFmt(){
- if(!q('#bnPage.open'))return;
+ const pageEl=q('#bnPage.open');
+ if(!pageEl)return;
  const fmt=q('#bnFmt'),ed=editor();
- if(!fmt||!ed){document.querySelectorAll('#bnPage [data-bnh]').forEach(el=>hideEl(el,false));return}
+ /* card hanya ada saat ada kertas yang bisa diketik */
+ const has=!!(fmt&&ed);
+ if(pageEl.classList.contains('bn-hased')!==has)pageEl.classList.toggle('bn-hased',has);
+ if(!has){document.querySelectorAll('#bnPage [data-bnh]').forEach(el=>hideEl(el,false));return}
  if(fmt.classList.contains('bn-min')!==min)fmt.classList.toggle('bn-min',min);
  const tg=fmt.querySelector('.bn-fmtt');
  if(tg){
