@@ -678,7 +678,7 @@ body.night {
   box-shadow: 0 15px 30px #d66b9826;
 }
 .lesson:after {
-  content: "âœ¿";
+  content: "\273F ";
   position: absolute;
   right: 13px;
   bottom: 5px;
@@ -730,7 +730,7 @@ body.night {
   background: linear-gradient(145deg, var(--s), var(--s2));
 }
 .exam:after {
-  content: "ðŸŒ¸";
+  content: "\1F338 ";
   position: absolute;
   right: 10px;
   bottom: 5px;
@@ -1634,7 +1634,7 @@ body.night .bubble {
   animation: flow 3s linear infinite;
 }
 .progress span:after {
-  content: "ðŸŒ¸";
+  content: "\1F338 ";
   position: absolute;
   right: -11px;
   top: -8px;
@@ -1694,7 +1694,7 @@ body.night .bubble {
   box-shadow: var(--shadow);
 }
 #quiz .qcard:after {
-  content: "æ¡œ";
+  content: "\685C ";
   position: absolute;
   right: -8px;
   bottom: -34px;
@@ -1866,7 +1866,7 @@ body.night .answer:focus {
   box-shadow: 0 8px 18px #d94f8a2e;
 }
 .opt.chosen:before {
-  content: "âœ“";
+  content: "\2713 ";
   background: var(--pink);
   color: #fff;
 }
@@ -2178,7 +2178,7 @@ body.night #quiz .navbtn.next {
   box-shadow: 0 8px 16px color-mix(in srgb, var(--c) 38%, transparent);
 }
 .lesson .open:after {
-  content: "âžœ";
+  content: "\279C ";
   font-size: 19px;
   color: #fff;
   animation: nudge 1.8s ease-in-out infinite;
@@ -4947,7 +4947,7 @@ body.night .head.quest .gt {
   box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 #readerListView .rd-card-ico:after {
-  content: "ðŸª¶";
+  content: "\1FAB6 ";
   font-size: 25px;
   line-height: 1;
 }
@@ -5110,7 +5110,7 @@ body.night #readerListView .rd-kanji-wm {
 
 /* Ikon bulu -> ðŸ§¾ */
 #readerListView .rd-card-ico:after {
-  content: "ðŸ§¾";
+  content: "\1F9FE ";
 }
 
 /* Border kiri tebal diganti garis aksen tipis & melengkung */
@@ -5176,7 +5176,7 @@ body.night #readerListView {
     ) !important;
 }
 #readerListView .rd-topic-card:after {
-  content: "âœ¿";
+  content: "\273F ";
   position: absolute;
   right: 14px;
   top: 8px;
