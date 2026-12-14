@@ -16,11 +16,7 @@
 .bn-page figure.bn-fig:has(img[src*=";side=r"]){float:right;margin:0 0 0 12px}
 .bn-page .bn-pol{box-sizing:border-box;width:100%;max-width:100%}
 .bn-page .bn-pol img{width:100%;max-height:none}
-/* terkunci (default): sentuhan & geseran kertas lewat begitu saja; terbuka: bisa digeser/diubah ukurannya */
-.bn-page .bn-body .bn-pol{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.bn-page .bn-body .bn-pol img{-webkit-user-drag:none}
-.bn-page .bn-body figure.bn-free .bn-pol{touch-action:none;outline:2px dashed var(--muted);outline-offset:3px}
-.bn-page .bn-body figure.bn-fig:not(.bn-free) :is(button,.bn-rep,.bn-size,[class*="del"],[class*="rem"]){display:none!important}
+.bn-page .bn-body .bn-pol{touch-action:none}
 .bn-page .bn-gap,.bn-page .bn-hn{clear:both}
 .bn-rep,.bn-size{position:absolute;bottom:-10px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);background:var(--s);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
 .bn-rep{left:-10px}.bn-size{right:-10px;cursor:nwse-resize}
@@ -73,79 +69,16 @@
 .bn-page .bn-sheet p.bn-warn{color:#e03131;font-weight:900}
 .bn-papers button{border-radius:18px 14px 20px 12px}
 .bn-papers button.on{transform:rotate(-1.5deg)}
-
-/* ===== jumlah karakter: teks doodle tegak (tanpa badge, tanpa miring).
-   Stabilo kuning terisi sesuai pemakaian, garis putus-putus di bawahnya, merah saat hampir penuh ===== */
-.bn-page .bn-count{
- right:14px;bottom:8px;left:auto;top:auto;z-index:4;
- padding:0 2px 3px;margin:0;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
- color:var(--ink-pen);font:17px/1.15 var(--hw);letter-spacing:.5px;white-space:nowrap;pointer-events:none;
- background:
-  linear-gradient(90deg,#ffd43bd9 var(--p,0%),transparent 0) 0 78%/100% 42% no-repeat,
-  repeating-linear-gradient(90deg,var(--ink-pen) 0 5px,transparent 5px 9px) 0 100%/100% 2px no-repeat!important;
- text-shadow:0 0 3px var(--s),0 0 3px var(--s),1px 1px 0 var(--s),-1px -1px 0 var(--s),1px -1px 0 var(--s),-1px 1px 0 var(--s);
-}
-.bn-page .bn-count::before,.bn-page .bn-count::after{content:none!important}
-.bn-page .bn-count[data-lv="hi"]{
- color:#e03131;
- background:
-  linear-gradient(90deg,#ff6b6b80 var(--p,0%),transparent 0) 0 78%/100% 42% no-repeat,
-  repeating-linear-gradient(90deg,#e03131 0 5px,transparent 5px 9px) 0 100%/100% 2px no-repeat!important;
-}
-
-/* ===== card toolbar: baris atas (urungkan, ulangi, tab, rata teks, kecilkan) + baris format bawaan ===== */
-.bn-page #bnFmt{flex-wrap:wrap!important;height:auto!important;max-height:none!important;overflow:visible!important;border-radius:24px!important;row-gap:2px;box-sizing:border-box;animation:bnUp .22s ease-out}
-.bn-page #bnFmt.bn-min{animation:bnPop .3s cubic-bezier(.3,1.6,.5,1)}
-/* card selalu tampil selama ada kertas yang bisa diketik (tidak perlu blok teks dulu); disembunyikan kalau tidak ada editor */
-.bn-page.bn-edit.bn-hased #bnFmt{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-.bn-page.bn-edit.bn-hased #bnFmt:not(.bn-min){transform:none!important}
-.bn-page:not(.bn-hased) #bnFmt{display:none!important}
-.bn-fmthead{flex:0 0 100%;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:4px 4px 6px;margin-bottom:4px;border-bottom:2px dashed color-mix(in srgb,var(--ink-pen,#222) 28%,transparent)}
-.bn-qk{display:flex;align-items:center;gap:2px}
-.bn-qk button,.bn-fmthead .bn-al{flex:none;width:38px;height:34px;padding:6px 7px;border:0;border-radius:12px;background:none;color:var(--ink-pen,inherit);cursor:pointer;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;box-sizing:border-box}
-.bn-qk button:active,.bn-fmthead .bn-al:active{background:color-mix(in srgb,var(--ink-pen,#222) 14%,transparent)}
-.bn-qk button.off{opacity:.3}
-.bn-qk svg{display:block;width:100%;height:100%}
-.bn-fmthead .bn-al svg{width:20px;height:20px}
-.bn-fmtsep{flex:none;width:2px;height:20px;margin:0 6px;border-radius:2px;background:color-mix(in srgb,var(--ink-pen,#222) 30%,transparent)}
-.bn-fmtt{flex:none;margin-left:auto;width:36px;height:34px;padding:0;display:grid;place-items:center;border:2px solid var(--ink-pen,#222);border-radius:14px 12px 15px 11px;background:var(--s2,var(--s,#fff));color:var(--ink-pen,#222);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-.bn-fmtt:active{transform:scale(.9)}
-.bn-fmtt svg{display:block;width:22px;height:22px}
-.bn-fmtt .bn-ic-gear{display:none}
-/* dikecilkan: jadi tombol pengaturan melayang (tombol Simpan & Periksa muncul lagi) */
-.bn-page #bnFmt.bn-min{position:fixed!important;left:14px!important;right:auto!important;bottom:auto!important;top:var(--bn-fab-t,60vh)!important;width:54px!important;height:54px!important;min-width:0!important;padding:0!important;margin:0!important;gap:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;z-index:40;transform:none}
-.bn-page #bnFmt.bn-min>:not(.bn-fmthead){display:none!important}
-.bn-page #bnFmt.bn-min .bn-fmthead{display:block;flex:none;width:54px;height:54px;padding:0;margin:0;border:0}
-.bn-page #bnFmt.bn-min .bn-fmthead>:not(.bn-fmtt){display:none!important}
-.bn-page #bnFmt.bn-min .bn-fmtt{width:54px;height:54px;margin:0;border:2.5px solid var(--ink-pen,#222);border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--pink2,#e8649a),color-mix(in srgb,var(--pink2,#e8649a) 50%,#6c5ce7));box-shadow:3px 3px 0 var(--ink-pen,#222)}
-.bn-page #bnFmt.bn-min .bn-fmtt svg{width:28px;height:28px}
-.bn-page #bnFmt.bn-min .bn-fmtt .bn-ic-down{display:none}
-.bn-page #bnFmt.bn-min .bn-fmtt .bn-ic-gear{display:block;animation:bnSpin .45s ease-out}
-@keyframes bnUp{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes bnPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-@keyframes bnSpin{from{transform:rotate(-120deg) scale(.5)}to{transform:none}}
-/* tombol Simpan / Periksa disembunyikan saat card terbuka */
-.bn-page [data-bnh="1"]{display:none!important}
-@media (max-width:360px){
- .bn-qk button,.bn-fmthead .bn-al{width:34px}
- .bn-fmtsep{margin:0 3px}
-}
-@media (prefers-reduced-motion:reduce){
- .bn-page #bnFmt,.bn-page #bnFmt.bn-min,.bn-page #bnFmt.bn-min .bn-fmtt .bn-ic-gear{animation:none}
-}
-
-/* pesan singkat */
-.bn-toast{position:fixed;left:50%;bottom:150px;z-index:9999;max-width:calc(100vw - 48px);padding:9px 16px;border:2px solid var(--ink-pen,#222);border-radius:16px 14px 18px 12px;background:var(--s,#fff);color:var(--ink-pen,#222);font:14px/1.3 var(--hw);text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.25);transform:translate(-50%,8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
-.bn-toast.on{opacity:1;transform:translate(-50%,0)}
+/* badge jumlah karakter */
+.bn-page .bn-count{right:10px;bottom:8px;padding:4px 12px;border:2px solid var(--ink-pen);border-radius:52% 48% 55% 45%/60% 55% 45% 40%;background:var(--s);color:var(--ink-pen);font:13px var(--hw);transform:rotate(-2.5deg);box-shadow:2px 3px 0 color-mix(in srgb,var(--ink-pen) 25%,transparent)}
+.bn-page .bn-count::before{content:"✎ "}
 /* coretan penanda */
 .bn-page .bn-date span{white-space:nowrap;font-size:13px}
 .bn-coret{align-self:flex-start;height:calc(var(--ln) - var(--ry));width:30px;padding:0;border:0;background:none;color:var(--red-pen);display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
 .bn-coret svg{width:25px;height:25px}
 .bn-page figure.bn-fig.bn-layer{position:absolute!important;left:0;top:0;width:100%!important;height:0!important;margin:0!important;padding:0!important;float:none!important;display:block;z-index:3}
 .bn-layer .bn-pol{display:none!important}
-/* coretan terkunci tidak menangkap sentuhan; terbuka (.on) baru bisa digeser */
-.bn-shape{position:absolute;touch-action:none;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.bn-shape.on{pointer-events:auto}
+.bn-shape{position:absolute;touch-action:none}
 .bn-shape svg{display:block;width:100%;height:100%;overflow:visible}
 .bn-shape b{display:none;position:absolute;width:24px;height:24px;border-radius:50%;background:var(--s);color:var(--ink);border:2px solid var(--ink);font:700 14px/20px system-ui;text-align:center}
 .bn-shape.on{outline:1.5px dashed var(--muted)}
@@ -160,3 +93,23 @@
 .bn-shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .bn-shapes button{height:66px;padding:14px;border:2px solid var(--line);border-radius:16px;background:var(--s2);color:inherit;cursor:pointer}
 .bn-shapes svg{width:100%;height:100%}
+/* terkunci secara bawaan */
+.bn-page .bn-body figure:not(.bn-sel) :is(.bn-rep,.bn-size,.bn-fig-x){display:none}
+.bn-page .bn-body figure:not(.bn-sel) .bn-pol{touch-action:auto}
+.bn-page .bn-body figure.bn-sel .bn-pol{outline:2px dashed var(--pink2);outline-offset:4px}
+.bn-page .bn-shape:not(.on){touch-action:auto}
+.bn-page .bn-body :is(.bn-pol,.bn-shape){-webkit-touch-callout:none}
+/* undo, redo, tab */
+.bn-page .bn-body,.bn-page .bn-text{tab-size:4}
+.bn-tools{position:absolute;left:8px;bottom:7px;z-index:4;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--s);border:1.5px solid var(--ink);box-shadow:2px 3px 0 rgba(0,0,0,.18)}
+.bn-tools button{width:32px;height:28px;padding:5px 7px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.bn-tools button:active{background:var(--s2)}
+.bn-tools svg{display:block;width:100%;height:100%}
+/* warna biasa */
+.bn-page font[color="#010203"]{color:var(--ink-pen)!important}
+/* placeholder */
+.bn-page .bn-body.empty::before{content:"Tulis bunpou atau catatan apa saja soal Jepang…";text-align:left}
+/* badge jumlah karakter: label washi berselotip */
+.bn-page .bn-count{right:12px;bottom:8px;height:32px;display:flex;align-items:center;gap:6px;padding:0 12px 0 9px;border:2px solid var(--ink-pen);border-radius:9px 12px 8px 13px;background:var(--s);color:var(--ink-pen);font:14px var(--hw);transform:rotate(-2deg);box-shadow:3px 3px 0 color-mix(in srgb,var(--pink2) 45%,transparent)}
+.bn-page .bn-count::before{content:"";width:18px;height:18px;background:var(--pink2);-webkit-mask:var(--fl) center/contain no-repeat;mask:var(--fl) center/contain no-repeat;--fl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg id='p'%3E%3Cpath d='M0-2C-6-4-6-11-2-11L0-9 2-11C6-11 6-4 0-2Z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/svg%3E")}
+.bn-page .bn-count::after{content:"";position:absolute;left:50%;top:-8px;width:34px;height:11px;margin-left:-17px;background:color-mix(in srgb,#facc15 60%,transparent);transform:rotate(4deg)}
