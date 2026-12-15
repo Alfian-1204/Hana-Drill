@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v3.0) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. v2.9: UI & ANIMASI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, dan struktur Firebase TIDAK diubah): (1) Modal "Hana sedang mengoreksi" punya tombol MINIMIZE (pojok kanan atas). Saat diminimize, kertas diberi label doodle kecil "Hana koreksi…" (hilang sendiri saat koreksi selesai); ketuk label itu untuk MAXIMIZE lagi dan lihat hitung mundur. Selama Hana bekerja (modal minimize / maximize) tombol Periksa dikunci. Kertas lain / catatan lain tetap bisa dibaca & dibuka, dan kalau selesai saat user ada di tempat lain muncul notifikasi kecil. (2) Koreksi Hana TETAP tersimpan di kertas tapi disembunyikan: kata/kalimat yang dikoreksi ditandai bentuk lonjong / kotak + ikon telapak kaki doodle (catatan kaki) di dalam baris. Ketuk ikon = modal koreksi yang rapi. (3) Teks Hana warna hitam (sama seperti tulisan user), merah hanya untuk subjudul. Pujian dipersingkat (1 kalimat) — kalimat pujian/ringkasan lama yang panjang otomatis dipotong di kertas. (4) Animasi kertas diremukkan & dilempar ditulis ulang: kertas diremas bergelombang jadi bola kusut (bidang lipatan + bayangan), lalu dilempar melengkung ke kanan sambil berputar. v3.0: UI & INTERAKSI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, prompt, dan struktur Firebase TIDAK diubah): (1) Kotak "Koreksi Hana" di kertas (label HAMPIR BENAR / BENAR, kalimat ringkasan, tombol "catatan kaki · saran" / "Lihat saran Hana") DIHAPUS. Bagian yang salah cukup ditandai lonjong / kotak + ikon telapak kaki (ketuk ikon = modal koreksi). Kalau semuanya benar, seluruh tulisan diberi tanda hijau dan ada satu ikon telapak kaki hijau di ujung tulisan. (2) Periksa hanya memeriksa KERTAS YANG SEDANG DIBUKA (kertas lain di buku yang sama tidak ikut dikirim ke Gemini), dan label doodle "Hana koreksi xx dtk" hanya muncul di kertas yang sedang diperiksa. */
+/* Hana Drill — catatan-bunpou.js (v3.1) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. v2.9: UI & ANIMASI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, dan struktur Firebase TIDAK diubah): (1) Modal "Hana sedang mengoreksi" punya tombol MINIMIZE (pojok kanan atas). Saat diminimize, kertas diberi label doodle kecil "Hana koreksi…" (hilang sendiri saat koreksi selesai); ketuk label itu untuk MAXIMIZE lagi dan lihat hitung mundur. Selama Hana bekerja (modal minimize / maximize) tombol Periksa dikunci. Kertas lain / catatan lain tetap bisa dibaca & dibuka, dan kalau selesai saat user ada di tempat lain muncul notifikasi kecil. (2) Koreksi Hana TETAP tersimpan di kertas tapi disembunyikan: kata/kalimat yang dikoreksi ditandai bentuk lonjong / kotak + ikon telapak kaki doodle (catatan kaki) di dalam baris. Ketuk ikon = modal koreksi yang rapi. (3) Teks Hana warna hitam (sama seperti tulisan user), merah hanya untuk subjudul. Pujian dipersingkat (1 kalimat) — kalimat pujian/ringkasan lama yang panjang otomatis dipotong di kertas. (4) Animasi kertas diremukkan & dilempar ditulis ulang: kertas diremas bergelombang jadi bola kusut (bidang lipatan + bayangan), lalu dilempar melengkung ke kanan sambil berputar. v3.0: UI & INTERAKSI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, prompt, dan struktur Firebase TIDAK diubah): (1) Kotak "Koreksi Hana" di kertas (label HAMPIR BENAR / BENAR, kalimat ringkasan, tombol "catatan kaki · saran" / "Lihat saran Hana") DIHAPUS. Bagian yang salah cukup ditandai lonjong / kotak + ikon telapak kaki (ketuk ikon = modal koreksi). Kalau semuanya benar, seluruh tulisan diberi tanda hijau dan ada satu ikon telapak kaki hijau di ujung tulisan. (2) Periksa hanya memeriksa KERTAS YANG SEDANG DIBUKA (kertas lain di buku yang sama tidak ikut dikirim ke Gemini), dan label doodle "Hana koreksi xx dtk" hanya muncul di kertas yang sedang diperiksa. v3.1: KONSISTENSI KOREKSI HANA (pengaturan kuota Gemini, model, urutan model, jeda kirim, temperature, dan SYSTEM prompt TIDAK diubah; rules Firebase TIDAK perlu diubah): (1) CACHE PER BARIS: tiap baris tulisan punya "sidik" (hash tanpa spasi). Baris yang tidak berubah TIDAK dikirim ulang ke Gemini dan vonisnya tetap sama persis. Kalau tidak ada baris baru, Periksa tidak memanggil Gemini sama sekali (hemat kuota). Hanya baris baru / yang diedit yang diminta diperiksa (satu request per kertas, seperti sebelumnya). (2) VALIDASI HASIL AI: koreksi dibuang kalau kutipannya tidak ada di tulisanmu, kalau "BENAR" hanya menghilangkan huruf di awal/akhir kutipan, atau kalau saran mengutip kalimat yang tidak pernah kamu tulis. (3) DUA LEVEL: SALAH = grammar/partikel/bentuk kata. SARAN = spasi dan gaya penulisan (perbedaan yang hanya spasi otomatis jadi saran, tidak pernah jadi SALAH). (4) RIWAYAT di modal Koreksi Hana: tab "Terbaru" dan "Riwayat" (sebelum → sesudah, tanggal, status sudah diperbaiki / belum). Disimpan di bagian kertas (lc dan hist) di dalam userBunpouNotes. (5) PENANDA KAKI MENEMPEL KE BARIS (bukan ke posisi teks): kalau kamu mengedit baris lain, penanda tidak bergeser; penanda yang barisnya sudah kamu ubah hilang dari kertas (tetap ada di Riwayat), dan tidak ada lagi ikon kaki nyasar di baris kosong. */
 (function () {
   "use strict";
 
@@ -292,6 +292,16 @@
     document.head.appendChild(s);
   })();
 
+  /* v3.1: gaya tambahan untuk tab Terbaru / Riwayat di modal Koreksi Hana */
+  const HIST_CSS = ` .bn-fo-jump[hidden],.bn-fo-pane[hidden]{display:none!important} .bn-fo-tabs{display:flex;gap:6px;padding:10px 16px 0;flex:none} .bn-fo-tabs button{flex:1;height:36px;border:1.6px solid rgba(217,54,62,.4);border-radius:999px;background:#fff;color:#2b2f4a;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent} .bn-fo-tabs button.on{background:#d9363e;border-color:#d9363e;color:#fff} .bn-fo-tabs button i{font-style:normal;opacity:.75;margin-left:4px} .bn-fo-note{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(59,91,219,.08);border:1.5px dashed rgba(59,91,219,.4);font-size:14px;line-height:1.5;color:#2b2f4a} .bn-fo-hi{background:#fff;border:1.5px solid #e6e3ee;border-left:5px solid #868e96;border-radius:16px;padding:11px 14px 12px;margin:0 0 12px} .bn-fo-hi[data-st="open"]{border-left-color:#d9363e} .bn-fo-hi[data-st="edit"]{border-left-color:#3c58d6} .bn-fo-hi[data-st="fixed"]{border-left-color:#2f9e44} .bn-fo-hi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap} .bn-fo-st{font-size:12.5px;font-weight:800} .bn-fo-st.open{color:#c92a2a} .bn-fo-st.edit{color:#2b3f8f} .bn-fo-st.fixed{color:#238636} .bn-fo-hi-top small{font-size:11.5px;opacity:.6} .bn-fo-hi .bn-fo-why{font-size:14px;margin-top:6px} .bn-fo-hi-fix{display:block;margin-top:6px;font-size:12px;opacity:.65} `;
+  (function () {
+    if (document.getElementById("bnHistCss")) return;
+    const s = document.createElement("style");
+    s.id = "bnHistCss";
+    s.textContent = HIST_CSS;
+    document.head.appendChild(s);
+  })();
+
   /* ---------- API key bersama (Firebase) ---------- */
   const normId = (s) =>
     String(s == null ? "" : s)
@@ -366,13 +376,16 @@
           alasan = str(k.alasan, 600),
           fix = str(k.perbaikan, 300);
         if (!q && !alasan) return;
-        out.kesalahan.push({
+        const o = {
           kutipan: q,
           baris: parseInt(k.baris, 10) || 0,
           jenis: JENIS[k.jenis] ? k.jenis : "lainnya",
           alasan: alasan,
           perbaikan: fix,
-        });
+        };
+        /* v3.1: sidik baris tempat kesalahan ini berada (penanda menempel ke baris) */
+        if (typeof k.h === "string" && k.h) o.h = k.h.slice(0, 24);
+        out.kesalahan.push(o);
       });
     arr(r.saran)
       .slice(0, 5)
@@ -384,6 +397,15 @@
       out.verdict = "sebagian";
     return out;
   }
+
+  /* v3.1: sidik baris. Spasi diabaikan, jadi hanya merapikan spasi TIDAK dianggap mengubah baris. */
+  const strip = (t) => String(t == null ? "" : t).replace(/\s+/g, "");
+  const lnHash = (t) => {
+    const x = strip(t);
+    let h = 5381;
+    for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36) + "-" + x.length.toString(36);
+  };
 
   /* ---------- v2.6: format teks (tebal, miring, coret, warna) & gambar per bagian ---------- */
   const toArr = (x) =>
@@ -438,6 +460,63 @@
       });
     return out;
   }
+  /* v3.1: cache koreksi per baris (lc) dan riwayat koreksi (hist) */
+  function cleanLc(x) {
+    const out = [];
+    toArr(x)
+      .slice(0, 300)
+      .forEach((e) => {
+        if (!e || typeof e !== "object" || typeof e.h !== "string" || !e.h)
+          return;
+        const o = { h: e.h.slice(0, 24), k: [], g: [] };
+        toArr(e.k)
+          .slice(0, 6)
+          .forEach((k) => {
+            if (!k || typeof k !== "object") return;
+            const q = String(k.q == null ? "" : k.q)
+              .trim()
+              .slice(0, 200);
+            if (!q) return;
+            o.k.push({
+              q: q,
+              j: JENIS[k.j] ? k.j : "lainnya",
+              a: String(k.a == null ? "" : k.a).slice(0, 600),
+              f: String(k.f == null ? "" : k.f).slice(0, 300),
+            });
+          });
+        toArr(e.g)
+          .slice(0, 4)
+          .forEach((t) => {
+            const s = String(t == null ? "" : t)
+              .trim()
+              .slice(0, 300);
+            if (s) o.g.push(s);
+          });
+        out.push(o);
+      });
+    return out;
+  }
+  function cleanHist(x) {
+    const out = [];
+    toArr(x)
+      .slice(0, 60)
+      .forEach((e) => {
+        if (!e || typeof e !== "object") return;
+        const q = String(e.q == null ? "" : e.q).slice(0, 200);
+        if (!q) return;
+        out.push({
+          q: q,
+          f: String(e.f == null ? "" : e.f).slice(0, 300),
+          j: JENIS[e.j] ? e.j : "lainnya",
+          a: String(e.a == null ? "" : e.a).slice(0, 300),
+          h: String(e.h || "").slice(0, 24),
+          d: +e.d || 0,
+          r: +e.r || 0,
+          ok: e.ok ? 1 : 0,
+        });
+      });
+    return out;
+  }
   const colorNorm = (v) => {
     try {
       if (!v) return "";
@@ -483,6 +562,8 @@
           stale: !!x.stale,
           fmt: cleanFmt(x.fmt, x.text.length),
           imgs: cleanImgs(x.imgs, x.text.length),
+          lc: cleanLc(x.lc),
+          hist: cleanHist(x.hist),
         });
     });
     /* catatan lama (satu isi + satu review) otomatis jadi satu bagian */
@@ -495,6 +576,8 @@
           reviewedAt: ok ? +v.reviewedAt || 0 : 0,
           fmt: [],
           imgs: [],
+          lc: [],
+          hist: [],
         },
       ];
     }
@@ -545,6 +628,14 @@
           o.review = s.review;
           o.reviewedAt = s.reviewedAt || 0;
         }
+        if (s.lc && s.lc.length)
+          o.lc = s.lc.map((e) => {
+            const x = { h: e.h };
+            if (e.k && e.k.length) x.k = e.k;
+            if (e.g && e.g.length) x.g = e.g;
+            return x;
+          });
+        if (s.hist && s.hist.length) o.hist = s.hist;
         return o;
       });
   const dbNote = (n) => ({
@@ -568,6 +659,8 @@
           reviewedAt: s.reviewedAt || 0,
           fmt: s.fmt || [],
           imgs: s.imgs || [],
+          lc: s.lc || [],
+          hist: s.hist || [],
         })),
     });
   function ensureDraft(n) {
@@ -582,11 +675,19 @@
       .split("\n")
       .map((l, i) => i + 1 + "| " + l)
       .join("\n");
+    /* v3.1: kalau sebagian baris sudah pernah diperiksa (cache), Hana hanya diminta menilai baris baru. Baris lain tetap dikirim sebagai konteks. */
+    const fokus =
+      note.focus && note.focus.length
+        ? "\n\nPERIKSA HANYA baris nomor: " +
+          note.focus.join(", ") +
+          '. Baris lain sudah diperiksa sebelumnya dan hanya sebagai konteks; jangan masukkan baris lain ke "kesalahan".'
+        : "";
     return (
       "Judul catatan: " +
       (note.title || "-") +
       '\n\nIsi catatan (setiap baris diberi nomor "n| " di depannya; nomor itu BUKAN bagian dari catatan):\n' +
-      lines
+      lines +
+      fokus
     );
   }
   async function callGemini(model, prompt, maxTok) {
@@ -761,6 +862,231 @@
     throw new Error(quotaErr || lastErr || "Gagal memeriksa catatan.");
   }
 
+  /* ---------- v3.1: cache per baris, validasi hasil AI, riwayat ---------- */
+  /* rencana pemeriksaan: baris mana yang sudah punya vonis tersimpan (cache) dan mana yang baru */
+  function planCheck(text, lc) {
+    const lines = String(text || "").split("\n");
+    const map = new Map();
+    (Array.isArray(lc) ? lc : []).forEach((e) => {
+      if (e && e.h) map.set(e.h, e);
+    });
+    const hs = lines.map((l) => (l.trim() ? lnHash(l) : ""));
+    const fresh = [],
+      seen = new Set();
+    hs.forEach((h, i) => {
+      if (h && !map.has(h) && !seen.has(h)) {
+        fresh.push(i);
+        seen.add(h);
+      }
+    });
+    return {
+      lines: lines,
+      hs: hs,
+      map: map,
+      fresh: fresh,
+      uniq: new Set(hs.filter(Boolean)).size,
+    };
+  }
+  /* gabungkan cache + hasil AI yang sudah divalidasi menjadi satu review. ai = null kalau tidak ada baris baru (tanpa memanggil Gemini). */
+  function buildReview(text, p, ai, prev, prevHist) {
+    const lines = p.lines,
+      hs = p.hs,
+      tn = strip(text);
+    const fresh = new Set(p.fresh);
+    const nm = new Map();
+    p.fresh.forEach((i) => nm.set(hs[i], { h: hs[i], k: [], g: [] }));
+    /* saran yang mengutip kalimat yang tidak pernah ditulis murid = halusinasi, dibuang */
+    const quotesOk = (t) => {
+      const re = /['"‘“「『]([^'"’”」』]{3,})['"’”」』]/g;
+      let m;
+      while ((m = re.exec(t))) {
+        const x = strip(m[1]).replace(/(\.\.\.|…)+$/, "");
+        if (x.length >= 3 && tn.indexOf(x) < 0) return false;
+      }
+      return true;
+    };
+    if (ai && p.fresh.length) {
+      (ai.kesalahan || []).forEach((e) => {
+        const q = strip(e.kutipan);
+        if (!q || !strip(e.alasan)) return;
+        /* kutipan harus benar-benar ada di salah satu baris yang baru diperiksa */
+        let li = -1;
+        const b = (e.baris || 0) - 1;
+        if (
+          b >= 0 &&
+          b < lines.length &&
+          fresh.has(b) &&
+          strip(lines[b]).indexOf(q) >= 0
+        )
+          li = b;
+        else
+          for (const i of p.fresh) {
+            if (strip(lines[i]).indexOf(q) >= 0) {
+              li = i;
+              break;
+            }
+          }
+        if (li < 0) return;
+        const ent = nm.get(hs[li]);
+        const f = String(e.perbaikan || "").trim(),
+          fs = strip(f),
+          qq = String(e.kutipan || "").trim();
+        /* beda hanya di spasi = SARAN (gaya), bukan SALAH */
+        if (fs && fs === q) {
+          const g =
+            "“" +
+            qq +
+            "” lebih rapi ditulis “" +
+            f +
+            "” (soal spasi / gaya penulisan, bukan salah).";
+          if (ent.g.length < 3 && ent.g.indexOf(g) < 0) ent.g.push(g);
+          return;
+        }
+        /* "BENAR" yang hanya menghilangkan 1-2 huruf di awal/akhir kutipan = Hana mengubah kata kamu, dibuang */
+        if (
+          fs &&
+          q.length > fs.length &&
+          q.length - fs.length <= 2 &&
+          (q.endsWith(fs) || q.startsWith(fs))
+        )
+          return;
+        if (ent.k.length >= 4) return;
+        if (ent.k.some((x) => strip(x.q) === q && strip(x.f) === fs)) return;
+        ent.k.push({
+          q: qq.slice(0, 200),
+          j: e.jenis,
+          a: e.alasan,
+          f: f,
+        });
+      });
+      const first = nm.get(hs[p.fresh[0]]);
+      (ai.saran || []).forEach((t) => {
+        if (!quotesOk(t)) return;
+        if (first && first.g.length < 3 && first.g.indexOf(t) < 0)
+          first.g.push(t);
+      });
+    }
+    /* cache baru = hanya baris yang masih ada di tulisan */
+    const lc = [],
+      byH = new Map(),
+      seenH = new Set();
+    hs.forEach((h) => {
+      if (!h || seenH.has(h)) return;
+      seenH.add(h);
+      const e = nm.get(h) || p.map.get(h);
+      if (e) {
+        lc.push(e);
+        byH.set(h, e);
+      }
+    });
+    const kes = [],
+      sar = [];
+    hs.forEach((h, i) => {
+      if (!h) return;
+      const e = byH.get(h);
+      if (!e) return;
+      (e.k || []).forEach((x) =>
+        kes.push({
+          kutipan: x.q,
+          baris: i + 1,
+          jenis: x.j,
+          alasan: x.a,
+          perbaikan: x.f,
+          h: h,
+        })
+      );
+    });
+    lc.forEach((e) =>
+      (e.g || []).forEach((t) => {
+        if (sar.indexOf(t) < 0) sar.push(t);
+      })
+    );
+    const full = !!ai && p.fresh.length >= p.uniq;
+    const pv = prev && prev.verdict;
+    let v;
+    if (kes.length)
+      v = (full ? ai.verdict : pv) === "salah" ? "salah" : "sebagian";
+    else if (full && ai.verdict === "bukan_bunpou") v = "bukan_bunpou";
+    else if (!ai && pv === "bukan_bunpou") v = "bukan_bunpou";
+    else v = "benar";
+    const pick = (a, b) => String(a || b || "").trim();
+    const ringkasan =
+      kes.length || v === "bukan_bunpou"
+        ? pick(ai && ai.ringkasan, prev && prev.ringkasan) ||
+          (v === "bukan_bunpou"
+            ? "Ini sepertinya bukan catatan bunpou."
+            : "Hampir benar, tinggal dirapikan sedikit ya 🌸")
+        : "";
+    const apresiasi =
+      !kes.length && v === "benar"
+        ? pick(ai && ai.apresiasi, prev && prev.apresiasi) ||
+          "Sugoi, tulisanmu sudah benar! 🌸"
+        : "";
+    const review = cleanReview({
+      verdict: v,
+      ringkasan: ringkasan,
+      apresiasi: apresiasi,
+      kesalahan: kes,
+      saran: sar,
+    });
+    return {
+      review: review,
+      lc: lc,
+      hist: updateHist(prevHist, review.kesalahan, text, Date.now()),
+    };
+  }
+  /* riwayat: catat kesalahan baru; tandai "sudah diperbaiki" kalau tidak muncul lagi */
+  function updateHist(prevHist, kes, text, now) {
+    const hist = (prevHist || []).map((e) => Object.assign({}, e));
+    const key = (q, f, h) =>
+      strip(q) + "\u0001" + strip(f) + "\u0001" + (h || "");
+    const curK = new Set(kes.map((k) => key(k.kutipan, k.perbaikan, k.h)));
+    const tn = strip(text);
+    hist.forEach((e) => {
+      if (!e.r && !curK.has(key(e.q, e.f, e.h))) {
+        e.r = now;
+        e.ok = e.f && tn.indexOf(strip(e.f)) >= 0 ? 1 : 0;
+      }
+    });
+    const open = new Set(
+      hist.filter((e) => !e.r).map((e) => key(e.q, e.f, e.h))
+    );
+    kes.forEach((k) => {
+      const kk = key(k.kutipan, k.perbaikan, k.h);
+      if (open.has(kk)) return;
+      open.add(kk);
+      hist.push({
+        q: String(k.kutipan || "").slice(0, 200),
+        f: String(k.perbaikan || "").slice(0, 300),
+        j: k.jenis,
+        a: String(k.alasan || "").slice(0, 300),
+        h: k.h || "",
+        d: now,
+        r: 0,
+        ok: 0,
+      });
+    });
+    while (hist.length > 40) {
+      let i = hist.findIndex((e) => e.r);
+      if (i < 0) i = 0;
+      hist.splice(i, 1);
+    }
+    return hist;
+  }
+  function applyBuilt(s, text, b) {
+    if (String(s.more || "").trim()) {
+      s.text = text;
+      s.more = "";
+    }
+    s.stale = false;
+    s.review = b.review;
+    s.lc = b.lc;
+    s.hist = b.hist;
+    s.reviewedAt = Date.now();
+    s.editing = false;
+    delete s.orig;
+  }
+
   /* ---------- tandai bagian salah (stabilo) ---------- */
   function locate(body, issues) {
     const lines = body.split("\n"),
@@ -820,7 +1146,83 @@
     return { html: h, loc: loc, iss: issues };
   }
 
-  /* v3.0: penanda untuk satu kertas. Kalau Hana bilang BENAR semua, seluruh tulisan (tanpa spasi di ujung) ditandai satu blok hijau; selain itu pakai penanda lonjong / kotak pada bagian yang salah. Kalau tulisan sudah berubah setelah diperiksa (stale), tanda hijau tidak dipasang supaya tidak menyesatkan. */
+  /* v3.1: cari kutipan di dalam satu baris, spasi diabaikan. Mengembalikan [awal, akhir] dalam tulisan penuh. */
+  function findInLine(line, q, used, base) {
+    const idx = [];
+    let st = "";
+    for (let i = 0; i < line.length; i++) {
+      if (!/\s/.test(line[i])) {
+        st += line[i];
+        idx.push(i);
+      }
+    }
+    const qs = strip(q);
+    if (!qs) return null;
+    let p = st.indexOf(qs);
+    while (p >= 0) {
+      const a = base + idx[p],
+        b = base + idx[p + qs.length - 1] + 1;
+      if (!used.some((u) => a < u[1] && b > u[0])) return [a, b];
+      p = st.indexOf(qs, p + 1);
+    }
+    return null;
+  }
+  /* v3.1: daftar kesalahan yang MASIH berlaku di tulisan sekarang. Setiap kesalahan menempel ke barisnya lewat sidik baris (h): kalau barisnya sudah kamu ubah, kesalahannya tidak ditampilkan lagi di kertas (tetap ada di Riwayat). Penanda tidak lagi bergeser ke tempat lain. */
+  function liveList(s) {
+    const r = s && s.review;
+    if (!r || !r.kesalahan.length) return [];
+    const text = String(s.text || "");
+    const lines = text.split("\n"),
+      starts = [];
+    let off = 0;
+    lines.forEach((l) => {
+      starts.push(off);
+      off += l.length + 1;
+    });
+    const hs = lines.map((l) => (l.trim() ? lnHash(l) : ""));
+    const used = [],
+      out = [];
+    r.kesalahan.forEach((k) => {
+      const q = String(k.kutipan || "").trim();
+      const b = (k.baris || 0) - 1;
+      const cand = [];
+      hs.forEach((h, i) => {
+        if (!h) return;
+        if (k.h) {
+          if (h === k.h) cand.push(i);
+        } else if (q && strip(lines[i]).indexOf(strip(q)) >= 0) cand.push(i);
+      });
+      if (!cand.length) return;
+      cand.sort((x, y) => Math.abs(x - b) - Math.abs(y - b));
+      let rng = null;
+      for (const i of cand) {
+        rng = findInLine(lines[i], q, used, starts[i]);
+        if (rng) break;
+      }
+      /* kutipan tidak ketemu persis (mis. beda spasi): tandai seluruh baris itu, tetap di barisnya */
+      if (!rng && k.h) {
+        for (const i of cand) {
+          const ln = lines[i];
+          const a0 = ln.search(/\S/);
+          if (a0 < 0) continue;
+          const a = starts[i] + a0,
+            e = starts[i] + ln.replace(/\s+$/, "").length;
+          if (!used.some((u) => a < u[1] && e > u[0])) {
+            rng = [a, e];
+            break;
+          }
+        }
+      }
+      if (rng) used.push(rng);
+      out.push({ k: k, rng: rng });
+    });
+    out.sort((x, y) =>
+      x.rng && y.rng ? x.rng[0] - y.rng[0] : x.rng ? -1 : y.rng ? 1 : 0
+    );
+    return out;
+  }
+
+  /* v3.0: penanda untuk satu kertas. Kalau Hana bilang BENAR semua, seluruh tulisan (tanpa spasi di ujung) ditandai satu blok hijau; selain itu pakai penanda lonjong / kotak pada bagian yang salah. Kalau tulisan sudah berubah setelah diperiksa (stale), tanda hijau tidak dipasang supaya tidak menyesatkan. v3.1: penanda salah dihitung dari liveList (menempel ke baris). */
   function reviewMark(s, si) {
     const r = s.review;
     if (r && r.verdict === "benar" && !r.kesalahan.length) {
@@ -831,7 +1233,12 @@
         return { html: "", loc: [[a, b]], iss: [{ ok: 1 }] };
       return { html: "", loc: [], iss: [] };
     }
-    return markedHTML(s.text, r.kesalahan, si);
+    const L = liveList(s);
+    return {
+      html: "",
+      loc: L.map((x) => x.rng),
+      iss: L.map((x) => x.k),
+    };
   }
 
   /* v2.9: bentuk penanda (lonjong / kotak) dan ikon catatan kaki. v3.0: "g" = hijau (semua benar) */
@@ -858,23 +1265,25 @@
     '<b class="bn-fpn">' +
     (i + 1) +
     "</b></span>";
-  /* v3.0: ikon telapak kaki sendirian di ujung tulisan. Hanya dipakai kalau tidak ada penanda di dalam tulisan (mis. kutipan tidak ketemu, bukan bunpou) atau sebagian kutipan tidak bisa ditandai, supaya modal koreksi tetap bisa dibuka. */
+  /* v3.1: tombol kecil berlabel di bawah tulisan untuk membuka modal koreksi + riwayat. Hanya muncul kalau TIDAK ada penanda di dalam tulisan (mis. semua baris yang dikoreksi sudah diubah, bukan bunpou, atau hanya ada saran). Tidak ada lagi ikon kaki polos di baris kosong. */
   function endFootHTML(s, si, mk) {
     const r = s.review;
     if (!r) return "";
     const loc = mk && mk.loc ? mk.loc : [];
-    const placed = loc.some(Boolean),
-      missed = loc.some((x) => !x);
-    if (placed && !missed) return "";
-    const k = r.verdict === "benar" && !r.kesalahan.length ? "g" : "o";
+    if (loc.some(Boolean)) return "";
+    const adaIsi =
+      r.verdict === "bukan_bunpou" ||
+      r.saran.length ||
+      r.kesalahan.length ||
+      (s.hist && s.hist.length) ||
+      (r.verdict === "benar" && !r.kesalahan.length);
+    if (!adaIsi) return "";
     return (
-      '<div class="bn-fnrow"><span class="bn-fp" data-s="' +
+      '<div class="bn-fnrow"><button type="button" class="bn-fnbtn" data-act="foot" data-s="' +
       si +
-      '" data-i="-1" data-k="' +
-      k +
-      '" role="button" aria-label="Lihat koreksi Hana">' +
+      '" data-i="-1" aria-label="Lihat koreksi dan riwayat Hana">' +
       FP_SVG +
-      "</span></div>"
+      "<span>Lihat koreksi &amp; riwayat</span></button></div>"
     );
   }
 
@@ -887,7 +1296,7 @@
       ? '<button type="button" class="bn-fig-x" data-act="delImg" aria-label="Hapus gambar"><i class="fa-solid fa-xmark"></i></button>'
       : "") +
     "</span></figure>";
-  /* s = {text,fmt,imgs}. mk = hasil markedHTML (opsional, untuk penanda dari Hana). edit = true untuk editor. */
+  /* s = {text,fmt,imgs}. mk = hasil reviewMark (opsional, untuk penanda dari Hana). edit = true untuk editor. */
   function richHTML(s, mk, edit, si) {
     const text = String(s.text || "");
     const fmt = s.fmt || [];
@@ -1382,6 +1791,11 @@
       const el = $("bnFoot");
       if (e.target === el || e.target.closest("[data-fo]")) {
         closeFoot();
+        return;
+      }
+      const tb = e.target.closest("[data-ftab]");
+      if (tb) {
+        switchFootTab(tb.dataset.ftab);
         return;
       }
       const j = e.target.closest("[data-jump]");
@@ -3305,7 +3719,7 @@
     if (!c) return;
     c.innerHTML =
       '<div class="bn-cbox"><div class="e">🪄</div><h3>Hana siap mengoreksi</h3>' +
-      '<p style="margin-bottom:12px">Tulis dulu di kertas, lalu tekan Periksa. Hana hanya memeriksa kertas yang sedang kamu buka. Bagian yang salah ditandai lingkaran / kotak dan ikon telapak kaki; ketuk ikonnya untuk membaca koreksi lengkap. Kalau semuanya benar, seluruh tulisan diberi tanda hijau dengan satu ikon telapak kaki di ujungnya. Selagi Hana bekerja, modalnya bisa di-minimize supaya kamu bisa membaca kertas lain. Kertas penuh? Geser kertas ke kiri untuk kertas baru dan ke kanan untuk kembali. Blok tulisan untuk membuka editor: tebal, miring, coret, warna, atau sisipkan gambar di bawahnya (gambar tidak dibaca Hana). Gambar dan coretan otomatis terkunci: ketuk sekali untuk mengaturnya, ketuk di luar untuk mengunci lagi. Di pojok kiri bawah kertas ada Undo, Redo, dan Tab.</p>' +
+      '<p style="margin-bottom:12px">Tulis dulu di kertas, lalu tekan Periksa. Hana hanya memeriksa kertas yang sedang kamu buka, dan baris yang tidak berubah tidak diperiksa ulang supaya vonisnya tetap konsisten. Bagian yang salah ditandai lingkaran / kotak dan ikon telapak kaki; ketuk ikonnya untuk membaca koreksi lengkap dan riwayatnya. Kalau semuanya benar, seluruh tulisan diberi tanda hijau dengan satu ikon telapak kaki di ujungnya. Selagi Hana bekerja, modalnya bisa di-minimize supaya kamu bisa membaca kertas lain. Kertas penuh? Geser kertas ke kiri untuk kertas baru dan ke kanan untuk kembali. Blok tulisan untuk membuka editor: tebal, miring, coret, warna, atau sisipkan gambar di bawahnya (gambar tidak dibaca Hana). Gambar dan coretan otomatis terkunci: ketuk sekali untuk mengaturnya, ketuk di luar untuk mengunci lagi. Di pojok kiri bawah kertas ada Undo, Redo, dan Tab.</p>' +
       '<div class="tags"><span>Partikel</span><span>Bentuk kata</span><span>Urutan kata</span><span>Terjemahan</span><span>Penjelasan aturan</span></div>' +
       '<button type="button" class="bn-btn" data-c="no" style="width:100%;min-height:46px">Mengerti</button></div>';
     c.classList.add("open");
@@ -3542,28 +3956,43 @@
     salah: ["bad", "✗ SALAH"],
     bukan_bunpou: ["none", "BUKAN BUNPOU"],
   };
-  /* ---------- v2.9: modal catatan kaki (rincian koreksi Hana). v3.0: ringkasan di kertas dihapus, semua rincian hanya ada di modal ini ---------- */
+  /* ---------- v2.9: modal catatan kaki (rincian koreksi Hana). v3.0: ringkasan di kertas dihapus, semua rincian hanya ada di modal ini. v3.1: tab Terbaru + Riwayat, hanya menampilkan kesalahan yang barisnya masih sama, SALAH dan SARAN dipisah. ---------- */
   function footHTML(s, si) {
     const r = s.review;
     const vt = VTAG[r.verdict] || VTAG.sebagian;
-    const kes = r.kesalahan,
-      n = kes.length;
-    const loc = locate(s.text, kes);
+    const L = liveList(s);
+    const n = L.length;
+    const stale = !!s.stale;
+    const hist = (s.hist || []).slice();
+    const curH = new Set(
+      String(s.text || "")
+        .split("\n")
+        .map((l) => (l.trim() ? lnHash(l) : ""))
+        .filter(Boolean)
+    );
+    const hidden = Math.max(0, r.kesalahan.length - n);
     const full = String(
       (r.verdict === "benar" ? r.apresiasi || r.ringkasan : r.ringkasan) || ""
     ).trim();
+    let sub;
+    if (n) sub = n + " catatan kaki di kertas ini";
+    else if (r.kesalahan.length) sub = "Baris yang dikoreksi sudah kamu ubah";
+    else sub = "Tidak ada yang perlu diperbaiki";
     let h = '<div class="bn-fo-sheet" role="dialog" aria-label="Koreksi Hana">';
     h +=
       '<div class="bn-fo-h"><span class="bn-fo-av">' +
       FP_SVG +
       '</span><div class="bn-fo-t"><b>Koreksi Hana</b><small>' +
-      (n
-        ? n + " catatan kaki di kertas ini"
-        : "Tidak ada yang perlu diperbaiki") +
+      esc(sub) +
       '</small></div><button type="button" class="bn-fo-x" data-fo="close" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>';
+    if (hist.length)
+      h +=
+        '<div class="bn-fo-tabs"><button type="button" class="on" data-ftab="now">Terbaru</button><button type="button" data-ftab="his">Riwayat<i>' +
+        hist.length +
+        "</i></button></div>";
     if (n > 1) {
       h += '<div class="bn-fo-jump">';
-      kes.forEach((k, j) => {
+      L.forEach((x, j) => {
         h +=
           '<button type="button" data-jump="' +
           j +
@@ -3574,8 +4003,11 @@
       });
       h += "</div>";
     }
-    h += '<div class="bn-fo-body">';
-    if (full)
+    h += '<div class="bn-fo-body"><div class="bn-fo-pane" data-pane="now">';
+    if (stale)
+      h +=
+        '<div class="bn-fo-note">Tulisanmu sudah berubah sejak diperiksa. Tekan <b>Periksa</b> untuk mengecek bagian yang baru; baris yang tidak berubah tetap memakai hasil yang sama.</div>';
+    if (full && !stale)
       h +=
         '<div class="bn-fo-sum"><span class="bn-fo-tag ' +
         vt[0] +
@@ -3584,7 +4016,8 @@
         "</span><p>" +
         esc(full) +
         "</p></div>";
-    kes.forEach((k, j) => {
+    L.forEach((x, j) => {
+      const k = x.k;
       h +=
         '<article class="bn-fo-card" data-i="' +
         j +
@@ -3595,7 +4028,7 @@
         '</span><span class="bn-fo-ty">' +
         esc(JENIS[k.jenis] || "Lainnya") +
         "</span>" +
-        (loc[j] ? "" : "<em>(tidak bisa ditandai di tulisan)</em>") +
+        (x.rng ? "" : "<em>(tidak bisa ditandai di tulisan)</em>") +
         "</div>";
       if (k.kutipan)
         h +=
@@ -3614,16 +4047,84 @@
         esc(k.alasan) +
         "</p></article>";
     });
+    if (hidden && n)
+      h +=
+        '<div class="bn-fo-note">' +
+        hidden +
+        " koreksi lain ada di baris yang sudah kamu ubah. Lihat di tab Riwayat.</div>";
     if (r.saran.length) {
-      h += '<div class="bn-fo-sar"><b>💡 Saran Hana:</b><ul>';
+      h +=
+        '<div class="bn-fo-sar"><b>💡 Saran Hana (opsional, bukan salah):</b><ul>';
       r.saran.forEach((x) => {
         h += "<li>" + esc(x) + "</li>";
       });
       h += "</ul></div>";
     }
+    h += "</div>";
+    if (hist.length) {
+      h += '<div class="bn-fo-pane" data-pane="his" hidden>';
+      const rank = (e) => (e.r ? 1 : 0);
+      hist.sort((a, b) =>
+        rank(a) !== rank(b) ? rank(a) - rank(b) : (b.r || b.d) - (a.r || a.d)
+      );
+      hist.forEach((e) => {
+        const stt = e.r ? "fixed" : curH.has(e.h) ? "open" : "edit";
+        const lbl =
+          stt === "fixed"
+            ? "✓ Sudah diperbaiki"
+            : stt === "open"
+            ? "● Belum diperbaiki"
+            : "✎ Baris diubah, belum dicek ulang";
+        h +=
+          '<article class="bn-fo-hi" data-st="' +
+          stt +
+          '"><div class="bn-fo-hi-top"><span class="bn-fo-st ' +
+          stt +
+          '">' +
+          lbl +
+          "</span><small>Ditemukan " +
+          esc(fmtDate(e.d)) +
+          "</small></div>" +
+          '<div class="bn-fo-r"><span class="bn-fo-tag bad">SEBELUM</span><s>' +
+          esc(e.q) +
+          "</s></div>" +
+          (e.f
+            ? '<div class="bn-fo-r"><span class="bn-fo-tag ok">SESUDAH</span><mark>' +
+              esc(e.f) +
+              "</mark></div>"
+            : "") +
+          '<p class="bn-fo-why"><b>' +
+          esc(JENIS[e.j] || "Lainnya") +
+          ":</b> " +
+          esc(e.a) +
+          "</p>" +
+          (e.r
+            ? '<small class="bn-fo-hi-fix">Diperbaiki ' +
+              esc(fmtDate(e.r)) +
+              (e.ok ? " · sesuai saran Hana" : "") +
+              "</small>"
+            : "") +
+          "</article>";
+      });
+      h += "</div>";
+    }
     h +=
       '</div><div class="bn-fo-f"><button type="button" class="bn-fo-ok" data-fo="close">Mengerti 🌸</button></div></div>';
     return h;
+  }
+  function switchFootTab(t) {
+    const el = $("bnFoot");
+    if (!el) return;
+    el.querySelectorAll("[data-ftab]").forEach((b) =>
+      b.classList.toggle("on", b.dataset.ftab === t)
+    );
+    el.querySelectorAll(".bn-fo-pane").forEach((p) => {
+      p.hidden = p.dataset.pane !== t;
+    });
+    const j = el.querySelector(".bn-fo-jump");
+    if (j) j.hidden = t !== "now";
+    const bd = el.querySelector(".bn-fo-body");
+    if (bd) bd.scrollTop = 0;
   }
   function jumpFoot(j) {
     const el = $("bnFoot");
@@ -3924,6 +4425,8 @@
         reviewedAt: at,
         fmt: cleanFmt(s.fmt, text.length),
         imgs: cleanImgs(s.imgs, text.length),
+        lc: s.lc || [],
+        hist: s.hist || [],
       });
       if (i <= pg) np = saved.length - 1;
       if (i === pg) chkIdx = saved.length - 1;
@@ -4010,7 +4513,7 @@
       renderBar();
     }
   }
-  /* v3.0: onlyIdx = nomor kertas yang diperiksa. Kosong = kertas yang sedang dibuka. Kertas lain TIDAK ikut dikirim ke Gemini. */
+  /* v3.0: onlyIdx = nomor kertas yang diperiksa. Kosong = kertas yang sedang dibuka. Kertas lain TIDAK ikut dikirim ke Gemini. v3.1: baris yang tidak berubah memakai hasil cache; kalau tidak ada baris baru, Gemini tidak dipanggil sama sekali. */
   async function runReviews(onlyIdx) {
     if (!cur || !cur.id || st.checking) return;
     const a = getAuth();
@@ -4019,7 +4522,27 @@
     const only = onlyIdx == null ? pg : onlyIdx;
     const todo = [];
     const so = target.sections[only];
-    if (so && merged(so).trim() && perlu(so)) todo.push(only);
+    if (so && merged(so).trim() && perlu(so)) {
+      /* v3.1: tidak ada baris baru -> susun hasil dari cache, tanpa Gemini */
+      const t1 = merged(so),
+        p1 = planCheck(t1, so.lc);
+      if (!p1.fresh.length && so.lc && so.lc.length) {
+        applyBuilt(so, t1, buildReview(t1, p1, null, so.review, so.hist));
+        upsert(target);
+        fb(notePath(a.key, target.id), "PATCH", {
+          sections: dbSections(target),
+          body: joinBody(target.sections.map((x) => ({ text: merged(x) }))),
+          updatedAt: Date.now(),
+        }).catch(() => {
+          if (isOpen()) toast("Hasil periksa gagal disimpan ke akun");
+        });
+        toast("Tidak ada baris baru, hasil koreksi tetap sama ✓");
+        renderPage();
+        renderBar();
+        return;
+      }
+      todo.push(only);
+    }
     if (!todo.length) {
       renderPage();
       renderBar();
@@ -4074,20 +4597,20 @@
       const s = target.sections[i];
       if (sig.aborted) break;
       try {
-        const r = await askHana({
-          title: secTitle(target, i),
-          body: merged(s),
-        });
-        if (sig.aborted) break;
-        if (String(s.more || "").trim()) {
-          s.text = merged(s);
-          s.more = "";
+        /* v3.1: hanya baris baru / yang diedit yang diminta diperiksa; baris lain memakai cache */
+        const txt = merged(s);
+        const pl = planCheck(txt, s.lc);
+        let r = null;
+        if (pl.fresh.length) {
+          r = await askHana({
+            title: secTitle(target, i),
+            body: txt,
+            focus:
+              pl.fresh.length < pl.uniq ? pl.fresh.map((x) => x + 1) : null,
+          });
+          if (sig.aborted) break;
         }
-        s.stale = false;
-        s.review = r;
-        s.reviewedAt = Date.now();
-        s.editing = false;
-        delete s.orig;
+        applyBuilt(s, txt, buildReview(txt, pl, r, s.review, s.hist));
         fb(notePath(a.key, target.id), "PATCH", {
           sections: dbSections(target),
           body: joinBody(target.sections.map((x) => ({ text: merged(x) }))),
