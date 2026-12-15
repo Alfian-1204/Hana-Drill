@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v2.7) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. */
+/* Hana Drill — catatan-bunpou.js (v2.8) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. */
 (function () {
   "use strict";
 
@@ -1214,7 +1214,7 @@
       '<div class="bn-ttl"><h2 id="bnHT">Buku Bunpou <span>文法</span></h2><small id="bnHS"></small></div>' +
       '<button type="button" class="bn-newbtn hidden" id="bnNewBtn" aria-label="Buat catatan baru"><span class="ic"><i class="fa-solid fa-pen-to-square"></i></span>Buat Catatan</button>' +
       '<button type="button" class="bn-ibtn bn-min hidden" id="bnMin" aria-label="Minimize kertas" title="Minimize"><i class="fa-solid fa-compress"></i></button>' +
-      '<button type="button" class="bn-ibtn bn-del hidden" id="bnDel" aria-label="Hapus catatan"><i class="fa-solid fa-trash"></i></button>' +
+      '<button type="button" class="bn-ibtn bn-del hidden" id="bnDel" aria-label="Hapus kertas ini" title="Hapus kertas ini"><i class="fa-solid fa-trash"></i></button>' +
       "</header>" +
       '<main class="bn-main" id="bnMain">' +
       '<section id="bnBoot" class="hidden"><div class="bn-boot"><span class="fl">🌸</span></div></section>' +
@@ -1247,7 +1247,7 @@
       window.visualViewport.addEventListener("scroll", fitViewport);
     }
     $("bnBack").onclick = () => goBack(false);
-    $("bnDel").onclick = askDelete;
+    $("bnDel").onclick = askTearPaper;
     $("bnMin").onclick = () => minimizePage(false);
     $("bnNewBtn").onclick = startNew;
 
@@ -1315,6 +1315,14 @@
       renderShelf();
     });
     $("bnShelf").addEventListener("click", (e) => {
+      /* v2.8: tombol hapus di sampul didahulukan, supaya tidak ikut membuka buku */
+      const dl = e.target.closest(".bn-bk-del");
+      if (dl) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!dl.closest(".bn-bk-out")) askDeleteBook(dl.dataset.id);
+        return;
+      }
       const bk = e.target.closest(".bn-book[data-id]");
       if (bk) {
         openNote(bk.dataset.id);
@@ -1382,6 +1390,7 @@
       cur.title = t.value;
       dirty = true;
       queueDraft();
+      syncDel();
       return;
     }
     if (t && t.matches && t.matches("input.bn-sub")) {
@@ -1393,12 +1402,14 @@
       t.nextElementSibling.classList.toggle("hidden", beda);
       dirty = true;
       queueDraft();
+      syncDel();
       return;
     }
     if (t && t.classList && t.classList.contains("bn-more")) {
       cur.sections[+t.dataset.s].more = t.innerText;
       dirty = true;
       queueDraft();
+      syncDel();
       return;
     }
     const ed = t && t.closest && t.closest(".bn-body");
@@ -1455,6 +1466,7 @@
     sizeEd(ed);
     updateCount();
     renderPager();
+    syncDel();
     clearTimeout(histT);
     histSec = i;
     if (discrete) {
@@ -1754,6 +1766,7 @@
     renderPager();
     updateQt();
     updateFmt();
+    syncDel();
   }
   function histStep(dir) {
     const ae = document.activeElement;
@@ -2743,13 +2756,14 @@
   }
   function bookHTML(n, i) {
     return (
-      '<button type="button" class="bn-book c' +
+      '<div class="bn-book c' +
       (i % 4) +
       '" data-id="' +
       esc(n.id) +
       '" style="animation-delay:' +
       Math.min(i, 8) * 0.05 +
       's">' +
+      '<button type="button" class="bn-bookbtn">' +
       '<span class="bn-cover">' +
       '<span class="bn-rings"><i></i><i></i><i></i></span>' +
       '<span class="bn-lab"><b class="bn-bk-t">' +
@@ -2765,7 +2779,14 @@
       esc(fmtTime(noteTs(n))) +
       "</small></span>" +
       "</span>" +
-      "</button>"
+      "</button>" +
+      /* v2.8: tombol hapus buku, tombol SENDIRI (bukan di dalam tombol buku) supaya klik hapus tidak membuka buku */
+      '<button type="button" class="bn-bk-del" data-id="' +
+      esc(n.id) +
+      '" aria-label="Hapus buku ' +
+      esc(n.title || "tanpa judul") +
+      '" title="Hapus buku"><i class="fa-solid fa-trash-can"></i></button>' +
+      "</div>"
     );
   }
   function renderShelf() {
@@ -2862,7 +2883,7 @@
         " <span>文法</span>";
       hs.textContent = "Khusus bunpou · dikoreksi Hana";
       nb.classList.add("hidden");
-      del.classList.toggle("hidden", !(cur && cur.id));
+      del.classList.toggle("hidden", !paperHasContent(pg));
     } else if (view === "key") {
       ht.innerHTML = "Pengaturan API <span>🔑</span>";
       hs.textContent = isAdmin()
@@ -2990,6 +3011,7 @@
     renderPager();
     updateFmt();
     updateQt();
+    syncDel();
   }
   /* v2.8: tombol kecil di pojok kiri bawah kertas; ketuk = buka card alat tulis */
   const QT_HTML =
@@ -3683,34 +3705,273 @@
       renderBar();
     }
   }
-  function askDelete() {
-    if (!cur || !cur.id) return;
+  /* ---------- v2.8: HAPUS KERTAS (robek satu kertas) & HAPUS BUKU (tombol di sampul) ---------- */
+  /* penanda tak terlihat di akhir judul (jenis kertas, ditulis catatan-bunpou-ui.js) */
+  const PAPER_MARK = "\u2064";
+  const TEAR_MS = 1200; /* lama animasi kertas diremuk & dibuang */
+  let tearing = false;
+  /* kertas ke-i "ada isinya" kalau punya judul, tulisan, tulisan lanjutan, atau gambar */
+  function paperHasContent(i) {
+    const s = cur && cur.sections[i];
+    if (!s) return false;
+    if (
+      String(s.text || "").trim() ||
+      String(s.more || "").trim() ||
+      (s.imgs || []).length
+    )
+      return true;
+    return i === 0
+      ? !!String(cur.title || "")
+          .split(PAPER_MARK)
+          .join("")
+          .trim()
+      : !!String(s.title || "").trim();
+  }
+  /* ada kertas LAIN (selain ke-i) yang berisi? */
+  const hasOtherPaper = (i) =>
+    !!cur &&
+    cur.sections.some(
+      (s, j) => j !== i && (merged(s).trim() || (s.imgs || []).length)
+    );
+  /* tombol hapus hanya tampil di kertas yang sudah ada judul / isinya. Kertas kosong: hanya tombol minimize */
+  function syncDel() {
+    const d = $("bnDel");
+    if (!d) return;
+    d.classList.toggle("hidden", !(view === "edit" && paperHasContent(pg)));
+  }
+  /* buang kertas ke-i dari model. Kalau kertas pertama (pemilik judul) yang dibuang, judul diteruskan ke kertas berikutnya */
+  function dropSection(n, i) {
+    if (i === 0 && n.sections.length > 1) {
+      const old = String(n.title || "");
+      const mk = old.split(PAPER_MARK).length - 1;
+      const next = n.sections[1];
+      n.title =
+        (String(next.title || "").trim() || old.split(PAPER_MARK).join("")) +
+        PAPER_MARK.repeat(mk);
+      next.title = "";
+    }
+    n.sections.splice(i, 1);
+  }
+  /* simpan catatan ke Firebase (cara & bentuk data sama persis dengan tombol Simpan) */
+  async function saveNoteRemote(key, nc) {
+    const now = Date.now();
+    const sv = toSaved(cloneNote(nc));
+    const secs = sv.sections.map((s) =>
+      Object.assign({}, s, {
+        fmt: cleanFmt(s.fmt, String(s.text).length),
+        imgs: cleanImgs(s.imgs, String(s.text).length),
+      })
+    );
+    const body = joinBody(secs.map((s) => ({ text: merged(s) })));
+    const title = String(nc.title || "").trim();
+    const n = {
+      id: nc.id,
+      title: title || autoTitle(body),
+      body: body,
+      createdAt: nc.createdAt || now,
+      updatedAt: now,
+      sections: secs,
+    };
+    await fb(notePath(key, nc.id), "PUT", dbNote(n));
+    return n;
+  }
+  /* tombol hapus di header: hapus HANYA kertas yang sedang dibuka */
+  function askTearPaper() {
+    if (!cur || view !== "edit" || tearing) return;
+    if (busy || st.checking || flip) {
+      toast("Tunggu sebentar, Hana masih bekerja 🌸");
+      return;
+    }
+    if (!paperHasContent(pg)) return;
+    const last = !hasOtherPaper(pg);
+    const judul =
+      String(cur.title || "")
+        .split(PAPER_MARK)
+        .join("")
+        .trim() || "tanpa judul";
     ask(
-      "🗑️",
-      "Hapus catatan ini?",
-      "Catatan “" +
-        (cur.title || "tanpa judul") +
-        "” beserta hasil koreksinya akan dihapus permanen dari akunmu.",
+      "📄",
+      "Hapus kertas ini?",
+      last
+        ? cur.id
+          ? "Ini kertas terakhir di catatan “" +
+            judul +
+            "”, jadi seluruh catatan beserta hasil koreksinya ikut dihapus permanen."
+          : "Semua tulisan di kertas ini akan dibuang dan tidak bisa dikembalikan."
+        : "Kertas " +
+            (pg + 1) +
+            " akan dirobek dan dihapus permanen beserta hasil koreksinya. Kertas lain di catatan ini tidak ikut terhapus.",
       "Ya, Hapus",
-      doDelete,
+      doTearPaper,
       "Batal",
       true
     );
   }
-  async function doDelete() {
+  async function doTearPaper() {
+    if (!cur || view !== "edit" || tearing || busy || st.checking || flip)
+      return;
     const a = getAuth();
-    if (!a || !cur || !cur.id) return;
-    const id = cur.id;
+    if (!a) {
+      toast("Login dulu ya 🌸");
+      return;
+    }
+    const ref = cur,
+      i = pg;
+    if (!ref.sections[i]) return;
+    const saved = !!ref.id,
+      id = ref.id,
+      last = !hasOtherPaper(i);
+    let n = null;
+    /* 1) catatan yang sudah tersimpan: hapus di Firebase DULU. Kalau gagal, tidak ada yang berubah */
+    if (saved) {
+      busy = true;
+      renderBar();
+      try {
+        if (last) await fb(notePath(a.key, id), "DELETE");
+        else {
+          const nc = cloneNote(ref);
+          dropSection(nc, i);
+          n = await saveNoteRemote(a.key, nc);
+        }
+      } catch (_) {
+        busy = false;
+        renderBar();
+        toast("Gagal menghapus kertas. Cek koneksi internetmu.");
+        return;
+      }
+      busy = false;
+      if (last) notes = notes.filter((x) => x.id !== id);
+      else upsert(n);
+      clearDraft();
+      /* kalau user sempat keluar dari catatan ini selama menunggu, datanya sudah beres: tidak perlu animasi */
+      if (cur !== ref || view !== "edit") {
+        if (view === "list") renderShelf();
+        renderHead();
+        renderBar();
+        return;
+      }
+    }
+    /* 2) salinan kertas yang akan diremuk (dibuat SEBELUM isinya diganti) */
+    const stage = $("bnStage"),
+      live = $("bnLive"),
+      lp = live ? live.querySelector(".bn-paper") : null;
+    const calm = !!(
+      window.matchMedia &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    let ghost = null;
+    if (stage && lp && !calm) {
+      try {
+        const ae = document.activeElement;
+        if (ae && ae.blur && page.contains(ae)) ae.blur();
+      } catch (_) {}
+      ghost = document.createElement("div");
+      ghost.className = "bn-tear";
+      ghost.innerHTML = pageHTML(i, false);
+      const gp = ghost.querySelector(".bn-paper");
+      if (gp) {
+        gp.style.height = lp.style.height;
+        gp.insertAdjacentHTML("beforeend", '<i class="bn-wrinkle"></i>');
+      }
+      const sc0 = live.querySelector(".bn-psc");
+      stage.appendChild(ghost);
+      const sc1 = ghost.querySelector(".bn-psc");
+      if (sc0 && sc1) sc1.scrollTop = sc0.scrollTop;
+    }
+    /* 3) ganti isi catatan di belakang kertas yang diremuk */
+    if (last) {
+      ref.title = "";
+      ref.sections = [{ text: "", review: null }];
+      pg = 0;
+      dirty = false;
+      if (!saved) clearDraft();
+    } else {
+      dropSection(ref, i);
+      pg = Math.min(i, ref.sections.length - 1);
+      if (saved) dirty = false;
+      else {
+        dirty = true;
+        queueDraft();
+      }
+    }
+    resetHist();
+    renderPage();
+    renderHead();
+    renderBar();
+    /* 4) animasi: kertas diremuk jadi bola, lalu dilempar ke kanan */
+    const fin = () => {
+      if (ghost) {
+        try {
+          ghost.remove();
+        } catch (_) {}
+      }
+      if (page) page.classList.remove("bn-tearing");
+      tearing = false;
+      if (saved && last && view === "edit") {
+        showList();
+        toast("Kertas terakhir dihapus, catatan ikut dihapus");
+      }
+    };
+    if (!(saved && last)) toast("Kertas dihapus");
+    if (ghost) {
+      tearing = true;
+      page.classList.add("bn-tearing");
+      const gp = ghost.querySelector(".bn-paper");
+      void ghost.offsetWidth;
+      if (gp) gp.classList.add("bn-crumple");
+      setTimeout(fin, TEAR_MS);
+    } else fin();
+  }
+
+  /* tombol hapus di sampul buku: hapus SELURUH buku beserta semua kertasnya */
+  function askDeleteBook(id) {
+    const n = notes.find((x) => x.id === id);
+    if (!n) return;
+    ask(
+      "🗑️",
+      "Hapus buku ini?",
+      "Buku “" +
+        String(n.title || "tanpa judul")
+          .split(PAPER_MARK)
+          .join("") +
+        "” beserta semua kertas dan hasil koreksinya akan dihapus permanen dari akunmu.",
+      "Ya, Hapus",
+      () => doDeleteBook(id),
+      "Batal",
+      true
+    );
+  }
+  async function doDeleteBook(id) {
+    const a = getAuth();
+    if (!a) return;
     try {
       await fb(notePath(a.key, id), "DELETE");
     } catch (_) {
       toast("Gagal menghapus. Cek koneksi internetmu.");
       return;
     }
-    notes = notes.filter((x) => x.id !== id);
-    dirty = false;
-    showList();
-    toast("Catatan dihapus");
+    /* kalau buku ini sedang jadi draf (minimize), drafnya ikut dibuang supaya tidak hidup lagi */
+    const dr = getDraft();
+    if (dr && dr.cur && dr.cur.id === id) clearDraft();
+    const el = document.querySelector(
+      '#bnShelf .bn-book[data-id="' +
+        (window.CSS && CSS.escape ? CSS.escape(id) : id) +
+        '"]'
+    );
+    const calm = !!(
+      window.matchMedia &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    const finish = () => {
+      notes = notes.filter((x) => x.id !== id);
+      if (view === "list") renderShelf();
+      renderHead();
+      toast("Buku dihapus");
+    };
+    if (el && !calm) {
+      el.classList.add("bn-bk-out");
+      setTimeout(finish, 420);
+    } else finish();
   }
 
   /* ---------- halaman Pengaturan API Hana (khusus admin) ---------- */
