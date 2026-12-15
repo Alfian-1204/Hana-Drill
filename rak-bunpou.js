@@ -1,4 +1,4 @@
-/* Hana Drill — rak-bunpou.js (v2.1)
+/* Hana Drill — rak-bunpou.js (v2.2)
    Tambahan tampilan Buku Bunpou, tanpa mengubah catatan-bunpou.js / .css:
    1) lebih dari 8 catatan = dibagi per halaman, digeser kanan/kiri
    2) kartu filter tetap menempel di atas
@@ -172,7 +172,8 @@ css.textContent=`
 .rk-btn:disabled{opacity:.45;cursor:default}
 
 /* ikon di atas warna tema: warna dipaksa mengikuti --rk-on (otomatis terang/gelap sesuai tema) */
-#bnPage .rk-seg button.on i,#bnPage .rk-ib:not(.alt) i,#bnPage .rk-close i,#bnPage .rk-orb i,#bnPage .rk-ic i,#bnPage .rk-mt em i{color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important;background:none!important}
+#bnPage .rk-seg button.on i,#bnPage .rk-ib:not(.alt) i,#bnPage .rk-orb i,#bnPage .rk-ic i{color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important;background:none!important}
+#bnPage .rk-close i{background:var(--grad)!important;color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important}
 #bnPage .rk-ric i{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
 #bnPage .rk-ib.alt i,#bnPage .rk-sic,#bnPage .rk-clr i{color:inherit!important;-webkit-text-fill-color:currentColor!important;background:none!important}
 #bnPage .rk-sic{color:var(--pink2)!important;-webkit-text-fill-color:var(--pink2)!important}
