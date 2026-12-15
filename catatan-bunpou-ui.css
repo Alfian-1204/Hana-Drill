@@ -199,3 +199,38 @@
    Badge pensil kanan atas (.bn-fab-badge) HANYA tampil saat ada draf / kertas di-minimize (.bnf-draft). */
 body #bunpouFab:not(.bnf-hana) .bn-fab-hana{display:none!important}
 body #bunpouFab:not(.bnf-draft) .bn-fab-badge{display:none!important}
+
+/* ===== SAMPUL TOMBOL BUKU (#bunpouFab): "Catatanku" hardcover emas (foil) =====
+   Hanya tampilan. Teks asli di HTML/JS ("Catatan Bunpou", "Lanjut Menulis", 文法, 下書き) disembunyikan
+   dan diganti lewat CSS, jadi logika catatan-bunpou.js tidak disentuh. Warna sampul tetap mengikuti tema (Custom Warna). */
+body #bunpouFab .bn-fab-cover{
+ background:linear-gradient(135deg,color-mix(in srgb,var(--pink2) 62%,#000) 0%,color-mix(in srgb,var(--pink2) 46%,#000) 55%,color-mix(in srgb,var(--pink2) 34%,#000) 100%)}
+body #bunpouFab .bn-fab-cover::after{border:1px solid rgba(246,215,122,.95);box-shadow:0 0 0 2px rgba(246,215,122,.22),inset 0 0 0 2px rgba(0,0,0,.18)}
+/* label putih dibuang: judul langsung dicetak di sampul */
+body #bunpouFab .bn-fab-lab{left:16px;right:4px;top:5px;bottom:5px;gap:3px;padding:0 1px;border-radius:0;
+ background:none!important;box-shadow:none!important;color:#f6d77a;overflow:hidden;justify-content:center}
+/* kanji 花 besar samar di latar */
+body #bunpouFab .bn-fab-lab::before{content:"花";position:absolute;left:0;right:0;top:50%;transform:translateY(-46%);text-align:center;
+ font:900 64px/1 "Noto Sans JP",system-ui,sans-serif;color:#f6d77a;opacity:.13;pointer-events:none}
+/* hanko (stempel merah) di pojok kanan bawah */
+body #bunpouFab .bn-fab-lab::after{content:"日";position:absolute;right:2px;bottom:2px;width:13px;height:13px;border-radius:2px;
+ background:#c8323c;color:#ffeede;font:900 8.5px/13px "Noto Sans JP",system-ui,sans-serif;text-align:center;transform:rotate(-7deg);
+ box-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
+/* teks asli disembunyikan */
+body #bunpouFab .bn-fab-lab small,body #bunpouFab .bn-fab-lab b{font-size:0!important;line-height:0!important;letter-spacing:0!important;color:transparent!important;position:relative;z-index:1;display:flex;align-items:center;justify-content:center}
+/* sakura emas di atas */
+body #bunpouFab .bn-fab-lab small::before{content:"";display:block;width:15px;height:15px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg fill='%23f6d77a' stroke='%23b9862a' stroke-width='.6'%3E%3Cpath d='M0-2C-5-6-4-11 0-10C4-11 5-6 0-2Z'/%3E%3Cpath d='M0-2C-5-6-4-11 0-10C4-11 5-6 0-2Z' transform='rotate(72)'/%3E%3Cpath d='M0-2C-5-6-4-11 0-10C4-11 5-6 0-2Z' transform='rotate(144)'/%3E%3Cpath d='M0-2C-5-6-4-11 0-10C4-11 5-6 0-2Z' transform='rotate(216)'/%3E%3Cpath d='M0-2C-5-6-4-11 0-10C4-11 5-6 0-2Z' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='1.8' fill='%23b9862a'/%3E%3C/svg%3E") center/contain no-repeat;
+ filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+/* judul + penanda 日本語 */
+body #bunpouFab .bn-fab-lab b{flex-direction:column-reverse;gap:3px}
+body #bunpouFab .bn-fab-lab b::after{content:"Catatanku";white-space:nowrap;
+ font:700 10px/1.1 "Fredoka","Noto Sans JP",system-ui,sans-serif;letter-spacing:0;
+ background:linear-gradient(180deg,#fff3b0 0%,#f2c75c 45%,#b9862a 58%,#f6d77a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+body #bunpouFab .bn-fab-lab b::before{content:"日本語";white-space:nowrap;
+ font:700 7.5px/1 "Noto Sans JP",system-ui,sans-serif;letter-spacing:.28em;margin-right:-.28em;color:#f0cf7a;opacity:.9}
+/* ada draf: sakura diganti stempel merah 下書き, hanko disembunyikan (judul tetap "Catatanku") */
+body #bunpouFab.bnf-draft .bn-fab-lab small::before{content:"下書き";width:auto;height:auto;padding:2px 4px;border-radius:2px;
+ background:#c8323c;color:#ffeede;font:900 7.5px/1 "Noto Sans JP",system-ui,sans-serif;letter-spacing:.04em;transform:rotate(-4deg);filter:none;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+body #bunpouFab.bnf-draft .bn-fab-lab::after{display:none}
