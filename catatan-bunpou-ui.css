@@ -191,11 +191,11 @@
 .bn-page .bn-title.cont{justify-content:flex-start;gap:8px}
 .bn-page .bn-title.cont input.bn-sub{flex:0 1 auto;margin:0;max-width:65%;font:inherit;letter-spacing:normal;line-height:var(--ln)}
 
-/* ===== FIX tombol buku Beranda (#bunpouFab): pensil ganda =====
-   - Pensil kecil di sisi kiri buku (sisa ikon lama tombol melayang) dimatikan SELALU:
-     pseudo-element tombol itu sendiri + ikon/svg yang langsung menjadi anak tombol.
-   - Satu-satunya pensil = lencana bulat di kanan atas (.bn-fab-badge), yang hanya tampil
-     saat ada draf tulisan yang di-minimize (class .bnf-draft). Tanpa draf: tidak ada pensil. */
-body #bunpouFab.hana-fab::before,body #bunpouFab.hana-fab::after{content:none!important;display:none!important}
-body #bunpouFab.hana-fab>i,body #bunpouFab.hana-fab>svg,body #bunpouFab.hana-fab>img{display:none!important}
+/* ===== FIX tombol buku Beranda (#bunpouFab): pensil ganda / pensil kecil di kiri =====
+   Penyebab: catatan-bunpou.js menyuntik <span class="bn-fab-hana"> (pensil kecil "Hana sedang mengoreksi")
+   ke tombol buku. Aturan "body #bunpouFab>span{display:block}" (catatan-bunpou.css) lebih kuat daripada
+   ".hana-fab .bn-fab-hana{display:none}", jadi pensil itu selalu tampil di kiri.
+   Sekarang: pensil kecil itu HANYA tampil saat Hana benar-benar sedang mengoreksi (class .bnf-hana).
+   Badge pensil kanan atas (.bn-fab-badge) HANYA tampil saat ada draf / kertas di-minimize (.bnf-draft). */
+body #bunpouFab:not(.bnf-hana) .bn-fab-hana{display:none!important}
 body #bunpouFab:not(.bnf-draft) .bn-fab-badge{display:none!important}
