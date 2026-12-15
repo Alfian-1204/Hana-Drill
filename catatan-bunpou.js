@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v2.9) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. v2.9: UI & ANIMASI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, dan struktur Firebase TIDAK diubah): (1) Modal "Hana sedang mengoreksi" punya tombol MINIMIZE (pojok kanan atas). Saat diminimize, kertas diberi label doodle kecil "Hana koreksi…" (hilang sendiri saat koreksi selesai); ketuk label itu untuk MAXIMIZE lagi dan lihat hitung mundur. Selama Hana bekerja (modal minimize / maximize) tombol Periksa dikunci. Kertas lain / catatan lain tetap bisa dibaca & dibuka, dan kalau selesai saat user ada di tempat lain muncul notifikasi kecil. (2) Koreksi Hana TETAP tersimpan di kertas tapi disembunyikan: kata/kalimat yang dikoreksi ditandai bentuk lonjong / kotak + ikon telapak kaki doodle (catatan kaki) di dalam baris. Ketuk ikon = modal koreksi yang rapi. (3) Teks Hana warna hitam (sama seperti tulisan user), merah hanya untuk subjudul. Pujian dipersingkat (1 kalimat) — kalimat pujian/ringkasan lama yang panjang otomatis dipotong di kertas. (4) Animasi kertas diremukkan & dilempar ditulis ulang: kertas diremas bergelombang jadi bola kusut (bidang lipatan + bayangan), lalu dilempar melengkung ke kanan sambil berputar. */
+/* Hana Drill — catatan-bunpou.js (v3.0) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. v2.9: UI & ANIMASI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, dan struktur Firebase TIDAK diubah): (1) Modal "Hana sedang mengoreksi" punya tombol MINIMIZE (pojok kanan atas). Saat diminimize, kertas diberi label doodle kecil "Hana koreksi…" (hilang sendiri saat koreksi selesai); ketuk label itu untuk MAXIMIZE lagi dan lihat hitung mundur. Selama Hana bekerja (modal minimize / maximize) tombol Periksa dikunci. Kertas lain / catatan lain tetap bisa dibaca & dibuka, dan kalau selesai saat user ada di tempat lain muncul notifikasi kecil. (2) Koreksi Hana TETAP tersimpan di kertas tapi disembunyikan: kata/kalimat yang dikoreksi ditandai bentuk lonjong / kotak + ikon telapak kaki doodle (catatan kaki) di dalam baris. Ketuk ikon = modal koreksi yang rapi. (3) Teks Hana warna hitam (sama seperti tulisan user), merah hanya untuk subjudul. Pujian dipersingkat (1 kalimat) — kalimat pujian/ringkasan lama yang panjang otomatis dipotong di kertas. (4) Animasi kertas diremukkan & dilempar ditulis ulang: kertas diremas bergelombang jadi bola kusut (bidang lipatan + bayangan), lalu dilempar melengkung ke kanan sambil berputar. v3.0: UI & INTERAKSI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, prompt, dan struktur Firebase TIDAK diubah): (1) Kotak "Koreksi Hana" di kertas (label HAMPIR BENAR / BENAR, kalimat ringkasan, tombol "catatan kaki · saran" / "Lihat saran Hana") DIHAPUS. Bagian yang salah cukup ditandai lonjong / kotak + ikon telapak kaki (ketuk ikon = modal koreksi). Kalau semuanya benar, seluruh tulisan diberi tanda hijau dan ada satu ikon telapak kaki hijau di ujung tulisan. (2) Periksa hanya memeriksa KERTAS YANG SEDANG DIBUKA (kertas lain di buku yang sama tidak ikut dikirim ke Gemini), dan label doodle "Hana koreksi xx dtk" hanya muncul di kertas yang sedang diperiksa. */
 (function () {
   "use strict";
 
@@ -283,7 +283,7 @@
   /* pensil doodle (tanda "sedang dikoreksi") */
   const NIB_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.4L16.5 4.3a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.4 18.8z"/><path d="M14.5 6.3l3.2 3.2"/></svg>';
-  const HANA_CSS = ` .bn-page{--bn-red:#d9363e} /* ===== penanda kata / kalimat yang dikoreksi Hana ===== */ .bn-page mark.bn-mk{background:rgba(255,226,110,.2) none;color:inherit;padding:0 .3em;margin:0 .04em;border:2px solid rgba(217,54,62,.82);outline:0;box-shadow:none;border-radius:58% 42% 55% 45%/72% 62% 70% 60%;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer;text-decoration:none} .bn-page mark.bn-mk[data-k="b"]{border-color:rgba(60,88,214,.85);border-radius:5px 3px 6px 3px/3px 6px 3px 5px;background:rgba(150,170,255,.16) none} .bn-page mark.bn-mk::before,.bn-page mark.bn-mk::after{content:none!important;display:none!important} .bn-page mark.bn-mk sup{display:none} .bn-page .bn-fp{display:inline-block;position:relative;width:1.15em;height:1.15em;vertical-align:-.24em;margin:0 .14em 0 .1em;color:var(--bn-red);cursor:pointer;rotate:-10deg;-webkit-tap-highlight-color:transparent;animation:bnFpWig 4.2s ease-in-out infinite} .bn-page .bn-fp[data-k="b"]{color:#3c58d6} .bn-page .bn-fp svg{width:100%;height:100%;display:block;overflow:visible} .bn-page .bn-fp::after{content:"";position:absolute;inset:-12px -9px} .bn-page .bn-fp .bn-fpn{position:absolute;top:-.5em;right:-.55em;font-size:.58em;line-height:1;font-weight:800;color:inherit} .bn-page.bn-fresh .bn-fp{animation:bnFpPop .65s cubic-bezier(.2,1.4,.35,1) both,bnFpWig 4.2s ease-in-out .7s infinite} @keyframes bnFpPop{0%{transform:scale(0) translateY(8px);opacity:0}60%{transform:scale(1.35)}100%{transform:scale(1);opacity:1}} @keyframes bnFpWig{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-14deg)}92%{transform:rotate(9deg)}96%{transform:rotate(-4deg)}} /* ===== ringkasan Hana di kertas (teks hitam seperti tulisan user, merah hanya subjudul) ===== */ .bn-page .bn-hn-v{color:var(--bn-ink,#2b2f4a)} .bn-page .bn-fnrow{display:flex;align-items:center;height:var(--ln,44px)} .bn-page .bn-fnbtn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 9px;border:1.8px dashed var(--bn-red);border-radius:999px;background:rgba(217,54,62,.06);color:var(--bn-ink,#2b2f4a);font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s} .bn-page .bn-fnbtn svg{width:19px;height:19px;color:var(--bn-red);rotate:-10deg;flex:none} .bn-page .bn-fnbtn:active{transform:scale(.95);background:rgba(217,54,62,.14)} .bn-page .bn-fnbtn .go{opacity:.5;font-size:10px} /* ===== modal catatan kaki ===== */ .bn-page .bn-foot{position:absolute;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(18,22,48,.52);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)} .bn-page .bn-foot.open{display:flex;animation:bnFoFade .22s ease both} .bn-fo-sheet{width:100%;max-width:540px;max-height:88%;display:flex;flex-direction:column;background:#fffdf7;color:#2b2f4a;border-radius:26px 26px 0 0;box-shadow:0 -14px 44px rgba(10,14,40,.38);overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);animation:bnFoUp .4s cubic-bezier(.2,.9,.25,1) both;font-family:inherit} .bn-fo-h{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:2px dashed rgba(217,54,62,.28);flex:none} .bn-fo-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(217,54,62,.1);color:var(--bn-red);border:2px solid rgba(217,54,62,.4);flex:none} .bn-fo-av svg{width:26px;height:26px;rotate:-10deg} .bn-fo-t{flex:1;min-width:0} .bn-fo-t b{display:block;font-size:19px;line-height:1.15;color:var(--bn-red)} .bn-fo-t small{display:block;margin-top:3px;font-size:12.5px;opacity:.65} .bn-fo-x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(43,47,74,.08);color:#2b2f4a;font-size:15px;display:grid;place-items:center;cursor:pointer;flex:none} .bn-fo-jump{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;flex:none;-webkit-overflow-scrolling:touch} .bn-fo-jump button{position:relative;flex:none;height:34px;padding:0 12px 0 8px;border-radius:999px;border:1.6px solid rgba(217,54,62,.45);background:#fff;color:#2b2f4a;font-family:inherit;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:5px;cursor:pointer} .bn-fo-jump button svg{width:17px;height:17px;color:var(--bn-red);rotate:-10deg} .bn-fo-body{position:relative;overflow-y:auto;padding:14px 16px 6px;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0} .bn-fo-sum{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px} .bn-fo-sum p{margin:0;font-size:15.5px;line-height:1.55;color:#2b2f4a} .bn-fo-tag{display:inline-block;flex:none;padding:3px 10px;border-radius:999px;border:2px solid;font-size:11.5px;font-weight:800;letter-spacing:.4px;line-height:1.25;white-space:nowrap;transform:rotate(-2deg)} .bn-fo-tag.ok{color:#238636;border-color:#2f9e44;background:rgba(47,158,68,.08)} .bn-fo-tag.bad{color:#c92a2a;border-color:#e03131;background:rgba(224,49,49,.07)} .bn-fo-tag.part{color:#2b3f8f;border-color:#3b5bdb;background:rgba(59,91,219,.07)} .bn-fo-tag.none{color:#5f6377;border-color:#868e96;background:rgba(134,142,150,.1)} .bn-fo-card{background:#fff;border:1.5px solid #efdcdc;border-left:5px solid var(--bn-red);border-radius:16px;padding:12px 14px 13px;margin:0 0 12px;box-shadow:0 2px 0 rgba(217,54,62,.08)} .bn-fo-card[data-k="b"]{border-left-color:#3c58d6} .bn-fo-card.hl{animation:bnFoHl 1.3s ease .15s 1} .bn-fo-ch{display:flex;align-items:center;gap:8px;margin-bottom:9px} .bn-fo-no{width:26px;height:26px;border-radius:50%;background:var(--bn-red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none} .bn-fo-card[data-k="b"] .bn-fo-no{background:#3c58d6} .bn-fo-ty{padding:3px 10px;border-radius:999px;background:rgba(43,47,74,.08);font-size:12.5px;font-weight:700} .bn-fo-ch em{font-size:11.5px;opacity:.6} .bn-fo-r{display:flex;align-items:center;gap:10px;margin:7px 0;flex-wrap:wrap} .bn-fo-r s{font-size:18px;color:#c92a2a;text-decoration-thickness:2px;text-decoration-color:#e03131} .bn-fo-r mark{font-size:18px;font-weight:700;color:#2b2f4a;background:linear-gradient(transparent 12%,#ffe56b 12%,#ffe56b 92%,transparent 92%);padding:0 4px;border-radius:3px} .bn-fo-why{margin:10px 0 0;font-size:15px;line-height:1.6;color:#2b2f4a} .bn-fo-why b{color:var(--bn-red);font-weight:800} .bn-fo-sar{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(255,226,110,.2);border:1.5px dashed rgba(217,54,62,.4)} .bn-fo-sar b{display:block;color:var(--bn-red);font-weight:800;margin-bottom:6px} .bn-fo-sar ul{margin:0;padding-left:18px} .bn-fo-sar li{margin:4px 0;font-size:15px;line-height:1.55;color:#2b2f4a} .bn-fo-f{padding:10px 16px 14px;flex:none} .bn-fo-ok{width:100%;min-height:48px;border:0;border-radius:999px;background:#2b3a67;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #1b2547} .bn-fo-ok:active{transform:translateY(2px);box-shadow:0 2px 0 #1b2547} @keyframes bnFoUp{from{transform:translateY(100%)}to{transform:none}} @keyframes bnFoFade{from{opacity:0}to{opacity:1}} @keyframes bnFoHl{0%,100%{box-shadow:0 2px 0 rgba(217,54,62,.08),0 0 0 0 rgba(217,54,62,0)}40%{box-shadow:0 2px 0 rgba(217,54,62,.08),0 0 0 6px rgba(217,54,62,.28)}} /* ===== modal "Hana sedang mengoreksi": tombol minimize ===== */ .bn-page .bn-hx{position:relative} .bn-page .bn-hx-mn{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #1f2a4d;background:rgba(255,255,255,.75);color:#1f2a4d;display:grid;place-items:center;font-size:13px;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;transition:transform .15s} .bn-page .bn-hx-mn:active{transform:scale(.9)} .bn-page .bn-think.bn-hid{display:none!important} /* ===== label doodle di kertas saat modal diminimize ===== */ .bn-page .bn-hx-chip{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:calc((var(--ln,44px) - 30px) / 2);z-index:6;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 8px;border:1.8px solid #2b2f4a;border-radius:14px 10px 15px 9px/10px 14px 9px 15px;background:#fff3a6;color:#2b2f4a;font-family:inherit;font-size:12px;font-weight:800;line-height:1;box-shadow:2px 3px 0 rgba(30,34,70,.28);cursor:pointer;rotate:-2deg;-webkit-tap-highlight-color:transparent;animation:bnChipIn .55s cubic-bezier(.2,1.3,.3,1) both} .bn-page .bn-hx-chip::before{content:"";position:absolute;top:-6px;left:14px;width:22px;height:9px;background:rgba(255,255,255,.75);border:1px solid rgba(43,47,74,.15);transform:rotate(-8deg)} .bn-page .bn-hx-chip svg{width:16px;height:16px;flex:none;transform-origin:15% 90%;animation:bnPen .9s ease-in-out infinite} .bn-page .bn-hx-chip .tm{font-weight:700;opacity:.62} .bn-page .bn-hx-chip.pop{animation:bnChipPop .55s cubic-bezier(.2,1.5,.3,1) both} .bn-page .bn-hx-chip:active{transform:scale(.94)} @keyframes bnChipIn{from{opacity:0;transform:translateY(10px) scale(.6)}to{opacity:1;transform:none}} @keyframes bnChipPop{0%{transform:scale(.5)}60%{transform:scale(1.18)}100%{transform:scale(1)}} @keyframes bnPen{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg) translateX(1px)}} /* ===== tanda "sedang dikoreksi" di tombol buku saat kertas diminimize ===== */ .hana-fab .bn-fab-hana{display:none} .hana-fab.bnf-hana .bn-fab-hana{display:grid;place-items:center;position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:50%;background:#fff3a6;border:2px solid #2b2f4a;color:#2b2f4a;z-index:7;box-shadow:1px 2px 0 rgba(30,34,70,.3)} .hana-fab .bn-fab-hana svg{width:14px;height:14px;transform-origin:15% 90%;animation:bnPen .9s ease-in-out infinite} /* ===== notifikasi kecil saat koreksi selesai & user ada di tempat lain ===== */ .bn-pill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 14px 9px 10px;border:2px solid #2b2f4a;border-radius:18px;background:#fffdf0;color:#2b2f4a;box-shadow:0 5px 0 rgba(30,34,70,.22),0 12px 26px rgba(30,34,70,.25);transform:translate(-50%,-150%);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,1.2,.3,1),opacity .3s;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent} .bn-pill.on{transform:translate(-50%,0);opacity:1;pointer-events:auto} .bn-pill .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(217,54,62,.1);color:#d9363e;flex:none} .bn-pill .ic svg{width:22px;height:22px;rotate:-10deg} .bn-pill .tx{display:flex;flex-direction:column;min-width:0} .bn-pill .tx b{font-size:14px;line-height:1.2} .bn-pill .tx small{font-size:12px;line-height:1.3;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bn-pill .go{font-size:11px;opacity:.5;flex:none} @media (prefers-reduced-motion:reduce){.bn-page .bn-fp,.bn-page .bn-hx-chip,.bn-page .bn-hx-chip svg,.hana-fab .bn-fab-hana svg{animation:none!important}} `;
+  const HANA_CSS = ` .bn-page{--bn-red:#d9363e} /* ===== penanda kata / kalimat yang dikoreksi Hana ===== */ .bn-page mark.bn-mk{background:rgba(255,226,110,.2) none;color:inherit;padding:0 .3em;margin:0 .04em;border:2px solid rgba(217,54,62,.82);outline:0;box-shadow:none;border-radius:58% 42% 55% 45%/72% 62% 70% 60%;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer;text-decoration:none} .bn-page mark.bn-mk[data-k="b"]{border-color:rgba(60,88,214,.85);border-radius:5px 3px 6px 3px/3px 6px 3px 5px;background:rgba(150,170,255,.16) none} .bn-page mark.bn-mk[data-k="g"]{border-color:rgba(47,158,68,.88);border-radius:6px 4px 7px 4px/4px 7px 4px 6px;background:rgba(105,219,124,.18) none;padding:0 .22em;cursor:text} .bn-page mark.bn-mk::before,.bn-page mark.bn-mk::after{content:none!important;display:none!important} .bn-page mark.bn-mk sup{display:none} .bn-page .bn-fp{display:inline-block;position:relative;width:1.15em;height:1.15em;vertical-align:-.24em;margin:0 .14em 0 .1em;color:var(--bn-red);cursor:pointer;rotate:-10deg;-webkit-tap-highlight-color:transparent;animation:bnFpWig 4.2s ease-in-out infinite} .bn-page .bn-fp[data-k="b"]{color:#3c58d6} .bn-page .bn-fp[data-k="g"]{color:#2f9e44} .bn-page .bn-fp[data-k="g"] .bn-fpn{display:none} .bn-page .bn-fp svg{width:100%;height:100%;display:block;overflow:visible} .bn-page .bn-fp::after{content:"";position:absolute;inset:-12px -9px} .bn-page .bn-fp .bn-fpn{position:absolute;top:-.5em;right:-.55em;font-size:.58em;line-height:1;font-weight:800;color:inherit} .bn-page.bn-fresh .bn-fp{animation:bnFpPop .65s cubic-bezier(.2,1.4,.35,1) both,bnFpWig 4.2s ease-in-out .7s infinite} @keyframes bnFpPop{0%{transform:scale(0) translateY(8px);opacity:0}60%{transform:scale(1.35)}100%{transform:scale(1);opacity:1}} @keyframes bnFpWig{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-14deg)}92%{transform:rotate(9deg)}96%{transform:rotate(-4deg)}} /* ===== baris ikon telapak kaki di ujung tulisan (dipakai kalau tidak ada penanda di dalam tulisan) ===== */ .bn-page .bn-fnrow{display:flex;align-items:center;height:var(--ln,44px)} .bn-page .bn-fnrow .bn-fp{font-size:22px;margin:0 .1em} .bn-page .bn-hn-v{color:var(--bn-ink,#2b2f4a)} .bn-page .bn-fnbtn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 9px;border:1.8px dashed var(--bn-red);border-radius:999px;background:rgba(217,54,62,.06);color:var(--bn-ink,#2b2f4a);font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s} .bn-page .bn-fnbtn svg{width:19px;height:19px;color:var(--bn-red);rotate:-10deg;flex:none} .bn-page .bn-fnbtn:active{transform:scale(.95);background:rgba(217,54,62,.14)} .bn-page .bn-fnbtn .go{opacity:.5;font-size:10px} /* ===== modal catatan kaki ===== */ .bn-page .bn-foot{position:absolute;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(18,22,48,.52);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)} .bn-page .bn-foot.open{display:flex;animation:bnFoFade .22s ease both} .bn-fo-sheet{width:100%;max-width:540px;max-height:88%;display:flex;flex-direction:column;background:#fffdf7;color:#2b2f4a;border-radius:26px 26px 0 0;box-shadow:0 -14px 44px rgba(10,14,40,.38);overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);animation:bnFoUp .4s cubic-bezier(.2,.9,.25,1) both;font-family:inherit} .bn-fo-h{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:2px dashed rgba(217,54,62,.28);flex:none} .bn-fo-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(217,54,62,.1);color:var(--bn-red);border:2px solid rgba(217,54,62,.4);flex:none} .bn-fo-av svg{width:26px;height:26px;rotate:-10deg} .bn-fo-t{flex:1;min-width:0} .bn-fo-t b{display:block;font-size:19px;line-height:1.15;color:var(--bn-red)} .bn-fo-t small{display:block;margin-top:3px;font-size:12.5px;opacity:.65} .bn-fo-x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(43,47,74,.08);color:#2b2f4a;font-size:15px;display:grid;place-items:center;cursor:pointer;flex:none} .bn-fo-jump{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;flex:none;-webkit-overflow-scrolling:touch} .bn-fo-jump button{position:relative;flex:none;height:34px;padding:0 12px 0 8px;border-radius:999px;border:1.6px solid rgba(217,54,62,.45);background:#fff;color:#2b2f4a;font-family:inherit;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:5px;cursor:pointer} .bn-fo-jump button svg{width:17px;height:17px;color:var(--bn-red);rotate:-10deg} .bn-fo-body{position:relative;overflow-y:auto;padding:14px 16px 6px;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0} .bn-fo-sum{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px} .bn-fo-sum p{margin:0;font-size:15.5px;line-height:1.55;color:#2b2f4a} .bn-fo-tag{display:inline-block;flex:none;padding:3px 10px;border-radius:999px;border:2px solid;font-size:11.5px;font-weight:800;letter-spacing:.4px;line-height:1.25;white-space:nowrap;transform:rotate(-2deg)} .bn-fo-tag.ok{color:#238636;border-color:#2f9e44;background:rgba(47,158,68,.08)} .bn-fo-tag.bad{color:#c92a2a;border-color:#e03131;background:rgba(224,49,49,.07)} .bn-fo-tag.part{color:#2b3f8f;border-color:#3b5bdb;background:rgba(59,91,219,.07)} .bn-fo-tag.none{color:#5f6377;border-color:#868e96;background:rgba(134,142,150,.1)} .bn-fo-card{background:#fff;border:1.5px solid #efdcdc;border-left:5px solid var(--bn-red);border-radius:16px;padding:12px 14px 13px;margin:0 0 12px;box-shadow:0 2px 0 rgba(217,54,62,.08)} .bn-fo-card[data-k="b"]{border-left-color:#3c58d6} .bn-fo-card.hl{animation:bnFoHl 1.3s ease .15s 1} .bn-fo-ch{display:flex;align-items:center;gap:8px;margin-bottom:9px} .bn-fo-no{width:26px;height:26px;border-radius:50%;background:var(--bn-red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none} .bn-fo-card[data-k="b"] .bn-fo-no{background:#3c58d6} .bn-fo-ty{padding:3px 10px;border-radius:999px;background:rgba(43,47,74,.08);font-size:12.5px;font-weight:700} .bn-fo-ch em{font-size:11.5px;opacity:.6} .bn-fo-r{display:flex;align-items:center;gap:10px;margin:7px 0;flex-wrap:wrap} .bn-fo-r s{font-size:18px;color:#c92a2a;text-decoration-thickness:2px;text-decoration-color:#e03131} .bn-fo-r mark{font-size:18px;font-weight:700;color:#2b2f4a;background:linear-gradient(transparent 12%,#ffe56b 12%,#ffe56b 92%,transparent 92%);padding:0 4px;border-radius:3px} .bn-fo-why{margin:10px 0 0;font-size:15px;line-height:1.6;color:#2b2f4a} .bn-fo-why b{color:var(--bn-red);font-weight:800} .bn-fo-sar{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(255,226,110,.2);border:1.5px dashed rgba(217,54,62,.4)} .bn-fo-sar b{display:block;color:var(--bn-red);font-weight:800;margin-bottom:6px} .bn-fo-sar ul{margin:0;padding-left:18px} .bn-fo-sar li{margin:4px 0;font-size:15px;line-height:1.55;color:#2b2f4a} .bn-fo-f{padding:10px 16px 14px;flex:none} .bn-fo-ok{width:100%;min-height:48px;border:0;border-radius:999px;background:#2b3a67;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #1b2547} .bn-fo-ok:active{transform:translateY(2px);box-shadow:0 2px 0 #1b2547} @keyframes bnFoUp{from{transform:translateY(100%)}to{transform:none}} @keyframes bnFoFade{from{opacity:0}to{opacity:1}} @keyframes bnFoHl{0%,100%{box-shadow:0 2px 0 rgba(217,54,62,.08),0 0 0 0 rgba(217,54,62,0)}40%{box-shadow:0 2px 0 rgba(217,54,62,.08),0 0 0 6px rgba(217,54,62,.28)}} /* ===== modal "Hana sedang mengoreksi": tombol minimize ===== */ .bn-page .bn-hx{position:relative} .bn-page .bn-hx-mn{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #1f2a4d;background:rgba(255,255,255,.75);color:#1f2a4d;display:grid;place-items:center;font-size:13px;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;transition:transform .15s} .bn-page .bn-hx-mn:active{transform:scale(.9)} .bn-page .bn-think.bn-hid{display:none!important} /* ===== label doodle di kertas saat modal diminimize ===== */ .bn-page .bn-hx-chip{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:calc((var(--ln,44px) - 30px) / 2);z-index:6;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 8px;border:1.8px solid #2b2f4a;border-radius:14px 10px 15px 9px/10px 14px 9px 15px;background:#fff3a6;color:#2b2f4a;font-family:inherit;font-size:12px;font-weight:800;line-height:1;box-shadow:2px 3px 0 rgba(30,34,70,.28);cursor:pointer;rotate:-2deg;-webkit-tap-highlight-color:transparent;animation:bnChipIn .55s cubic-bezier(.2,1.3,.3,1) both} .bn-page .bn-hx-chip::before{content:"";position:absolute;top:-6px;left:14px;width:22px;height:9px;background:rgba(255,255,255,.75);border:1px solid rgba(43,47,74,.15);transform:rotate(-8deg)} .bn-page .bn-hx-chip svg{width:16px;height:16px;flex:none;transform-origin:15% 90%;animation:bnPen .9s ease-in-out infinite} .bn-page .bn-hx-chip .tm{font-weight:700;opacity:.62} .bn-page .bn-hx-chip.pop{animation:bnChipPop .55s cubic-bezier(.2,1.5,.3,1) both} .bn-page .bn-hx-chip:active{transform:scale(.94)} @keyframes bnChipIn{from{opacity:0;transform:translateY(10px) scale(.6)}to{opacity:1;transform:none}} @keyframes bnChipPop{0%{transform:scale(.5)}60%{transform:scale(1.18)}100%{transform:scale(1)}} @keyframes bnPen{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg) translateX(1px)}} /* ===== tanda "sedang dikoreksi" di tombol buku saat kertas diminimize ===== */ .hana-fab .bn-fab-hana{display:none} .hana-fab.bnf-hana .bn-fab-hana{display:grid;place-items:center;position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:50%;background:#fff3a6;border:2px solid #2b2f4a;color:#2b2f4a;z-index:7;box-shadow:1px 2px 0 rgba(30,34,70,.3)} .hana-fab .bn-fab-hana svg{width:14px;height:14px;transform-origin:15% 90%;animation:bnPen .9s ease-in-out infinite} /* ===== notifikasi kecil saat koreksi selesai & user ada di tempat lain ===== */ .bn-pill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 14px 9px 10px;border:2px solid #2b2f4a;border-radius:18px;background:#fffdf0;color:#2b2f4a;box-shadow:0 5px 0 rgba(30,34,70,.22),0 12px 26px rgba(30,34,70,.25);transform:translate(-50%,-150%);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,1.2,.3,1),opacity .3s;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent} .bn-pill.on{transform:translate(-50%,0);opacity:1;pointer-events:auto} .bn-pill .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(217,54,62,.1);color:#d9363e;flex:none} .bn-pill .ic svg{width:22px;height:22px;rotate:-10deg} .bn-pill .tx{display:flex;flex-direction:column;min-width:0} .bn-pill .tx b{font-size:14px;line-height:1.2} .bn-pill .tx small{font-size:12px;line-height:1.3;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bn-pill .go{font-size:11px;opacity:.5;flex:none} @media (prefers-reduced-motion:reduce){.bn-page .bn-fp,.bn-page .bn-hx-chip,.bn-page .bn-hx-chip svg,.hana-fab .bn-fab-hana svg{animation:none!important}} `;
   (function () {
     if (document.getElementById("bnHanaCss")) return;
     const s = document.createElement("style");
@@ -820,12 +820,28 @@
     return { html: h, loc: loc, iss: issues };
   }
 
-  /* v2.9: bentuk penanda (lonjong / kotak) dan ikon catatan kaki */
+  /* v3.0: penanda untuk satu kertas. Kalau Hana bilang BENAR semua, seluruh tulisan (tanpa spasi di ujung) ditandai satu blok hijau; selain itu pakai penanda lonjong / kotak pada bagian yang salah. Kalau tulisan sudah berubah setelah diperiksa (stale), tanda hijau tidak dipasang supaya tidak menyesatkan. */
+  function reviewMark(s, si) {
+    const r = s.review;
+    if (r && r.verdict === "benar" && !r.kesalahan.length) {
+      const t = String(s.text || "");
+      const a = t.search(/\S/);
+      const b = t.replace(/\s+$/, "").length;
+      if (!s.stale && a >= 0 && b > a)
+        return { html: "", loc: [[a, b]], iss: [{ ok: 1 }] };
+      return { html: "", loc: [], iss: [] };
+    }
+    return markedHTML(s.text, r.kesalahan, si);
+  }
+
+  /* v2.9: bentuk penanda (lonjong / kotak) dan ikon catatan kaki. v3.0: "g" = hijau (semua benar) */
   const shapeOf = (is) =>
-    is &&
-    (is.jenis === "partikel" ||
-      is.jenis === "bentuk_kata" ||
-      is.jenis === "kosakata")
+    is && is.ok
+      ? "g"
+      : is &&
+        (is.jenis === "partikel" ||
+          is.jenis === "bentuk_kata" ||
+          is.jenis === "kosakata")
       ? "o"
       : "b";
   const fpHTML = (i, si, is) =>
@@ -842,6 +858,25 @@
     '<b class="bn-fpn">' +
     (i + 1) +
     "</b></span>";
+  /* v3.0: ikon telapak kaki sendirian di ujung tulisan. Hanya dipakai kalau tidak ada penanda di dalam tulisan (mis. kutipan tidak ketemu, bukan bunpou) atau sebagian kutipan tidak bisa ditandai, supaya modal koreksi tetap bisa dibuka. */
+  function endFootHTML(s, si, mk) {
+    const r = s.review;
+    if (!r) return "";
+    const loc = mk && mk.loc ? mk.loc : [];
+    const placed = loc.some(Boolean),
+      missed = loc.some((x) => !x);
+    if (placed && !missed) return "";
+    const k = r.verdict === "benar" && !r.kesalahan.length ? "g" : "o";
+    return (
+      '<div class="bn-fnrow"><span class="bn-fp" data-s="' +
+      si +
+      '" data-i="-1" data-k="' +
+      k +
+      '" role="button" aria-label="Lihat koreksi Hana">' +
+      FP_SVG +
+      "</span></div>"
+    );
+  }
 
   /* ---------- v2.6: tulisan berformat + gambar -> HTML (satu baris = satu <div>) ---------- */
   const figHTML = (m, edit) =>
@@ -1135,6 +1170,8 @@
   let thinkMin = false /* modal "Hana sedang mengoreksi" sedang diminimize */,
     thinkTime = "" /* teks waktu di label doodle */,
     checkId = "" /* id catatan yang sedang dikoreksi */,
+    checkSec =
+      -1 /* v3.0: nomor kertas yang sedang dikoreksi (hanya kertas ini yang diperiksa & diberi label) */,
     pillT = 0;
   const flt = { sort: "new", range: "all", from: "", to: "" };
   const st = {
@@ -1586,9 +1623,14 @@
   }
   function onEditClick(e) {
     if (Date.now() < noClickUntil) return;
-    /* v2.9: ketuk kata yang ditandai / ikon telapak kaki = buka modal catatan kaki (didahulukan sebelum tombol lain) */
+    /* v2.9: ketuk kata yang ditandai / ikon telapak kaki = buka modal catatan kaki (didahulukan sebelum tombol lain). v3.0: tanda hijau (semua benar) tidak bisa diketuk, supaya ketuk pada tulisan tetap membuka mode ubah; yang membuka modal hanya ikon telapak kakinya. */
     const fpEl = e.target.closest(".bn-fp,.bn-mk");
-    if (fpEl && fpEl.dataset.s != null && fpEl.dataset.i != null) {
+    if (
+      fpEl &&
+      fpEl.dataset.s != null &&
+      fpEl.dataset.i != null &&
+      !(fpEl.matches && fpEl.matches('.bn-mk[data-k="g"]'))
+    ) {
       openFoot(+fpEl.dataset.s, +fpEl.dataset.i);
       return;
     }
@@ -3160,14 +3202,15 @@
     }
     const moreEd = lock ? "false" : "plaintext-only";
     if (s.review && (!s.editing || !live)) {
-      const mk = markedHTML(s.text, s.review.kesalahan, i);
+      /* v3.0: tidak ada lagi kotak "Koreksi Hana" di bawah tulisan. Tanda ada di dalam tulisan (lonjong / kotak / hijau + ikon kaki) */
+      const mk = reviewMark(s, i);
       h +=
         '<div class="bn-text"' +
         (live ? ' data-act="editSec" data-s="' + i + '"' : "") +
         ">" +
         richHTML(s, mk, false, i) +
-        '</div><div class="bn-gap"></div>' +
-        hanaTextHTML(s, i, mk) +
+        "</div>" +
+        endFootHTML(s, i, mk) +
         (live
           ? '<div class="bn-more" contenteditable="' +
             moreEd +
@@ -3194,9 +3237,7 @@
         richHTML(s, null, true, i) +
         "</div>" +
         (s.review
-          ? '<div class="bn-gap"></div>' +
-            hanaTextHTML(s, i, markedHTML(s.text, s.review.kesalahan, i)) +
-            '<div class="bn-more" contenteditable="' +
+          ? '<div class="bn-more" contenteditable="' +
             moreEd +
             '" spellcheck="false" data-s="' +
             i +
@@ -3264,7 +3305,7 @@
     if (!c) return;
     c.innerHTML =
       '<div class="bn-cbox"><div class="e">🪄</div><h3>Hana siap mengoreksi</h3>' +
-      '<p style="margin-bottom:12px">Tulis dulu di kertas, lalu tekan Periksa. Hana menandai kata yang salah dengan lingkaran / kotak dan ikon telapak kaki; ketuk ikonnya untuk membaca koreksi lengkap. Selagi Hana bekerja, modalnya bisa di-minimize supaya kamu bisa membaca kertas lain. Kertas penuh? Geser kertas ke kiri untuk kertas baru dan ke kanan untuk kembali. Blok tulisan untuk membuka editor: tebal, miring, coret, warna, atau sisipkan gambar di bawahnya (gambar tidak dibaca Hana). Gambar dan coretan otomatis terkunci: ketuk sekali untuk mengaturnya, ketuk di luar untuk mengunci lagi. Di pojok kiri bawah kertas ada Undo, Redo, dan Tab.</p>' +
+      '<p style="margin-bottom:12px">Tulis dulu di kertas, lalu tekan Periksa. Hana hanya memeriksa kertas yang sedang kamu buka. Bagian yang salah ditandai lingkaran / kotak dan ikon telapak kaki; ketuk ikonnya untuk membaca koreksi lengkap. Kalau semuanya benar, seluruh tulisan diberi tanda hijau dengan satu ikon telapak kaki di ujungnya. Selagi Hana bekerja, modalnya bisa di-minimize supaya kamu bisa membaca kertas lain. Kertas penuh? Geser kertas ke kiri untuk kertas baru dan ke kanan untuk kembali. Blok tulisan untuk membuka editor: tebal, miring, coret, warna, atau sisipkan gambar di bawahnya (gambar tidak dibaca Hana). Gambar dan coretan otomatis terkunci: ketuk sekali untuk mengaturnya, ketuk di luar untuk mengunci lagi. Di pojok kiri bawah kertas ada Undo, Redo, dan Tab.</p>' +
       '<div class="tags"><span>Partikel</span><span>Bentuk kata</span><span>Urutan kata</span><span>Terjemahan</span><span>Penjelasan aturan</span></div>' +
       '<button type="button" class="bn-btn" data-c="no" style="width:100%;min-height:46px">Mengerti</button></div>';
     c.classList.add("open");
@@ -3341,11 +3382,11 @@
     thinkTime = v;
     updateChip();
   }
-  /* label doodle di kertas: hanya ada selama modal diminimize DAN catatan yang dibuka sedang dikoreksi */
+  /* label doodle di kertas: hanya ada selama modal diminimize, catatan yang dibuka sedang dikoreksi, DAN kertas yang tampil adalah kertas yang sedang diperiksa (v3.0) */
   function syncThinkChip() {
     if (!page) return;
     const host = page.querySelector("#bnLive .bn-paper");
-    const want = !!(host && thinkMin && isLocked());
+    const want = !!(host && thinkMin && isLocked() && pg === checkSec);
     page.querySelectorAll(".bn-hx-chip").forEach((c) => {
       if (!want || c.parentNode !== host) c.remove();
     });
@@ -3501,57 +3542,7 @@
     salah: ["bad", "✗ SALAH"],
     bukan_bunpou: ["none", "BUKAN BUNPOU"],
   };
-  /* v2.9: kalimat pujian / ringkasan dipersingkat di kertas (versi lengkap ada di modal catatan kaki) */
-  function shortMsg(r) {
-    let m = r.verdict === "benar" ? r.apresiasi || r.ringkasan : r.ringkasan;
-    m = String(m || "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!m)
-      return r.verdict === "benar" ? "Rapi dan tepat, pertahankan! 🌸" : "";
-    const parts = m.match(/[^.!?…]+[.!?…]+(?=\s|$)/g) || [m];
-    let t = parts[0].trim();
-    if (t.length < 16 && parts[1]) t += " " + parts[1].trim();
-    if (t.length > 90) {
-      t = t.slice(0, 90);
-      const sp = t.lastIndexOf(" ");
-      if (sp > 40) t = t.slice(0, sp);
-      t = t.replace(/[,;:\s]+$/, "") + "…";
-    }
-    return t;
-  }
-  /* v2.9: di kertas hanya ada ringkasan singkat. Rincian koreksi ada di modal catatan kaki (ikon telapak kaki). */
-  function hanaTextHTML(s, i, mk) {
-    const r = s.review;
-    const vt = VTAG[r.verdict] || VTAG.sebagian;
-    const n = r.kesalahan.length,
-      ns = r.saran.length;
-    let h = '<div class="bn-hn">';
-    h += '<div class="bn-hn-h"><b>🖍️ Koreksi Hana</b></div>';
-    h +=
-      '<div class="bn-hn-v"><span class="bn-tag ' +
-      vt[0] +
-      '">' +
-      vt[1] +
-      "</span>" +
-      esc(shortMsg(r)) +
-      "</div>";
-    if (n || ns) {
-      const lab = n
-        ? n + " catatan kaki" + (ns ? " · saran" : "")
-        : "Lihat saran Hana";
-      h +=
-        '<div class="bn-fnrow"><button type="button" class="bn-fnbtn" data-act="foot" data-s="' +
-        i +
-        '" data-i="-1">' +
-        FP_SVG +
-        "<span>" +
-        esc(lab) +
-        '</span><i class="fa-solid fa-chevron-right go"></i></button></div>';
-    }
-    return h + "</div>";
-  }
-  /* ---------- v2.9: modal catatan kaki (rincian koreksi Hana) ---------- */
+  /* ---------- v2.9: modal catatan kaki (rincian koreksi Hana). v3.0: ringkasan di kertas dihapus, semua rincian hanya ada di modal ini ---------- */
   function footHTML(s, si) {
     const r = s.review;
     const vt = VTAG[r.verdict] || VTAG.sebagian;
@@ -3899,7 +3890,7 @@
   }
 
   /* ---------- simpan, periksa, hapus ---------- */
-  /* check=false -> Simpan: hanya menyimpan + toast. check=true -> Periksa: simpan lalu Hana mengoreksi. skipWarn=true -> lewati peringatan "sepertinya bukan bunpou" (dipakai setelah user menekan Lanjutkan). */
+  /* check=false -> Simpan: hanya menyimpan + toast. check=true -> Periksa: simpan lalu Hana mengoreksi KERTAS YANG SEDANG DIBUKA saja (v3.0). skipWarn=true -> lewati peringatan "sepertinya bukan bunpou" (dipakai setelah user menekan Lanjutkan). */
   async function saveCurrent(check, skipWarn) {
     if (busy || flip || !cur) return;
     /* v2.9: selama Hana mengoreksi, Periksa dikunci; Simpan dikunci hanya untuk catatan yang sedang dikoreksi */
@@ -3915,7 +3906,8 @@
     const title = String(cur.title || "").trim();
     const saved = [];
     const curBlank = !String((cur.sections[pg] || {}).text || "").trim();
-    let np = 0;
+    let np = 0,
+      chkIdx = -1; /* v3.0: nomor kertas aktif di dalam daftar yang disimpan */
     cur.sections.forEach((s, i) => {
       if (!merged(s).trim()) return;
       /* koreksi lama tetap disimpan sampai ada hasil periksa baru */
@@ -3934,6 +3926,7 @@
         imgs: cleanImgs(s.imgs, text.length),
       });
       if (i <= pg) np = saved.length - 1;
+      if (i === pg) chkIdx = saved.length - 1;
     });
     if (!saved.length) {
       toast(
@@ -3947,10 +3940,17 @@
       } catch (_) {}
       return;
     }
+    /* v3.0: Periksa di kertas yang masih kosong = tidak ada yang diperiksa (dan tidak memakai kuota) */
+    if (check && chkIdx < 0) {
+      toast(
+        "Kertas ini masih kosong. Tulis dulu di kertas ini, lalu tekan Periksa 🌸"
+      );
+      return;
+    }
     /* Periksa pada tulisan tanpa huruf Jepang: tanya dulu, supaya kuota Hana tidak terbuang */
     if (check && !skipWarn) {
-      const need = saved.filter(perlu);
-      if (need.length && !need.some((s) => looksBunpou(merged(s)))) {
+      const cs = chkIdx >= 0 ? saved[chkIdx] : null;
+      if (cs && perlu(cs) && !looksBunpou(merged(cs))) {
         askNotBunpou(
           () => saveCurrent(true, true),
           () => saveCurrent(false)
@@ -3993,12 +3993,14 @@
     st.needKey = false;
     clearDraft();
     renderHead();
-    const need = cur.sections.some((s) => merged(s).trim() && perlu(s));
+    /* v3.0: hanya kertas yang sedang dibuka yang dicek */
+    const tgt = chkIdx >= 0 ? cur.sections[chkIdx] : null;
+    const need = !!(tgt && merged(tgt).trim() && perlu(tgt));
     if (check) {
       if (need) {
-        await runReviews();
+        await runReviews(chkIdx);
       } else {
-        toast("Semua tulisanmu sudah diperiksa Hana ✓");
+        toast("Kertas ini sudah diperiksa Hana ✓");
         renderPage();
         renderBar();
       }
@@ -4008,15 +4010,16 @@
       renderBar();
     }
   }
-  async function runReviews() {
+  /* v3.0: onlyIdx = nomor kertas yang diperiksa. Kosong = kertas yang sedang dibuka. Kertas lain TIDAK ikut dikirim ke Gemini. */
+  async function runReviews(onlyIdx) {
     if (!cur || !cur.id || st.checking) return;
     const a = getAuth();
     if (!a) return;
     const target = cur;
+    const only = onlyIdx == null ? pg : onlyIdx;
     const todo = [];
-    target.sections.forEach((s, i) => {
-      if (merged(s).trim() && perlu(s)) todo.push(i);
-    });
+    const so = target.sections[only];
+    if (so && merged(so).trim() && perlu(so)) todo.push(only);
     if (!todo.length) {
       renderPage();
       renderBar();
@@ -4024,6 +4027,7 @@
     }
     st.checking = true;
     checkId = target.id;
+    checkSec = only;
     st.err = "";
     st.needKey = false;
     thinkTime = "";
@@ -4103,6 +4107,7 @@
     st.checking = false;
     st.idx = -1;
     checkId = "";
+    checkSec = -1;
     thinkHide();
     batal = null;
     syncFab();
