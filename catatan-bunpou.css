@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.css (v2.4)
+/* Hana Drill — catatan-bunpou.css (v2.5)
    Tampilan Buku Catatan Bunpou. Semua warna memakai variabel tema (--bg, --s, --s2, --ink,
    --muted, --line, --pink, --pink2, --purple, --good, --bad, --grad, --shadow), jadi otomatis
    mengikuti Custom Warna (Sakura / Monokrom / Langit Biru) dan mode Siang/Malam.
@@ -7,7 +7,8 @@
          animasi minimize/maximize dibuat mulus (hanya transform + opacity).
    v2.4: "~ lanjutan ~" tulisan tangan pudar bergaris gelombang, tombol Ubah = tulisan pensil bergaris putus-putus
          (dikunci ke garis kertas), bohlam = doodle tanpa lingkaran, editor mini (isi kertas contenteditable + bar format),
-         gambar polaroid kecil di kertas (+ tampilan membesar). */
+         gambar polaroid kecil di kertas (+ tampilan membesar).
+   v2.5: tombol hapus buku di pojok kanan atas sampul, animasi buku dihapus, animasi kertas diremuk & dibuang ke kanan. */
 
 /* font tulisan tangan (butuh internet; kalau gagal dimuat otomatis pakai font cadangan) */
 @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Klee+One:wght@400;600&family=Zen+Kurenaido&display=swap");
@@ -567,3 +568,53 @@ body #bunpouFab.hana-fab.bnf-pop{
 .bn-light img{max-width:100%;max-height:88%;border-radius:10px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:bnZoom .3s cubic-bezier(.2,.9,.3,1) both}
 .bn-light-x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#fff;background:rgba(255,255,255,.18)}
 @keyframes bnZoom{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ===== v2.5: tombol hapus di sampul buku ===== */
+/* tombol buku (area membuka catatan). Tombol hapus ada di LUAR tombol ini, jadi tidak pernah ikut membuka buku */
+.bn-bookbtn{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+.bn-bookbtn:focus-visible{outline:2px solid var(--pink2);outline-offset:4px;border-radius:12px}
+.bn-book:has(.bn-bk-del:active){transform:none}
+.bn-bk-del{position:absolute;top:-9px;right:-5px;z-index:4;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:14px;
+ color:color-mix(in srgb,var(--cv) 85%,var(--ink));
+ background:linear-gradient(145deg,color-mix(in srgb,var(--s) 78%,#fff),var(--s) 55%,color-mix(in srgb,var(--cv) 16%,var(--s)));
+ border:2px solid color-mix(in srgb,var(--cv) 55%,#fff);
+ box-shadow:0 5px 10px rgba(0,0,0,.3),inset 0 -2px 0 rgba(0,0,0,.08);
+ -webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s,color .2s,border-color .2s}
+.bn-bk-del::before{content:"";position:absolute;top:-4px;left:-4px;right:-4px;bottom:-4px;border-radius:50%}
+.bn-bk-del i{pointer-events:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bn-bk-del:active{transform:scale(.88);background:var(--bad);color:#fff;border-color:var(--bad)}
+.bn-bk-del:active i{transform:rotate(-14deg) scale(1.1)}
+.bn-book.bn-bk-out{animation:bnBookOut .4s cubic-bezier(.5,0,.8,.4) forwards;pointer-events:none}
+@keyframes bnBookOut{to{opacity:0;transform:translateY(-26px) scale(.72) rotate(-5deg)}}
+
+/* ===== v2.5: tombol hapus kertas di header muncul dengan animasi kecil ===== */
+.bn-ibtn.bn-del{animation:bnDelIn .32s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes bnDelIn{from{opacity:0;transform:scale(.4) rotate(-25deg)}to{opacity:1;transform:none}}
+
+/* ===== v2.5: kertas dirobek: diremuk jadi bola, lalu dilempar ke kanan ===== */
+.bn-tear{position:absolute;top:0;left:0;right:0;bottom:0;z-index:4;pointer-events:none}
+.bn-tear .bn-paper{transform-origin:50% 50%;will-change:transform,opacity}
+.bn-tear .bn-paper.bn-crumple{animation:bnTear 1.15s cubic-bezier(.4,0,.6,1) forwards}
+/* garis-garis remasan kertas, muncul saat kertas diremas */
+.bn-wrinkle{position:absolute;top:0;left:0;right:0;bottom:0;z-index:6;pointer-events:none;opacity:0;border-radius:inherit;
+ background:
+  linear-gradient(115deg,transparent 38%,rgba(0,0,0,.22) 39.2%,rgba(255,255,255,.35) 40.2%,transparent 42%),
+  linear-gradient(62deg,transparent 52%,rgba(0,0,0,.2) 53.2%,rgba(255,255,255,.3) 54.2%,transparent 56%),
+  linear-gradient(160deg,transparent 22%,rgba(0,0,0,.18) 23.2%,rgba(255,255,255,.3) 24.2%,transparent 26%),
+  linear-gradient(25deg,transparent 66%,rgba(0,0,0,.18) 67.2%,rgba(255,255,255,.3) 68.2%,transparent 70%),
+  radial-gradient(circle at 30% 30%,rgba(0,0,0,.08),transparent 40%),
+  radial-gradient(circle at 70% 65%,rgba(0,0,0,.14),transparent 45%)}
+.bn-tear .bn-crumple .bn-wrinkle{animation:bnWrinkle 1.15s linear forwards}
+.bn-page.bn-tearing .bn-stage{pointer-events:none}
+@keyframes bnWrinkle{0%,14%{opacity:0}40%,100%{opacity:1}}
+@keyframes bnTear{
+ 0%{transform:translate(0,0) rotate(0) scale(1,1);opacity:1;border-radius:6px 14px 14px 6px;animation-timing-function:ease-out}
+ 10%{transform:translate(0,-6px) rotate(-1.5deg) scale(1.02,1.02);border-radius:6px 14px 14px 6px}
+ 24%{transform:translate(0,0) rotate(3deg) scale(.82,.7);border-radius:22% 18% 26% 16%}
+ 40%{transform:translate(0,2vh) rotate(-8deg) scale(.5,.44);border-radius:34% 30% 38% 28%}
+ 54%{transform:translate(0,3vh) rotate(12deg) scale(.26,.27);border-radius:46% 52% 48% 50%}
+ 62%{transform:translate(-6vw,4vh) rotate(-20deg) scale(.24,.24);border-radius:48% 50% 48% 52%}
+ 78%{transform:translate(48vw,-16vh) rotate(260deg) scale(.22,.22);border-radius:48% 50% 48% 52%}
+ 90%{transform:translate(96vw,-4vh) rotate(480deg) scale(.2,.2);opacity:1;border-radius:48% 50% 48% 52%}
+ 100%{transform:translate(130vw,14vh) rotate(640deg) scale(.18,.18);opacity:0;border-radius:48% 50% 48% 52%}
+}
