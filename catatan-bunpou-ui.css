@@ -204,7 +204,7 @@ body #bunpouFab:not(.bnf-draft) .bn-fab-badge{display:none!important}
    Hanya tampilan. Teks asli di HTML/JS ("Catatan Bunpou", "Lanjut Menulis", 文法, 下書き) disembunyikan
    dan diganti lewat CSS, jadi logika catatan-bunpou.js tidak disentuh. Warna sampul tetap mengikuti tema (Custom Warna). */
 body #bunpouFab .bn-fab-cover{
- background:linear-gradient(135deg,color-mix(in srgb,var(--pink2) 62%,#000) 0%,color-mix(in srgb,var(--pink2) 46%,#000) 55%,color-mix(in srgb,var(--pink2) 34%,#000) 100%)}
+ background:linear-gradient(135deg,color-mix(in srgb,var(--pink2) 78%,#fff) 0%,var(--pink2) 48%,color-mix(in srgb,var(--pink2) 84%,#000) 100%)}
 body #bunpouFab .bn-fab-cover::after{border:1px solid rgba(246,215,122,.95);box-shadow:0 0 0 2px rgba(246,215,122,.22),inset 0 0 0 2px rgba(0,0,0,.18)}
 /* label putih dibuang: judul langsung dicetak di sampul */
 body #bunpouFab .bn-fab-lab{left:16px;right:4px;top:5px;bottom:5px;gap:3px;padding:0 1px;border-radius:0;
@@ -234,3 +234,6 @@ body #bunpouFab .bn-fab-lab b::before{content:"日本語";white-space:nowrap;
 body #bunpouFab.bnf-draft .bn-fab-lab small::before{content:"下書き";width:auto;height:auto;padding:2px 4px;border-radius:2px;
  background:#c8323c;color:#ffeede;font:900 7.5px/1 "Noto Sans JP",system-ui,sans-serif;letter-spacing:.04em;transform:rotate(-4deg);filter:none;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 body #bunpouFab.bnf-draft .bn-fab-lab::after{display:none}
+/* ada draf: judul berubah jadi "Lanjut Menulis" (2 baris), penanda 日本語 disembunyikan supaya muat */
+body #bunpouFab.bnf-draft .bn-fab-lab b::after{content:"Lanjut\A Menulis";white-space:pre;text-align:center;line-height:1.2}
+body #bunpouFab.bnf-draft .bn-fab-lab b::before{display:none}
