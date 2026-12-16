@@ -1,4 +1,4 @@
-/* Hana Drill — rak-bunpou.js (v2.3)
+/* Hana Drill — rak-bunpou.js (v2.4)
    Tambahan tampilan Buku Bunpou, tanpa mengubah catatan-bunpou.js / .css:
    1) lebih dari 8 catatan = dibagi per halaman, digeser kanan/kiri
    2) kartu filter tetap menempel di atas
@@ -7,6 +7,7 @@
       tombol Cadangan: BACKUP & RESTORE semua buku beserta isinya,
       ikon mata bawaan HP di kolom API Key dihilangkan.
    4) v2.3 — UI hasil pencarian dipercantik (kartu hasil, kata tersorot, tampilan awal & kosong).
+   5) v2.4 — UI "Pencarian terakhir" dipercantik (panel kartu, ikon bulat, baris riwayat beranimasi).
       Logika pencarian, backup/restore, dan pengaturan kuota / model Gemini / prompt /
       struktur Firebase TIDAK diubah. */
 (function(){
@@ -113,12 +114,26 @@ css.textContent=`
 .rk-tips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0}
 .rk-tips span{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:800;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .rk-tips i{font-size:11px;color:var(--pink2)}
-.rk-rc-h{display:flex;align-items:center;justify-content:space-between;margin:24px 6px 10px;font-size:12px;font-weight:900;color:var(--muted)}
-.rk-rc-h button{border:0;background:none;font-family:inherit;font-size:11.5px;font-weight:900;color:var(--pink2);cursor:pointer;padding:4px}
-.rk-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}
-.rk-rc{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:9px 15px;border-radius:99px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--pink2) 8%,transparent);font-family:inherit;font-size:13px;font-weight:800;color:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s}
-.rk-rc:active{transform:scale(.95);border-color:var(--pink2)}
-.rk-rc i{font-size:11px;color:var(--pink2)}
+
+/* ===== v2.4: PENCARIAN TERAKHIR (panel kartu + baris riwayat) ===== */
+.rk-rcw{position:relative;margin:26px 2px 0;padding:14px 12px 12px;border-radius:24px;border:1.5px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--pink2) 9%,transparent),color-mix(in srgb,var(--ink) 3%,transparent) 60%);box-shadow:0 8px 20px rgba(0,0,0,.06);overflow:hidden;animation:rkIn .42s cubic-bezier(.2,.9,.3,1) both}
+.rk-rcw::before{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:var(--grad);opacity:.09;pointer-events:none}
+.rk-rc-h{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.rk-rc-t{display:flex;align-items:center;gap:11px;min-width:0}
+.rk-rc-o{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:15px;color:var(--rk-on,#fff);background:var(--grad);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.rk-rc-tx{min-width:0;display:block}
+.rk-rc-tx b{display:block;font-size:14.5px;font-weight:900;line-height:1.2}
+.rk-rc-tx small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.rk-rc-x{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:99px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);font-family:inherit;font-size:11.5px;font-weight:900;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s}
+.rk-rc-x:active{transform:scale(.94);border-color:var(--pink2)}
+.rk-rc-x i{font-size:11px}
+.rk-chips{position:relative;display:flex;flex-direction:column;gap:8px}
+.rk-rc{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;padding:8px 12px 8px 8px;border-radius:99px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);font-family:inherit;font-size:14px;font-weight:800;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:rkIn .38s cubic-bezier(.2,.9,.3,1) both;transition:transform .15s,border-color .2s,background .2s}
+.rk-rc:active{transform:scale(.97);border-color:var(--pink2);background:color-mix(in srgb,var(--pink2) 12%,transparent)}
+.rk-rc-i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--rk-on,#fff);background:var(--grad);box-shadow:0 4px 10px rgba(0,0,0,.16)}
+.rk-rc-w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-rc-a{flex:none;font-size:11px;opacity:.7}
+
 .rk-sk{height:112px;margin:0 0 14px;border-radius:22px;background:color-mix(in srgb,var(--ink) 7%,transparent);animation:rkPulse 1.1s ease-in-out infinite}
 .rk-btnx{min-height:44px;padding:0 20px;border:0;border-radius:99px;font-family:inherit;font-size:13px;font-weight:900;color:var(--rk-on,#fff);background:var(--grad);cursor:pointer}
 
@@ -198,12 +213,12 @@ css.textContent=`
 .rk-btn:disabled{opacity:.45;cursor:default}
 
 /* ikon di atas warna tema: warna dipaksa mengikuti --rk-on (otomatis terang/gelap sesuai tema) */
-#bnPage .rk-seg button.on i,#bnPage .rk-ib:not(.alt) i,#bnPage .rk-orb i,#bnPage .rk-ic i,#bnPage .rk-eo i,#bnPage .rk-bk i{color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important;background:none!important}
+#bnPage .rk-seg button.on i,#bnPage .rk-ib:not(.alt) i,#bnPage .rk-orb i,#bnPage .rk-ic i,#bnPage .rk-eo i,#bnPage .rk-bk i,#bnPage .rk-rc-o i,#bnPage .rk-rc-i i{color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important;background:none!important}
 #bnPage .rk-close i{background:var(--grad)!important;color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important}
 #bnPage .rk-ric i{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
-#bnPage .rk-ib.alt i,#bnPage .rk-sic,#bnPage .rk-clr i{color:inherit!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+#bnPage .rk-ib.alt i,#bnPage .rk-sic,#bnPage .rk-clr i,#bnPage .rk-rc-x i{color:inherit!important;-webkit-text-fill-color:currentColor!important;background:none!important}
 #bnPage .rk-sic{color:var(--pink2)!important;-webkit-text-fill-color:var(--pink2)!important}
-#bnPage .rk-rh>span i,#bnPage .rk-tg i,#bnPage .rk-meta i,#bnPage .rk-arr i,#bnPage .rk-tips i,#bnPage .rk-rc i{color:var(--pink2)!important;-webkit-text-fill-color:var(--pink2)!important;background:none!important}
+#bnPage .rk-rh>span i,#bnPage .rk-tg i,#bnPage .rk-meta i,#bnPage .rk-arr i,#bnPage .rk-tips i,#bnPage .rk-rc-a{color:var(--pink2)!important;-webkit-text-fill-color:var(--pink2)!important;background:none!important}
 #bnPage #bnChips{margin-top:10px}
 
 /* ===== kolom API: hilangkan ikon mata bawaan HP ===== */
@@ -217,7 +232,7 @@ css.textContent=`
 @keyframes rkPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes rkPulse{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes rkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media (prefers-reduced-motion:reduce){.rk-card,.rk-rh,.rk-eo,.rk-ric,.rk-spin,.rk-sk{animation:none}.rk-shc,.rk-thumb{transition:none}}
+@media (prefers-reduced-motion:reduce){.rk-card,.rk-rh,.rk-eo,.rk-ric,.rk-spin,.rk-sk,.rk-rcw,.rk-rc{animation:none}.rk-shc,.rk-thumb{transition:none}}
 `;
 document.head.appendChild(css);
 
@@ -475,7 +490,10 @@ function renderRes(){
    '<div class="rk-tips"><span><i class="fa-solid fa-book"></i>Judul buku</span><span><i class="fa-solid fa-language"></i>Kanji &amp; kana</span><span><i class="fa-solid fa-feather-pointed"></i>Bahasa Indonesia</span></div></div>';
   const rc=recents();
   if(rc.length){
-   h+='<div class="rk-rc-h"><span>Pencarian terakhir</span><button type="button" data-rk="rcclear">Hapus</button></div><div class="rk-chips">'+rc.map(x=>'<button type="button" class="rk-rc" data-q="'+esc(x)+'"><i class="fa-solid fa-clock-rotate-left"></i>'+esc(x)+'</button>').join('')+'</div>';
+   h+='<section class="rk-rcw" aria-label="Pencarian terakhir">'+
+    '<div class="rk-rc-h"><span class="rk-rc-t"><span class="rk-rc-o"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="rk-rc-tx"><b>Pencarian terakhir</b><small>Ketuk untuk cari lagi</small></span></span>'+
+    '<button type="button" class="rk-rc-x" data-rk="rcclear"><i class="fa-regular fa-trash-can"></i>Hapus</button></div>'+
+    '<div class="rk-chips">'+rc.map((x,i)=>'<button type="button" class="rk-rc" data-q="'+esc(x)+'" style="animation-delay:'+(0.06+i*0.05)+'s"><span class="rk-rc-i"><i class="fa-solid fa-magnifying-glass"></i></span><span class="rk-rc-w">'+esc(x)+'</span><i class="fa-solid fa-chevron-right rk-rc-a"></i></button>').join('')+'</div></section>';
   }
   box.innerHTML=h;return;
  }
