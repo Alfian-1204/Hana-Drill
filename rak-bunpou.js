@@ -1,4 +1,4 @@
-/* Hana Drill — rak-bunpou.js (v2.2)
+/* Hana Drill — rak-bunpou.js (v2.3)
    Tambahan tampilan Buku Bunpou, tanpa mengubah catatan-bunpou.js / .css:
    1) lebih dari 8 catatan = dibagi per halaman, digeser kanan/kiri
    2) kartu filter tetap menempel di atas
@@ -6,7 +6,9 @@
       tombol kunci (Pengaturan API) pindah ke samping tab,
       tombol Cadangan: BACKUP & RESTORE semua buku beserta isinya,
       ikon mata bawaan HP di kolom API Key dihilangkan.
-   Pengaturan kuota / model Gemini / prompt / struktur Firebase TIDAK diubah. */
+   4) v2.3 — UI hasil pencarian dipercantik (kartu hasil, kata tersorot, tampilan awal & kosong).
+      Logika pencarian, backup/restore, dan pengaturan kuota / model Gemini / prompt /
+      struktur Firebase TIDAK diubah. */
 (function(){
 'use strict';
 const PER_HALAMAN=8;
@@ -51,7 +53,7 @@ css.textContent=`
 #bnPage .rk-status.on{display:block}
 #bnPage .rk-status i{margin-right:5px;color:var(--pink2)}
 
-/* ===== pencarian ===== */
+/* ===== pencarian (kolom ketik) ===== */
 #bnPage .rk-search{display:grid;grid-template-rows:0fr;opacity:0;margin-top:0;visibility:hidden;pointer-events:none;transition:grid-template-rows .32s cubic-bezier(.3,.9,.3,1),opacity .24s,margin-top .32s,visibility 0s .32s}
 #bnPage .rk-search.on{grid-template-rows:1fr;opacity:1;margin-top:10px;visibility:visible;pointer-events:auto;transition-delay:0s}
 #bnPage .rk-sin{min-height:0;overflow:hidden;display:flex;align-items:center;gap:8px}
@@ -65,35 +67,59 @@ css.textContent=`
 #bnPage .rk-sbox.has .rk-clr{transform:scale(1);opacity:1;pointer-events:auto}
 #bnPage .rk-close{flex:none;height:46px;padding:0 14px 0 8px;border-radius:99px;border:1.5px solid var(--line);background:transparent;display:flex;align-items:center;gap:7px;font-family:inherit;font-size:12.5px;font-weight:900;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #bnPage .rk-close i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--grad);color:var(--rk-on,#fff);font-size:11px}
+
+/* ===== v2.3: area hasil pencarian ===== */
 #bnListV #rkRes{display:none;padding:14px 2px 28px}
 #bnListV.rk-on #bnShelf{display:none}
 #bnListV.rk-on #rkRes{display:block}
 #bnListV.rk-on #bnChips{display:none}
 #bnListV.rk-on #bnFilter #rkStatus{display:none!important}
-.rk-rh{display:flex;align-items:center;gap:10px;margin:2px 6px 12px;font-size:12px;font-weight:900;color:var(--muted)}
-.rk-rh b{color:inherit}
-.rk-rh em{flex:1;height:0;border-top:1.5px dashed var(--line)}
-.rk-rh small{font-size:11px;font-weight:800;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk-card{display:block;width:100%;box-sizing:border-box;text-align:left;font-family:inherit;color:inherit;cursor:pointer;margin:0 0 12px;padding:14px 14px 13px 20px;position:relative;border-radius:18px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);overflow:hidden;animation:rkIn .38s both;-webkit-tap-highlight-color:transparent;transition:transform .15s}
-.rk-card:active{transform:scale(.985)}
-.rk-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--grad)}
-.rk-ct{margin:0 0 7px;font-size:15.5px;font-weight:900;line-height:1.3;word-break:break-word}
-.rk-sn{margin:0 0 5px;font-size:13px;font-weight:600;line-height:1.6;word-break:break-word;color:color-mix(in srgb,var(--ink) 78%,transparent)}
-.rk-pg{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:99px;font-size:10px;font-weight:900;color:var(--rk-on,#fff);background:var(--grad);vertical-align:1px}
-.rk-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11px;font-weight:800;color:var(--muted)}
-.rk-meta i{margin-right:4px}
-.rk-hl{color:inherit;border-radius:3px;padding:0 1px;background:linear-gradient(transparent 52%,rgba(255,213,0,.55) 52%)}
-.rk-empty{text-align:center;padding:30px 20px 10px}
+
+/* ringkasan jumlah hasil */
+.rk-rh{display:flex;align-items:center;gap:10px;margin:2px 4px 14px;padding:9px 10px 9px 14px;border-radius:99px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--pink2) 9%,transparent);font-size:12.5px;font-weight:800;color:inherit;animation:rkIn .3s both}
+.rk-rh>span{flex:none;display:flex;align-items:center;gap:7px}
+.rk-rh>span i{color:var(--pink2);font-size:13px}
+.rk-rh b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;font-size:12.5px;font-weight:900;color:var(--rk-on,#fff);background:var(--grad)}
+.rk-rh em{flex:1;height:0;border-top:1.5px dashed var(--line);min-width:6px}
+.rk-rh small{flex:0 1 auto;font-size:11.5px;font-weight:900;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 11px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+
+/* kartu hasil */
+.rk-card{display:flex;align-items:stretch;gap:13px;width:100%;box-sizing:border-box;text-align:left;font-family:inherit;color:inherit;cursor:pointer;margin:0 0 14px;padding:14px 12px 14px 14px;position:relative;border-radius:22px;border:1.5px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--pink2) 9%,transparent),color-mix(in srgb,var(--ink) 3%,transparent) 55%);box-shadow:0 8px 20px rgba(0,0,0,.07);overflow:hidden;animation:rkIn .42s cubic-bezier(.2,.9,.3,1) both;-webkit-tap-highlight-color:transparent;transition:transform .18s,box-shadow .2s,border-color .2s}
+.rk-card:active{transform:scale(.982);border-color:var(--pink2);box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.rk-card::before{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:var(--grad);opacity:.1;pointer-events:none}
+.rk-bk{flex:none;position:relative;width:46px;height:58px;margin-top:1px;border-radius:7px 13px 13px 7px;display:grid;place-items:center;font-size:18px;color:var(--rk-on,#fff);background:var(--grad);box-shadow:0 6px 14px rgba(0,0,0,.2),inset 5px 0 0 rgba(255,255,255,.22)}
+.rk-bk::after{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;border-radius:2px;background:rgba(255,255,255,.35)}
+.rk-bk b{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:900;line-height:1;color:var(--rk-on,#fff);background:var(--grad);border:2px solid var(--rk-surf,#fff);box-shadow:0 3px 8px rgba(0,0,0,.22)}
+.rk-bd{flex:1;min-width:0;display:block}
+.rk-ct{margin:0 0 8px;font-size:16px;font-weight:900;line-height:1.3;word-break:break-word}
+.rk-tg{display:inline-flex;align-items:center;gap:5px;margin:0 0 8px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:900;color:var(--pink2);border:1.5px solid color-mix(in srgb,var(--pink2) 45%,transparent);background:color-mix(in srgb,var(--pink2) 10%,transparent)}
+.rk-tg i{font-size:10px}
+.rk-sn{display:block;margin:0 0 7px;padding:9px 11px;border-radius:13px;font-size:13px;font-weight:600;line-height:1.65;word-break:break-word;color:color-mix(in srgb,var(--ink) 80%,transparent);background:color-mix(in srgb,var(--ink) 5%,transparent);border-left:3px solid var(--pink2)}
+.rk-pg{display:inline-block;margin-right:7px;padding:1px 9px;border-radius:99px;font-size:10px;font-weight:900;color:var(--rk-on,#fff);background:var(--grad);vertical-align:1px}
+.rk-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:11px;font-weight:800;color:var(--muted)}
+.rk-meta span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rk-meta i{margin:0;font-size:10.5px;color:var(--pink2)}
+.rk-arr{flex:none;align-self:center;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--pink2);background:color-mix(in srgb,var(--pink2) 12%,transparent);transition:transform .2s}
+.rk-card:active .rk-arr{transform:translateX(3px)}
+.rk-hl{color:inherit;font-weight:900;border-radius:4px;padding:0 2px;background:linear-gradient(transparent 38%,rgba(255,213,0,.62) 38%)}
+
+/* tampilan awal & kosong */
+.rk-empty{text-align:center;padding:26px 20px 10px}
+.rk-eo{position:relative;width:86px;height:86px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:33px;color:var(--rk-on,#fff);background:var(--grad);box-shadow:0 0 0 9px color-mix(in srgb,var(--pink2) 14%,transparent),0 0 0 19px color-mix(in srgb,var(--pink2) 7%,transparent),0 14px 28px rgba(0,0,0,.22);animation:rkFloat 3.4s ease-in-out infinite}
 .rk-em{font-size:46px;line-height:1.1}
-.rk-empty h3{margin:10px 0 6px;font-size:17px;font-weight:900}
+.rk-empty h3{margin:10px 0 6px;font-size:18px;font-weight:900}
 .rk-empty p{margin:0 auto;max-width:290px;font-size:13px;font-weight:600;line-height:1.6;color:var(--muted)}
 .rk-empty .rk-retry{margin-top:14px}
-.rk-rc-h{display:flex;align-items:center;justify-content:space-between;margin:22px 6px 10px;font-size:12px;font-weight:900;color:var(--muted)}
+.rk-tips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0}
+.rk-tips span{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:800;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.rk-tips i{font-size:11px;color:var(--pink2)}
+.rk-rc-h{display:flex;align-items:center;justify-content:space-between;margin:24px 6px 10px;font-size:12px;font-weight:900;color:var(--muted)}
 .rk-rc-h button{border:0;background:none;font-family:inherit;font-size:11.5px;font-weight:900;color:var(--pink2);cursor:pointer;padding:4px}
 .rk-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}
-.rk-rc{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);font-family:inherit;font-size:13px;font-weight:800;color:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-rc{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:9px 15px;border-radius:99px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--pink2) 8%,transparent);font-family:inherit;font-size:13px;font-weight:800;color:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s}
+.rk-rc:active{transform:scale(.95);border-color:var(--pink2)}
 .rk-rc i{font-size:11px;color:var(--pink2)}
-.rk-sk{height:96px;margin:0 0 12px;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);animation:rkPulse 1.1s ease-in-out infinite}
+.rk-sk{height:112px;margin:0 0 14px;border-radius:22px;background:color-mix(in srgb,var(--ink) 7%,transparent);animation:rkPulse 1.1s ease-in-out infinite}
 .rk-btnx{min-height:44px;padding:0 20px;border:0;border-radius:99px;font-family:inherit;font-size:13px;font-weight:900;color:var(--rk-on,#fff);background:var(--grad);cursor:pointer}
 
 /* ===== kartu pemulihan (saat belum ada buku) ===== */
@@ -172,11 +198,12 @@ css.textContent=`
 .rk-btn:disabled{opacity:.45;cursor:default}
 
 /* ikon di atas warna tema: warna dipaksa mengikuti --rk-on (otomatis terang/gelap sesuai tema) */
-#bnPage .rk-seg button.on i,#bnPage .rk-ib:not(.alt) i,#bnPage .rk-orb i,#bnPage .rk-ic i{color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important;background:none!important}
+#bnPage .rk-seg button.on i,#bnPage .rk-ib:not(.alt) i,#bnPage .rk-orb i,#bnPage .rk-ic i,#bnPage .rk-eo i,#bnPage .rk-bk i{color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important;background:none!important}
 #bnPage .rk-close i{background:var(--grad)!important;color:var(--rk-on,#fff)!important;-webkit-text-fill-color:var(--rk-on,#fff)!important}
 #bnPage .rk-ric i{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
 #bnPage .rk-ib.alt i,#bnPage .rk-sic,#bnPage .rk-clr i{color:inherit!important;-webkit-text-fill-color:currentColor!important;background:none!important}
 #bnPage .rk-sic{color:var(--pink2)!important;-webkit-text-fill-color:var(--pink2)!important}
+#bnPage .rk-rh>span i,#bnPage .rk-tg i,#bnPage .rk-meta i,#bnPage .rk-arr i,#bnPage .rk-tips i,#bnPage .rk-rc i{color:var(--pink2)!important;-webkit-text-fill-color:var(--pink2)!important;background:none!important}
 #bnPage #bnChips{margin-top:10px}
 
 /* ===== kolom API: hilangkan ikon mata bawaan HP ===== */
@@ -185,11 +212,12 @@ css.textContent=`
 #bnKeyIn::-ms-reveal,#bnKeyIn::-ms-clear{display:none}
 #bnKeyIn::-webkit-credentials-auto-fill-button{visibility:hidden;display:none!important;pointer-events:none;position:absolute;right:0}
 
-@keyframes rkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rkIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes rkSpin{to{transform:rotate(360deg)}}
 @keyframes rkPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes rkPulse{0%,100%{opacity:.55}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.rk-card,.rk-ric,.rk-spin,.rk-sk{animation:none}.rk-shc,.rk-thumb{transition:none}}
+@keyframes rkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.rk-card,.rk-rh,.rk-eo,.rk-ric,.rk-spin,.rk-sk{animation:none}.rk-shc,.rk-thumb{transition:none}}
 `;
 document.head.appendChild(css);
 
@@ -428,7 +456,7 @@ function runSearch(q){
   });
   if(!snips.length&&n.secs.length)snips.push({i:n.secs[0].i,html:esc(n.secs[0].text.replace(/\s*\n\s*/g,' ').slice(0,110))});
   out.push({
-   id:n.id,ts:n.ts,pages:n.secs.length,hits:Math.min(hits,99),
+   id:n.id,ts:n.ts,pages:n.secs.length,hits:Math.min(hits,99),inTitle:th>0,
    score:(th?1000:0)+th*50+Math.min(hits,99),
    titleHtml:n.title?markHTML(n.title,n.ft,toks,0,n.title.length):'Tanpa judul',
    snips:snips
@@ -443,7 +471,8 @@ function renderRes(){
  if(S.err&&!IDX){box.innerHTML='<div class="rk-empty"><div class="rk-em">📡</div><h3>Pencarian belum siap</h3><p>'+esc(S.err)+'</p><button type="button" class="rk-btnx rk-retry" data-rk="retry"><i class="fa-solid fa-rotate"></i> Coba Lagi</button></div>';return}
  const q=S.q.trim();
  if(!q){
-  let h='<div class="rk-empty"><div class="rk-em">🔎</div><h3>Cari di semua bukumu</h3><p>Ketik judul buku atau kata dari isinya. Bisa kanji, kana, atau bahasa Indonesia.</p></div>';
+  let h='<div class="rk-empty"><div class="rk-eo"><i class="fa-solid fa-magnifying-glass"></i></div><h3>Cari di semua bukumu</h3><p>Ketik judul buku atau kata dari isinya. Bisa kanji, kana, atau bahasa Indonesia.</p>'+
+   '<div class="rk-tips"><span><i class="fa-solid fa-book"></i>Judul buku</span><span><i class="fa-solid fa-language"></i>Kanji &amp; kana</span><span><i class="fa-solid fa-feather-pointed"></i>Bahasa Indonesia</span></div></div>';
   const rc=recents();
   if(rc.length){
    h+='<div class="rk-rc-h"><span>Pencarian terakhir</span><button type="button" data-rk="rcclear">Hapus</button></div><div class="rk-chips">'+rc.map(x=>'<button type="button" class="rk-rc" data-q="'+esc(x)+'"><i class="fa-solid fa-clock-rotate-left"></i>'+esc(x)+'</button>').join('')+'</div>';
@@ -452,15 +481,19 @@ function renderRes(){
  }
  const rs=runSearch(q);
  if(!rs.length){
-  box.innerHTML='<div class="rk-empty"><div class="rk-em">🍃</div><h3>Tidak ada yang cocok</h3><p>Tidak ada buku dengan kata “'+esc(q)+'”. Coba kata lain yang lebih pendek.</p></div>';
+  box.innerHTML='<div class="rk-empty"><div class="rk-eo"><i class="fa-solid fa-leaf"></i></div><h3>Tidak ada yang cocok</h3><p>Tidak ada buku dengan kata “'+esc(q)+'”. Coba kata lain yang lebih pendek.</p></div>';
   return;
  }
- let h='<div class="rk-rh"><span><b>'+rs.length+'</b> buku ditemukan</span><em></em><small>“'+esc(q)+'”</small></div>';
+ let h='<div class="rk-rh"><span><i class="fa-solid fa-book-open"></i><b>'+rs.length+'</b> buku ditemukan</span><em></em><small>“'+esc(q)+'”</small></div>';
  rs.forEach((r,i)=>{
-  h+='<button type="button" class="rk-card" data-id="'+esc(r.id)+'" style="animation-delay:'+(Math.min(i,8)*0.04)+'s">'+
+  h+='<button type="button" class="rk-card" data-id="'+esc(r.id)+'" style="animation-delay:'+(Math.min(i,8)*0.05)+'s">'+
+   '<span class="rk-bk"><i class="fa-solid fa-book"></i><b>'+(i+1)+'</b></span>'+
+   '<span class="rk-bd">'+
    '<h4 class="rk-ct">'+r.titleHtml+'</h4>'+
-   r.snips.map(s=>'<p class="rk-sn"><span class="rk-pg">Kertas '+s.i+'</span>'+s.html+'</p>').join('')+
-   '<div class="rk-meta"><span><i class="fa-regular fa-calendar"></i>'+esc(fmtD(r.ts))+' · '+esc(fmtT(r.ts))+'</span><span><i class="fa-regular fa-file-lines"></i>'+r.pages+' kertas</span><span><i class="fa-solid fa-highlighter"></i>'+r.hits+' kecocokan</span></div></button>';
+   (r.inTitle?'<span class="rk-tg"><i class="fa-solid fa-heading"></i>Cocok di judul</span>':'')+
+   r.snips.map(s=>'<span class="rk-sn"><span class="rk-pg">Kertas '+s.i+'</span>'+s.html+'</span>').join('')+
+   '<span class="rk-meta"><span><i class="fa-regular fa-calendar"></i>'+esc(fmtD(r.ts))+' · '+esc(fmtT(r.ts))+'</span><span><i class="fa-regular fa-file-lines"></i>'+r.pages+' kertas</span><span><i class="fa-solid fa-highlighter"></i>'+r.hits+' kecocokan</span></span>'+
+   '</span><i class="fa-solid fa-chevron-right rk-arr"></i></button>';
  });
  box.innerHTML=h;
 }
