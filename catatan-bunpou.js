@@ -1,4 +1,4 @@
-/* Hana Drill — catatan-bunpou.js (v3.3) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. v2.9: UI & ANIMASI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, dan struktur Firebase TIDAK diubah): (1) Modal "Hana sedang mengoreksi" punya tombol MINIMIZE (pojok kanan atas). Saat diminimize, kertas diberi label doodle kecil "Hana koreksi…" (hilang sendiri saat koreksi selesai); ketuk label itu untuk MAXIMIZE lagi dan lihat hitung mundur. Selama Hana bekerja (modal minimize / maximize) tombol Periksa dikunci. Kertas lain / catatan lain tetap bisa dibaca & dibuka, dan kalau selesai saat user ada di tempat lain muncul notifikasi kecil. (2) Koreksi Hana TETAP tersimpan di kertas tapi disembunyikan: kata/kalimat yang dikoreksi ditandai bentuk lonjong / kotak + ikon telapak kaki doodle (catatan kaki) di dalam baris. Ketuk ikon = modal koreksi yang rapi. (3) Teks Hana warna hitam (sama seperti tulisan user), merah hanya untuk subjudul. Pujian dipersingkat (1 kalimat) — kalimat pujian/ringkasan lama yang panjang otomatis dipotong di kertas. (4) Animasi kertas diremukkan & dilempar ditulis ulang: kertas diremas bergelombang jadi bola kusut (bidang lipatan + bayangan), lalu dilempar melengkung ke kanan sambil berputar. v3.0: UI & INTERAKSI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, prompt, dan struktur Firebase TIDAK diubah): (1) Kotak "Koreksi Hana" di kertas (label HAMPIR BENAR / BENAR, kalimat ringkasan, tombol "catatan kaki · saran" / "Lihat saran Hana") DIHAPUS. Bagian yang salah cukup ditandai lonjong / kotak + ikon telapak kaki (ketuk ikon = modal koreksi). Kalau semuanya benar, seluruh tulisan diberi tanda hijau dan ada satu ikon telapak kaki hijau di ujung tulisan. (2) Periksa hanya memeriksa KERTAS YANG SEDANG DIBUKA (kertas lain di buku yang sama tidak ikut dikirim ke Gemini), dan label doodle "Hana koreksi xx dtk" hanya muncul di kertas yang sedang diperiksa. v3.1: KONSISTENSI KOREKSI HANA (pengaturan kuota Gemini, model, urutan model, jeda kirim, temperature, dan SYSTEM prompt TIDAK diubah; rules Firebase TIDAK perlu diubah): (1) CACHE PER BARIS: tiap baris tulisan punya "sidik" (hash tanpa spasi). Baris yang tidak berubah TIDAK dikirim ulang ke Gemini dan vonisnya tetap sama persis. Kalau tidak ada baris baru, Periksa tidak memanggil Gemini sama sekali (hemat kuota). Hanya baris baru / yang diedit yang diminta diperiksa (satu request per kertas, seperti sebelumnya). (2) VALIDASI HASIL AI: koreksi dibuang kalau kutipannya tidak ada di tulisanmu, kalau "BENAR" hanya menghilangkan huruf di awal/akhir kutipan, atau kalau saran mengutip kalimat yang tidak pernah kamu tulis. (3) DUA LEVEL: SALAH = grammar/partikel/bentuk kata. SARAN = spasi dan gaya penulisan (perbedaan yang hanya spasi otomatis jadi saran, tidak pernah jadi SALAH). (4) RIWAYAT di modal Koreksi Hana: tab "Terbaru" dan "Riwayat" (sebelum → sesudah, tanggal, status sudah diperbaiki / belum). Disimpan di bagian kertas (lc dan hist) di dalam userBunpouNotes. (5) PENANDA KAKI MENEMPEL KE BARIS (bukan ke posisi teks): kalau kamu mengedit baris lain, penanda tidak bergeser; penanda yang barisnya sudah kamu ubah hilang dari kertas (tetap ada di Riwayat), dan tidak ada lagi ikon kaki nyasar di baris kosong. v3.2: PENGETATAN KOREKSI (model Gemini, urutan model, jeda kirim, temperature, dan jumlah request TIDAK diubah): (1) SYSTEM prompt ditambah 3 aturan: satu perbaikan saja (tanpa "atau"), jangan mengubah / memotong huruf atau kata murid yang sudah benar, dan label "urutan_kata" hanya untuk susunan kata yang benar-benar terbalik. (2) Filter kode: perbaikan yang hanya potongan dari kutipan dibuang (kasus おくに jadi くに), alternatif "(atau ...)" dipilih satu yang paling mirip dengan kutipan, dan koreksi berlabel urutan_kata yang bukan sekadar pertukaran posisi dibuang. (3) Cache v3.1 yang lama otomatis dibuang dan kertasnya ditandai perlu diperiksa ulang (lcv). v3.3: (1) Pesan ke Hana (bukan SYSTEM prompt) ditambah satu kalimat: periksa tiap baris satu per satu dan jangan lewatkan kesalahan partikel, supaya kesalahan seperti の/は tidak terlewat. (2) Kotak Saran tidak lagi mengulang isi kartu koreksi (saran yang memuat kutipan/perbaikan salah satu kartu dibuang). (3) Kalimat ringkasan dibuat lokal dari koreksi yang benar-benar lolos validasi, jadi selalu cocok dengan jumlah dan jenis kartu. Model, urutan model, jeda kirim, temperature, dan jumlah request TIDAK diubah. */
+/* Hana Drill — catatan-bunpou.js (v3.4) Buku Catatan Bunpou: catatan pribadi per akun (Firebase) + dikoreksi Hana (Gemini API). Dibuka lewat tombol melayang di beranda (#bunpouFab). Data tersimpan di Firebase: userBunpouNotes/{kunci-akun}/{id-catatan}. Satu catatan = satu buku. Isinya beberapa KERTAS bertinggi tetap (= tinggi layar HP). Satu kertas = satu "bagian" (sections) di Firebase: tulisanmu + koreksi Hana di bawahnya. Pindah kertas dengan geser kiri/kanan (animasi balik halaman). Struktur data Firebase TIDAK berubah, jadi catatan lama tetap aman. v2.2: MINIMIZE / LANJUT MENULIS. Tombol kompres di header kertas mengecilkan kertas ke tombol buku (FAB) tanpa menutup tulisan. Tombol buku lalu berubah jadi "Lanjut Menulis" (lencana pensil + kertas mengintip). Draf tersimpan otomatis di HP per akun (localStorage), jadi tetap ada walau aplikasi ditutup. Draf hilang kalau catatan disimpan, dibuang, atau dihapus. Tombol back HP saat ada tulisan = minimize (bukan buang). v2.5: animasi minimize/maximize dibuat mulus. Selama animasi: perubahan ukuran akibat keyboard diabaikan, animasi halaman utama dibekukan (body.bn-anim), history.back() & fokus keyboard ditunda sampai animasi selesai, dan penutupan animasi memakai event animationend (bukan hanya timer). Fitur lain TIDAK diubah. v2.6: (1) "Lanjutan" jadi teks tulisan tangan "~ lanjutan ~" (pudar + garis bawah bergelombang). (2) Tombol Ubah jadi tulisan pensil + garis bawah putus-putus, dikunci ke tinggi baris kertas. (3) Bohlam petunjuk jadi doodle di pojok kanan baris tanggal (tanpa lingkaran). (4) Editor mini: blok tulisan -> muncul bar format (tebal, miring, coret, warna, sisipkan gambar). (5) Gambar disisipkan di bawah baris yang diblok, ukuran sedang, diketuk = membesar. Gambar TIDAK dikirim ke Hana. (6) Klik Periksa pada tulisan tanpa huruf Jepang -> modal peringatan (Lanjutkan / Simpan sebagai catatan biasa). (7) Batas karakter 3000 -> 7000. Data baru per bagian (opsional, catatan lama tetap aman): fmt (rentang format) dan imgs (gambar). Aturan kuota Hana / model Gemini / prompt TIDAK diubah. v2.7: PERBAIKAN UI & INTERAKTIVITAS SAJA (aturan kuota Hana / model Gemini / prompt / struktur Firebase TIDAK diubah): (1) Gambar & coretan TERKUNCI otomatis. Ketuk sekali = terpilih (bisa digeser/ubah ukuran), ketuk di luar = terkunci lagi. (logika kunci ada di catatan-bunpou-ui.js; gambar baru otomatis terpilih supaya bisa langsung diatur) (2) Tombol Tab (indentasi) di pojok kiri bawah kertas. Tombol Tab di keyboard fisik juga berfungsi. (3) Placeholder isi kertas diperpendek. (4) Kertas penuh -> tulisan yang meluap otomatis pindah ke kertas berikutnya (animasi balik halaman yang sama). (5) Perbaikan: warna "tanpa warna" sekarang benar-benar menghapus warna (hijau tidak nyangkut lagi). (6) Undo & Redo (pojok kiri bawah kertas, di samping Tab). (7) Badge hitungan karakter didesain ulang (doodle + penanda sisa jatah). (8) Batas 10000 karakter berlaku untuk SEMUA kertas dalam satu catatan, bukan per kertas. v2.8: (1) Tombol hapus (tempat sampah) di pojok kanan atas SAMPUL buku = hapus seluruh buku beserta semua kertasnya (modal konfirmasi). (2) Tombol hapus di header halaman Edit Catatan = hapus HANYA kertas yang sedang dibuka (animasi kertas diremuk lalu dilempar ke kanan); tampil hanya kalau kertas itu sudah ada judul / isi, kalau masih kosong hanya ada tombol minimize. v2.9: UI & ANIMASI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, dan struktur Firebase TIDAK diubah): (1) Modal "Hana sedang mengoreksi" punya tombol MINIMIZE (pojok kanan atas). Saat diminimize, kertas diberi label doodle kecil "Hana koreksi…" (hilang sendiri saat koreksi selesai); ketuk label itu untuk MAXIMIZE lagi dan lihat hitung mundur. Selama Hana bekerja (modal minimize / maximize) tombol Periksa dikunci. Kertas lain / catatan lain tetap bisa dibaca & dibuka, dan kalau selesai saat user ada di tempat lain muncul notifikasi kecil. (2) Koreksi Hana TETAP tersimpan di kertas tapi disembunyikan: kata/kalimat yang dikoreksi ditandai bentuk lonjong / kotak + ikon telapak kaki doodle (catatan kaki) di dalam baris. Ketuk ikon = modal koreksi yang rapi. (3) Teks Hana warna hitam (sama seperti tulisan user), merah hanya untuk subjudul. Pujian dipersingkat (1 kalimat) — kalimat pujian/ringkasan lama yang panjang otomatis dipotong di kertas. (4) Animasi kertas diremukkan & dilempar ditulis ulang: kertas diremas bergelombang jadi bola kusut (bidang lipatan + bayangan), lalu dilempar melengkung ke kanan sambil berputar. v3.0: UI & INTERAKSI SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, prompt, dan struktur Firebase TIDAK diubah): (1) Kotak "Koreksi Hana" di kertas (label HAMPIR BENAR / BENAR, kalimat ringkasan, tombol "catatan kaki · saran" / "Lihat saran Hana") DIHAPUS. Bagian yang salah cukup ditandai lonjong / kotak + ikon telapak kaki (ketuk ikon = modal koreksi). Kalau semuanya benar, seluruh tulisan diberi tanda hijau dan ada satu ikon telapak kaki hijau di ujung tulisan. (2) Periksa hanya memeriksa KERTAS YANG SEDANG DIBUKA (kertas lain di buku yang sama tidak ikut dikirim ke Gemini), dan label doodle "Hana koreksi xx dtk" hanya muncul di kertas yang sedang diperiksa. v3.1: KONSISTENSI KOREKSI HANA (pengaturan kuota Gemini, model, urutan model, jeda kirim, temperature, dan SYSTEM prompt TIDAK diubah; rules Firebase TIDAK perlu diubah): (1) CACHE PER BARIS: tiap baris tulisan punya "sidik" (hash tanpa spasi). Baris yang tidak berubah TIDAK dikirim ulang ke Gemini dan vonisnya tetap sama persis. Kalau tidak ada baris baru, Periksa tidak memanggil Gemini sama sekali (hemat kuota). Hanya baris baru / yang diedit yang diminta diperiksa (satu request per kertas, seperti sebelumnya). (2) VALIDASI HASIL AI: koreksi dibuang kalau kutipannya tidak ada di tulisanmu, kalau "BENAR" hanya menghilangkan huruf di awal/akhir kutipan, atau kalau saran mengutip kalimat yang tidak pernah kamu tulis. (3) DUA LEVEL: SALAH = grammar/partikel/bentuk kata. SARAN = spasi dan gaya penulisan (perbedaan yang hanya spasi otomatis jadi saran, tidak pernah jadi SALAH). (4) RIWAYAT di modal Koreksi Hana: tab "Terbaru" dan "Riwayat" (sebelum → sesudah, tanggal, status sudah diperbaiki / belum). Disimpan di bagian kertas (lc dan hist) di dalam userBunpouNotes. (5) PENANDA KAKI MENEMPEL KE BARIS (bukan ke posisi teks): kalau kamu mengedit baris lain, penanda tidak bergeser; penanda yang barisnya sudah kamu ubah hilang dari kertas (tetap ada di Riwayat), dan tidak ada lagi ikon kaki nyasar di baris kosong. v3.2: PENGETATAN KOREKSI (model Gemini, urutan model, jeda kirim, temperature, dan jumlah request TIDAK diubah): (1) SYSTEM prompt ditambah 3 aturan: satu perbaikan saja (tanpa "atau"), jangan mengubah / memotong huruf atau kata murid yang sudah benar, dan label "urutan_kata" hanya untuk susunan kata yang benar-benar terbalik. (2) Filter kode: perbaikan yang hanya potongan dari kutipan dibuang (kasus おくに jadi くに), alternatif "(atau ...)" dipilih satu yang paling mirip dengan kutipan, dan koreksi berlabel urutan_kata yang bukan sekadar pertukaran posisi dibuang. (3) Cache v3.1 yang lama otomatis dibuang dan kertasnya ditandai perlu diperiksa ulang (lcv). v3.3: (1) Pesan ke Hana (bukan SYSTEM prompt) ditambah satu kalimat: periksa tiap baris satu per satu dan jangan lewatkan kesalahan partikel, supaya kesalahan seperti の/は tidak terlewat. (2) Kotak Saran tidak lagi mengulang isi kartu koreksi (saran yang memuat kutipan/perbaikan salah satu kartu dibuang). (3) Kalimat ringkasan dibuat lokal dari koreksi yang benar-benar lolos validasi, jadi selalu cocok dengan jumlah dan jenis kartu. Model, urutan model, jeda kirim, temperature, dan jumlah request TIDAK diubah. v3.4: UI & INTERAKSI SAMPUL SAJA (pengaturan kuota Gemini, model, urutan model, jeda kirim, temperature, prompt, dan isi kertas TIDAK diubah): (1) Tombol EDIT JUDUL BUKU di sampul: badge "Edit | Hapus" di pojok kanan atas sampul. Judul buku disimpan terpisah dari judul kertas (field opsional bookTitle di catatan; kalau kosong, sampul memakai judul kertas pertama seperti sebelumnya, jadi catatan lama tetap aman). Mengubah judul buku tidak mengubah tanggal catatan. (2) Tampilan sampul dirombak: buku bersampul kain dengan jilid spiral, label nama bertape, penanda kertas, dan bayangan halaman. CSS sampul disuntik lewat JS (BOOK_CSS), jadi tidak perlu mengubah file CSS. */
 (function () {
   "use strict";
 
@@ -302,6 +302,16 @@
     document.head.appendChild(s);
   })();
 
+  /* v3.4: gaya SAMPUL BUKU baru (rak buku) + badge "Edit | Hapus" + modal ubah judul buku. Semua kelas baru berawalan bk4- / bn-tb- / bn-ren-, jadi tidak bentrok dengan CSS lama. Warna sampul: ubah --k1 (terang), --k2 (tengah), --k3 (gelap) di bawah. */
+  const BOOK_CSS = ` .bn-page .bn-shelf .bn-book.bk4{--k1:#6178a0;--k2:#42567e;--k3:#2d3e62;position:relative;display:flex;height:auto!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important;margin-bottom:6px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible} .bn-page .bn-shelf .bn-book.bk4.c1{--k1:#3f5380;--k2:#2b3b60;--k3:#1b2646} .bn-page .bn-shelf .bn-book.bk4.c2{--k1:#5d6299;--k2:#42467a;--k3:#2c2f58} .bn-page .bn-shelf .bn-book.bk4.c3{--k1:#437489;--k2:#2e596c;--k3:#1d3e4f} .bk4 .bk4-open{all:unset;box-sizing:border-box;position:relative;display:flex;flex:1 1 auto;min-width:0;width:100%;cursor:pointer;isolation:isolate;border-radius:8px 20px 20px 8px;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.9,.3,1.2)} .bk4 .bk4-open:active{transform:scale(.97)} .bk4 .bk4-open:focus-visible{outline:3px solid #ffd43b;outline-offset:3px} /* tepi halaman di sisi kanan */ .bk4 .bk4-open::after{content:"";position:absolute;z-index:0;right:-6px;top:12px;bottom:10px;width:9px;border-radius:0 7px 7px 0;background:repeating-linear-gradient(180deg,#f7f8fc 0 2px,#cfd6e5 2px 3px);box-shadow:2px 3px 6px rgba(10,16,40,.28)} /* sampul kain */ .bk4 .bk4-cover{position:relative;z-index:1;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;box-sizing:border-box;padding:48px 12px 12px 40px;min-height:218px;overflow:hidden;border-radius:8px 20px 20px 8px;background:radial-gradient(120% 60% at 88% 0%,rgba(255,255,255,.24),transparent 62%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 6px),linear-gradient(160deg,var(--k1),var(--k2) 58%,var(--k3));box-shadow:0 16px 22px -12px rgba(16,24,52,.65),inset 0 1.5px 0 rgba(255,255,255,.22),inset -3px 0 0 rgba(0,0,0,.14)} /* jahitan di samping jilid */ .bk4 .bk4-cover::before{content:"";position:absolute;left:34px;top:10px;bottom:10px;border-left:2px dashed rgba(255,255,255,.34)} /* jilid + cincin spiral */ .bk4 .bk4-spine{position:absolute;z-index:3;left:0;top:0;bottom:0;width:30px;border-radius:8px 0 0 8px;background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,255,255,.05) 60%,rgba(0,0,0,.16))} .bk4 .bk4-spine i{position:absolute;left:-12px;width:46px;height:14px;border-radius:99px;background:linear-gradient(180deg,#f6f8fb,#b4bccb 58%,#8c96ab);box-shadow:0 3px 4px rgba(10,16,40,.38)} .bk4 .bk4-spine i::after{content:"";position:absolute;right:8px;top:50%;width:11px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(30,38,70,.62)} .bk4 .bk4-spine i:nth-child(1){top:14%} .bk4 .bk4-spine i:nth-child(2){top:47%} .bk4 .bk4-spine i:nth-child(3){top:80%} .bk4 .bk4-wm{position:absolute;z-index:0;right:-4px;bottom:34px;font-size:76px;line-height:1;font-weight:900;color:rgba(255,255,255,.075);writing-mode:vertical-rl;transform:rotate(-6deg);pointer-events:none;user-select:none} /* label nama bertape */ .bk4 .bk4-label{position:relative;z-index:2;display:flex;flex-direction:column;gap:7px;padding:15px 11px 11px;border-radius:12px 15px 13px 12px/14px 12px 15px 12px;background:#fffaf0;color:#2b2f4a;outline:2px dashed rgba(60,72,112,.24);outline-offset:-5px;box-shadow:0 3px 0 rgba(18,26,56,.28),0 10px 14px -6px rgba(8,14,38,.55);transform:rotate(-1.2deg)} .bk4 .bk4-tape{position:absolute;top:-10px;left:50%;width:48px;height:17px;margin-left:-24px;border-radius:2px;background:repeating-linear-gradient(45deg,rgba(255,222,120,.9) 0 5px,rgba(255,255,255,.6) 5px 10px);box-shadow:0 1px 3px rgba(0,0,0,.2);transform:rotate(-3deg)} .bk4 .bk4-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:800;line-height:1} .bk4 .bk4-meta em{font-style:normal;padding:3px 8px;border-radius:99px;background:var(--k2);color:#fff;letter-spacing:.3px} .bk4 .bk4-meta small{font-size:10.5px;font-weight:800;color:#5a6283;white-space:nowrap} .bk4 .bk4-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-size:16.5px;line-height:1.22;font-weight:900;letter-spacing:.2px;color:#1f2748} .bk4 .bk4-rule{display:block;width:36px;height:3.5px;border-radius:4px;background:linear-gradient(90deg,var(--k1),var(--k3))} .bk4 .bk4-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-size:12.2px;line-height:1.42;color:#4c5374} .bk4 .bk4-p:empty{display:none} .bk4 .bk4-foot{position:relative;z-index:2;margin-top:auto;padding-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px} .bk4 .bk4-foot small{font-size:11.5px;font-weight:800;color:#fff;opacity:.92;text-shadow:0 1px 2px rgba(0,0,0,.35)} /* badge Edit | Hapus */ .bk4 .bk4-tools{position:absolute;z-index:6;top:9px;right:9px;display:flex;align-items:center;height:30px;padding:0 3px;border-radius:99px;background:rgba(255,255,255,.95);box-shadow:0 4px 10px rgba(8,14,38,.4),0 0 0 1.5px rgba(255,255,255,.5)} .bk4 .bk4-tools button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:800;line-height:1;color:#2b3f6b;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s} .bk4 .bk4-tools button i{font-size:11px} .bk4 .bk4-tools button:active{transform:scale(.92);background:rgba(43,63,107,.13)} .bk4 .bk4-tools button:focus-visible{outline:2px solid #3b5bdb} .bk4 .bk4-tools .bn-tb-del{color:#c92a2a} .bk4 .bk4-tools .bn-tb-del:active{background:rgba(201,42,42,.13)} .bk4 .bk4-tools .bk4-div{flex:none;width:1.5px;height:14px;border-radius:2px;background:rgba(43,47,74,.24)} @keyframes bk4Pop{0%{transform:rotate(-5deg) scale(.9)}55%{transform:rotate(1deg) scale(1.05)}100%{transform:rotate(-1.2deg) scale(1)}} .bk4 .bk4-label.bk4-pop{animation:bk4Pop .6s cubic-bezier(.2,1.3,.35,1)} /* modal ubah judul buku */ .bn-ren-in{display:block;width:100%;box-sizing:border-box;margin:4px 0 6px;padding:12px 14px;border:2px solid rgba(43,63,107,.3);border-radius:14px;background:#fff;color:#2b2f4a;font:inherit;font-size:16px;font-weight:800;text-align:left;outline:none} .bn-ren-in:focus{border-color:#3b5bdb;box-shadow:0 0 0 4px rgba(59,91,219,.18)} .bn-ren-hint{display:block;margin:0 2px 12px;font-size:12px;line-height:1.4;text-align:left;opacity:.68} @media (prefers-reduced-motion:reduce){.bk4 .bk4-open,.bk4 .bk4-label.bk4-pop{animation:none!important;transition:none!important}} `;
+  (function () {
+    if (document.getElementById("bnBookCss")) return;
+    const s = document.createElement("style");
+    s.id = "bnBookCss";
+    s.textContent = BOOK_CSS;
+    document.head.appendChild(s);
+  })();
+
   /* ---------- API key bersama (Firebase) ---------- */
   const normId = (s) =>
     String(s == null ? "" : s)
@@ -594,6 +604,9 @@
     return {
       id: id,
       title: String(v.title || ""),
+      /* v3.4: judul BUKU (sampul), terpisah dari judul kertas. Kosong = pakai judul kertas pertama */
+      bookTitle:
+        typeof v.bookTitle === "string" ? v.bookTitle.trim().slice(0, 60) : "",
       body: joinBody(secs),
       createdAt: +v.createdAt || 0,
       updatedAt: +v.updatedAt || 0,
@@ -643,13 +656,18 @@
         if (o.lc) o.lcv = 2;
         return o;
       });
-  const dbNote = (n) => ({
-    title: n.title,
-    body: n.body,
-    createdAt: n.createdAt,
-    updatedAt: n.updatedAt,
-    sections: dbSections(n),
-  });
+  const dbNote = (n) => {
+    const o = {
+      title: n.title,
+      body: n.body,
+      createdAt: n.createdAt,
+      updatedAt: n.updatedAt,
+      sections: dbSections(n),
+    };
+    /* v3.4: judul buku hanya ditulis kalau diisi (catatan lama tidak berubah bentuknya) */
+    if (n.bookTitle) o.bookTitle = n.bookTitle;
+    return o;
+  };
   const toSaved = (n) =>
     Object.assign({}, n, {
       body: joinBody(n.sections.map((s) => ({ text: merged(s) }))),
@@ -1902,8 +1920,16 @@
       renderShelf();
     });
     $("bnShelf").addEventListener("click", (e) => {
-      /* v2.8: tombol hapus di sampul didahulukan, supaya tidak ikut membuka buku */
-      const dl = e.target.closest(".bn-bk-del");
+      /* v3.4: tombol EDIT judul buku di badge sampul, didahulukan supaya tidak ikut membuka buku */
+      const ed = e.target.closest(".bn-tb-edit");
+      if (ed) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!ed.closest(".bn-bk-out")) askRenameBook(ed.dataset.id);
+        return;
+      }
+      /* v2.8: tombol hapus di sampul didahulukan, supaya tidak ikut membuka buku. v3.4: tombol hapus kini ada di badge Edit | Hapus (kelas bn-tb-del) */
+      const dl = e.target.closest(".bn-bk-del, .bn-tb-del");
       if (dl) {
         e.preventDefault();
         e.stopPropagation();
@@ -3360,24 +3386,44 @@
       } else if ((b && b.dataset.c === "no") || e.target === c) closeConfirm();
     };
   }
+  /* v3.4: judul yang tampil di sampul = judul BUKU (kalau sudah diisi), kalau belum = judul kertas pertama. Penanda jenis kertas yang tak terlihat dibuang. */
+  const coverTitle = (n) =>
+    String((n && (n.bookTitle || n.title)) || "Tanpa judul")
+      .split(PAPER_MARK)
+      .join("")
+      .trim() || "Tanpa judul";
+  /* v3.4: sampul buku baru. Struktur: .bn-book (kolom rak) > tombol buka (.bk4-open: jilid + sampul + label) + badge Edit | Hapus (.bk4-tools). Kelas c0..c3 tetap dipakai untuk variasi warna. */
   function bookHTML(n, i) {
+    const t = coverTitle(n);
+    const pcs = (n.sections || []).length || 1;
     return (
-      '<div class="bn-book c' +
+      '<div class="bn-book bk4 c' +
       (i % 4) +
       '" data-id="' +
       esc(n.id) +
       '" style="animation-delay:' +
       Math.min(i, 8) * 0.05 +
       's">' +
-      '<button type="button" class="bn-bookbtn">' +
-      '<span class="bn-cover">' +
-      '<span class="bn-rings"><i></i><i></i><i></i></span>' +
-      '<span class="bn-lab"><b class="bn-bk-t">' +
-      esc(n.title || "Tanpa judul") +
-      '</b><span class="bn-bk-p">' +
+      '<button type="button" class="bk4-open" aria-label="Buka buku ' +
+      esc(t) +
+      '">' +
+      '<span class="bk4-spine" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<span class="bk4-cover">' +
+      '<span class="bk4-wm" aria-hidden="true">文法</span>' +
+      '<span class="bk4-label">' +
+      '<i class="bk4-tape" aria-hidden="true"></i>' +
+      '<span class="bk4-meta"><em>文法</em><small>' +
+      pcs +
+      " kertas</small></span>" +
+      '<b class="bk4-t">' +
+      esc(t) +
+      "</b>" +
+      '<span class="bk4-rule" aria-hidden="true"></span>' +
+      '<span class="bk4-p">' +
       esc(preview(n.body)) +
-      "</span></span>" +
-      '<span class="bn-bk-m">' +
+      "</span>" +
+      "</span>" +
+      '<span class="bk4-foot">' +
       chipHTML(n) +
       "<small>" +
       esc(fmtDate(noteTs(n))) +
@@ -3386,12 +3432,20 @@
       "</small></span>" +
       "</span>" +
       "</button>" +
-      /* v2.8: tombol hapus buku, tombol SENDIRI (bukan di dalam tombol buku) supaya klik hapus tidak membuka buku */
-      '<button type="button" class="bn-bk-del" data-id="' +
+      /* v3.4: badge Edit | Hapus. Keduanya tombol SENDIRI (bukan di dalam tombol buka) supaya ketukannya tidak ikut membuka buku */
+      '<div class="bk4-tools" role="group" aria-label="Aksi buku">' +
+      '<button type="button" class="bn-tb-edit" data-id="' +
+      esc(n.id) +
+      '" aria-label="Ubah judul buku ' +
+      esc(t) +
+      '" title="Ubah judul buku"><i class="fa-solid fa-pen"></i>Edit</button>' +
+      '<i class="bk4-div" aria-hidden="true"></i>' +
+      '<button type="button" class="bn-tb-del" data-id="' +
       esc(n.id) +
       '" aria-label="Hapus buku ' +
-      esc(n.title || "tanpa judul") +
-      '" title="Hapus buku"><i class="fa-solid fa-trash-can"></i></button>' +
+      esc(t) +
+      '" title="Hapus buku"><i class="fa-solid fa-trash-can"></i>Hapus</button>' +
+      "</div>" +
       "</div>"
     );
   }
@@ -4540,6 +4594,8 @@
     const n = {
       id: id,
       title: title || autoTitle(body),
+      /* v3.4: judul buku (sampul) ikut tersimpan, supaya tidak hilang saat catatan disimpan ulang */
+      bookTitle: String(cur.bookTitle || "").trim(),
       body: body,
       createdAt: cur.createdAt || now,
       updatedAt: now,
@@ -4746,7 +4802,7 @@
       } else {
         notifyHana(
           "Koreksi Hana sudah siap",
-          "Catatan “" + (target.title || "tanpa judul") + "” sudah dikoreksi",
+          "Catatan “" + coverTitle(target) + "” sudah dikoreksi",
           target.id
         );
         if (minimized && cur) putDraft();
@@ -4825,6 +4881,8 @@
     const n = {
       id: nc.id,
       title: title || autoTitle(body),
+      /* v3.4: judul buku ikut tersimpan */
+      bookTitle: String(nc.bookTitle || "").trim(),
       body: body,
       createdAt: nc.createdAt || now,
       updatedAt: now,
@@ -5250,9 +5308,7 @@
       "🗑️",
       "Hapus buku ini?",
       "Buku “" +
-        String(n.title || "tanpa judul")
-          .split(PAPER_MARK)
-          .join("") +
+        coverTitle(n) +
         "” beserta semua kertas dan hasil koreksinya akan dihapus permanen dari akunmu.",
       "Ya, Hapus",
       () => doDeleteBook(id),
@@ -5288,6 +5344,97 @@
       el.classList.add("bn-bk-out");
       setTimeout(finish, 420);
     } else finish();
+  }
+
+  /* ---------- v3.4: UBAH JUDUL BUKU (tombol Edit di badge sampul). Judul buku disimpan di field opsional bookTitle, terpisah dari judul kertas. Kosong / sama dengan judul kertas pertama = sampul memakai judul kertas pertama. Tanggal catatan (updatedAt) TIDAK berubah. ---------- */
+  function askRenameBook(id) {
+    const n = notes.find((x) => x.id === id);
+    const c = $("bnConfirm");
+    if (!n || !c) return;
+    if (st.checking && id === checkId) {
+      toast("Hana sedang mengoreksi buku ini, tunggu sebentar ya 🌸");
+      return;
+    }
+    c.innerHTML =
+      '<div class="bn-cbox"><div class="e">✏️</div><h3>Ubah judul buku</h3>' +
+      "<p>Ini judul sampul buku, bukan judul kertas di dalamnya.</p>" +
+      '<input type="text" class="bn-ren-in" maxlength="60" autocomplete="off" aria-label="Judul buku" placeholder="Judul buku">' +
+      '<small class="bn-ren-hint">Kosongkan untuk memakai judul kertas pertama.</small>' +
+      '<div class="row"><button type="button" class="bn-btn ghost" data-c="no">Batal</button>' +
+      '<button type="button" class="bn-btn" data-c="ok"><i class="fa-solid fa-floppy-disk"></i> Simpan</button></div></div>';
+    c.classList.add("open");
+    const inp = c.querySelector(".bn-ren-in");
+    inp.value = coverTitle(n);
+    const go = () => {
+      const v = String(inp.value || "")
+        .replace(/\s+/g, " ")
+        .trim();
+      closeConfirm();
+      doRenameBook(id, v);
+    };
+    c.onclick = (e) => {
+      const b = e.target.closest("[data-c]");
+      if (b && b.dataset.c === "ok") go();
+      else if ((b && b.dataset.c === "no") || e.target === c) closeConfirm();
+    };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        go();
+      }
+    });
+    setTimeout(() => {
+      try {
+        inp.focus();
+        inp.select();
+      } catch (_) {}
+    }, 60);
+  }
+  async function doRenameBook(id, v) {
+    const a = getAuth();
+    if (!a) return;
+    const n0 = notes.find((x) => x.id === id);
+    if (!n0) return;
+    const paper = String(n0.title || "")
+      .split(PAPER_MARK)
+      .join("")
+      .trim();
+    /* sama dengan judul kertas pertama = tidak perlu judul buku khusus */
+    const nv = v && v !== paper ? v.slice(0, 60) : "";
+    if (nv === (n0.bookTitle || "")) return;
+    try {
+      await fb(notePath(a.key, id), "PATCH", { bookTitle: nv || null });
+    } catch (_) {
+      toast("Gagal menyimpan judul buku. Cek koneksi internetmu.");
+      return;
+    }
+    const n = notes.find((x) => x.id === id);
+    if (n) n.bookTitle = nv;
+    if (cur && cur.id === id) cur.bookTitle = nv;
+    /* perbarui tulisan di sampul langsung (tanpa menggambar ulang seluruh rak), lalu beri efek kecil pada label */
+    const el = document.querySelector(
+      '#bnShelf .bn-book[data-id="' +
+        (window.CSS && CSS.escape ? CSS.escape(id) : id) +
+        '"]'
+    );
+    if (el && n) {
+      const t = coverTitle(n);
+      const tt = el.querySelector(".bk4-t");
+      if (tt) tt.textContent = t;
+      const op = el.querySelector(".bk4-open");
+      if (op) op.setAttribute("aria-label", "Buka buku " + t);
+      const eb = el.querySelector(".bn-tb-edit");
+      if (eb) eb.setAttribute("aria-label", "Ubah judul buku " + t);
+      const db = el.querySelector(".bn-tb-del");
+      if (db) db.setAttribute("aria-label", "Hapus buku " + t);
+      const lb = el.querySelector(".bk4-label");
+      if (lb) {
+        lb.classList.remove("bk4-pop");
+        void lb.offsetWidth;
+        lb.classList.add("bk4-pop");
+      }
+    }
+    toast("Judul buku diperbarui ✓");
   }
 
   /* ---------- halaman Pengaturan API Hana (khusus admin) ---------- */
