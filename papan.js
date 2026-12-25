@@ -1000,7 +1000,7 @@ function qTypeFilterButtonsHTML(k){
 
 function renderLbControls(){
  $('lbModes').innerHTML='<button class="'+(lbMode==='board'?'sel':'')+'" data-lbm="board">🏆 Papan Skor</button><button class="'+(lbMode==='mine'?'sel':'')+'" data-lbm="mine">📜 Riwayatku</button>';
- $('lbTabs').innerHTML=[1,2,3].map(n=>'<button class="choice'+(lbLesson===n?' sel':'')+'" data-lbl="'+n+'">Lesson '+n+'</button>').join('');
+ $('lbTabs').innerHTML=Object.keys(V).map(Number).filter(n=>n>=1&&n<=12&&V[n]&&V[n].length).sort((x,y)=>x-y).map(n=>'<button class="choice'+(lbLesson===n?' sel':'')+'" data-lbl="'+n+'">Lesson '+n+'</button>').join('');
  $('lbKinds').innerHTML='<button class="choice'+(lbKind==='kotoba'?' sel':'')+'" data-lbk="kotoba">📚 Kotoba</button><button class="choice'+(lbKind==='materi'?' sel':'')+'" data-lbk="materi">📝 Materi</button>';
  $('lbQTypes').innerHTML=qTypeFilterButtonsHTML(lbKind);
 }
@@ -1172,6 +1172,26 @@ $('lbTabs').onclick=e=>{const b=e.target.closest('[data-lbl]');if(!b)return;lbLe
 $('lbKinds').onclick=e=>{const b=e.target.closest('[data-lbk]');if(!b)return;lbKind=b.dataset.lbk;lbQType='all';renderLbControls();render()};
 $('lbQTypes').onclick=e=>{const b=e.target.closest('[data-qtype]');if(!b)return;lbQType=b.dataset.qtype;renderLbControls();render()};
 
+/* ---------- AUTO-UPDATE KLASEMEN & PAPAN NILAI (cek tiap 15 detik) ---------- */
+let boardSig='',boardBusy=false;
+async function autoRefreshBoard(){
+ const open=$('lbModal').classList.contains('open'),grid=$('liveGrid');
+ if(boardBusy||document.hidden||!(open||(grid&&grid.getClientRects().length)))return;
+ boardBusy=true;
+ try{
+  const data=await Promise.all([fb('scores','GET'),fb('players','GET')]);
+  const sig=JSON.stringify(data);
+  if(sig!==boardSig){
+   boardSig=sig;
+   playersCache=data[1]||{};
+   await renderLiveBoard();
+   if($('lbModal').classList.contains('open')&&lbMode==='board')await render();
+  }
+ }catch(_){}
+ boardBusy=false;
+}
+setInterval(autoRefreshBoard,15000);
+document.addEventListener('visibilitychange',autoRefreshBoard);
 window.__hanaRefreshBoard=renderLiveBoard;
 syncSessionUI();
 renderLiveBoard();
