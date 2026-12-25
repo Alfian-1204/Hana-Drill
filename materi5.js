@@ -1000,4 +1000,1307 @@ HANA.GUIDE[5] = [
     "Gunakan あめでした untuk menyatakan bahwa cuaca tadi pagi adalah hujan."
   ]
 },
+{
+  id: "l5-6",
+  title: "Menceritakan Kesan yang Tidak Menyenangkan",
+  subtitle: "Kesan Negatif Hari Libur — だい5か(6) POINT 1 & 2 & 3 & かいわ",
+  situation: "Di ruang kelas saat jam istirahat, kamu berbincang dengan teman tentang kegiatan akhir pekan. Kamu menceritakan kegiatan yang dilakukan, kemudian menyampaikan bahwa kegiatan tersebut tidak menyenangkan atau keadaannya tidak sesuai harapan.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menanyakan kegiatan akhir pekan.",
+      side: "a",
+      jp: "しゅうまつ、なにを しましたか。",
+      romaji: "Shuumatsu, nani o shimashita ka.",
+      id: "Akhir pekan, kamu melakukan apa?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menceritakan kegiatannya.",
+      side: "b",
+      jp: "りょこうを しました。",
+      romaji: "Ryokou o shimashita.",
+      id: "Saya melakukan perjalanan wisata."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menanyakan kesan perjalanan.",
+      side: "a",
+      jp: "りょこうは たのしかったですか。",
+      romaji: "Ryokou wa tanoshikatta desu ka.",
+      id: "Apakah perjalanannya menyenangkan?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menyampaikan kesan negatif.",
+      side: "b",
+      jp: "いいえ、たのしくなかったです。",
+      romaji: "Iie, tanoshikunakatta desu.",
+      id: "Tidak, tidak menyenangkan."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menanggapi cerita.",
+      side: "a",
+      jp: "そうですか。",
+      romaji: "Sou desu ka.",
+      id: "Oh begitu."
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang memberikan contoh kesan terhadap makanan.",
+      side: "b",
+      jp: "おすしは おいしくなかったです。",
+      romaji: "Osushi wa oishikunakatta desu.",
+      id: "Sushinya tidak enak."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan kesan terhadap film.",
+      side: "a",
+      jp: "えいがは おもしろかったですか。",
+      romaji: "Eiga wa omoshirokatta desu ka.",
+      id: "Apakah filmnya menarik?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menyampaikan kesan terhadap film.",
+      side: "b",
+      jp: "いいえ、おもしろくなかったです。",
+      romaji: "Iie, omoshirokunakatta desu.",
+      id: "Tidak, tidak menarik."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan keadaan pekerjaan.",
+      side: "a",
+      jp: "しごとは たいへんでしたか。",
+      romaji: "Shigoto wa taihen deshita ka.",
+      id: "Apakah pekerjaannya berat?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menyampaikan keadaan pekerjaan.",
+      side: "b",
+      jp: "はい、たいへんでした。",
+      romaji: "Hai, taihen deshita.",
+      id: "Ya, berat."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "Kata sifat イA dalam bentuk lampau negatif digunakan untuk menyatakan bahwa suatu keadaan atau kesan tidak terjadi atau tidak dirasakan pada masa lalu. Caranya: hilangkan い pada akhir kata sifat, lalu tambahkan くなかったです. Pengecualian: いい berubah menjadi よくなかったです.",
+      kotoba: [
+        ["たのしい", "tanoshii", "Menyenangkan"],
+        ["たのしくなかったです", "tanoshikunakatta desu", "Tidak menyenangkan (lampau)"],
+        ["たかい", "takai", "Mahal atau tinggi"],
+        ["たかくなかったです", "takakunakatta desu", "Tidak mahal atau tidak tinggi (lampau)"],
+        ["いそがしい", "isogashii", "Sibuk"],
+        ["いそがしくなかったです", "isogashikunakatta desu", "Tidak sibuk (lampau)"],
+        ["おもしろい", "omoshiroi", "Menarik atau seru"],
+        ["おもしろくなかったです", "omoshirokunakatta desu", "Tidak menarik atau tidak seru (lampau)"],
+        ["いい", "ii", "Baik atau bagus"],
+        ["よくなかったです", "yokunakatta desu", "Tidak baik atau tidak bagus (lampau)"]
+      ],
+      bunpou: {
+        pattern: "Kata sifat イA: イA い → イA くなかったです",
+        desc: "Pola ini digunakan untuk menyatakan bahwa sesuatu tidak memiliki sifat tertentu pada masa lalu. Hilangkan い pada akhir kata sifat, kemudian tambahkan くなかったです. Kata sifat いい memiliki bentuk khusus よくなかったです.",
+        exampleJp: "きのうの パーティーは たのしくなかったです。",
+        exampleId: "Pesta kemarin tidak menyenangkan.",
+        breakdown: [
+          "きのう = kemarin.",
+          "の = penghubung keterangan dengan kata benda.",
+          "パーティー = pesta.",
+          "は = penanda topik kalimat.",
+          "たのしい → たのしくなかったです = menyenangkan → tidak menyenangkan (lampau)."
+        ]
+      }
+    },
+    {
+      code: "POINT 2",
+      kotobaNote: "Kata sifat ナA dalam bentuk lampau negatif menggunakan じゃありませんでした. Pola ini menyatakan bahwa suatu keadaan atau sifat tidak berlaku pada masa lalu. Contohnya, かんたん menjadi かんたんじゃありませんでした dan たいへん menjadi たいへんじゃありませんでした.",
+      kotoba: [
+        ["かんたん", "kantan", "Mudah atau sederhana"],
+        ["かんたんじゃありませんでした", "kantan ja arimasen deshita", "Tidak mudah atau tidak sederhana (lampau)"],
+        ["たいへん", "taihen", "Berat atau merepotkan"],
+        ["たいへんじゃありませんでした", "taihen ja arimasen deshita", "Tidak berat atau tidak merepotkan (lampau)"],
+        ["きれい", "kirei", "Indah atau bersih"],
+        ["きれいじゃありませんでした", "kirei ja arimasen deshita", "Tidak indah atau tidak bersih (lampau)"],
+        ["ひま", "hima", "Senggang atau tidak sibuk"],
+        ["にぎやか", "nigiyaka", "Ramai"],
+        ["しずか", "shizuka", "Tenang"]
+      ],
+      bunpou: {
+        pattern: "Kata sifat ナA: ナA + じゃありませんでした",
+        desc: "Pola ini digunakan untuk menyatakan bahwa suatu keadaan atau sifat tidak berlaku pada masa lalu. Tambahkan じゃありませんでした setelah kata sifat ナA.",
+        exampleJp: "きのうの テストは かんたんじゃありませんでした。",
+        exampleId: "Ujian kemarin tidak mudah.",
+        breakdown: [
+          "きのう = kemarin.",
+          "の = penghubung keterangan dengan kata benda.",
+          "テスト = ujian.",
+          "は = penanda topik kalimat.",
+          "かんたん = mudah atau sederhana.",
+          "じゃありませんでした = bentuk negatif lampau untuk kata sifat ナA."
+        ]
+      }
+    },
+    {
+      code: "POINT 3",
+      kotobaNote: "Kata benda dalam bentuk lampau negatif menggunakan じゃありませんでした. Pola ini menyatakan bahwa sesuatu bukan atau tidak berada dalam keadaan tertentu pada masa lalu. Contohnya, あめじゃありませんでした berarti bukan hujan.",
+      kotoba: [
+        ["あめ", "ame", "Hujan"],
+        ["やすみ", "yasumi", "Libur atau istirahat"],
+        ["しごと", "shigoto", "Pekerjaan"],
+        ["あめじゃありませんでした", "ame ja arimasen deshita", "Bukan hujan (lampau)"],
+        ["やすみじゃありませんでした", "yasumi ja arimasen deshita", "Bukan hari libur (lampau)"]
+      ],
+      bunpou: {
+        pattern: "Kata benda N: N + じゃありませんでした",
+        desc: "Pola ini digunakan untuk menyatakan bahwa sesuatu bukan atau tidak termasuk keadaan tertentu pada masa lalu. Tambahkan じゃありませんでした setelah kata benda.",
+        exampleJp: "けさは あめじゃありませんでした。",
+        exampleId: "Tadi pagi tidak hujan.",
+        breakdown: [
+          "けさ = tadi pagi.",
+          "は = penanda topik kalimat.",
+          "あめ = hujan.",
+          "じゃありませんでした = bentuk negatif lampau untuk kata benda."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "けさ", "kesa", "Tadi pagi"],
+    [2, "せんげつ", "sengetsu", "Bulan lalu"],
+    [3, "きょねん", "kyonen", "Tahun lalu"],
+    [4, "むずかしい", "muzukashii", "Sulit"],
+    [5, "てんき", "tenki", "Cuaca"],
+    [6, "たかい", "takai", "Mahal atau tinggi"],
+    [7, "やすい", "yasui", "Murah"],
+    [8, "きもちがいい", "kimochi ga ii", "Terasa nyaman atau menyenangkan"],
+    [9, "いそがしい", "isogashii", "Sibuk"],
+    [10, "たいへん", "taihen", "Berat atau merepotkan"],
+    [11, "たのしい", "tanoshii", "Menyenangkan"],
+    [12, "かんたん", "kantan", "Mudah atau sederhana"],
+    [13, "ひま", "hima", "Senggang atau tidak sibuk"],
+    [14, "しゅうまつ", "shuumatsu", "Akhir pekan"],
+    [15, "なに", "nani", "Apa"],
+    [16, "りょこう", "ryokou", "Perjalanan wisata"],
+    [17, "おすし", "osushi", "Sushi"],
+    [18, "おいしい", "oishii", "Enak"],
+    [19, "えいが", "eiga", "Film"],
+    [20, "おもしろい", "omoshiroi", "Menarik atau seru"],
+    [21, "しごと", "shigoto", "Pekerjaan"],
+    [22, "きれい", "kirei", "Indah atau bersih"],
+    [23, "にぎやか", "nigiyaka", "Ramai"],
+    [24, "しずか", "shizuka", "Tenang"],
+    [25, "いい", "ii", "Baik atau bagus"]
+  ],
+  notes: [
+    "Materi ini membahas tiga bentuk lampau negatif: kata sifat イA, kata sifat ナA, dan kata benda.",
+    "Untuk kata sifat イA, hilangkan い lalu tambahkan くなかったです.",
+    "Kata sifat いい merupakan pengecualian dan berubah menjadi よくなかったです.",
+    "Untuk kata sifat ナA, tambahkan じゃありませんでした.",
+    "Untuk kata benda, tambahkan じゃありませんでした.",
+    "Pola pertanyaan kesan dapat menggunakan kata sifat bentuk lampau diikuti か.",
+    "Dalam percakapan, jawaban negatif dapat diawali dengan いいえ."
+  ],
+  summaryTable: [
+    ["Kata sifat イA lampau negatif", "イA い → イA くなかったです", "Tidak ... (pada masa lalu)."],
+    ["Pengecualian kata sifat いい", "いい → よくなかったです", "Tidak baik atau tidak bagus (lampau)."],
+    ["Kata sifat ナA lampau negatif", "ナA + じゃありませんでした", "Tidak ... (pada masa lalu)."],
+    ["Kata benda lampau negatif", "N + じゃありませんでした", "Bukan ... (pada masa lalu)."],
+    ["Bertanya tentang kesan", "Kata sifat bentuk lampau + ですか", "Apakah ...?"],
+    ["Menjawab pertanyaan negatif", "いいえ、+ bentuk lampau negatif", "Tidak, ..."]
+  ],
+  takeaways: [
+    "Gunakan くなかったです untuk mengubah kata sifat イA menjadi bentuk lampau negatif.",
+    "Ingat bahwa いい berubah menjadi よくなかったです, bukan いくなかったです.",
+    "Gunakan じゃありませんでした untuk kata sifat ナA dalam bentuk lampau negatif.",
+    "Gunakan じゃありませんでした juga untuk kata benda dalam bentuk lampau negatif.",
+    "Gunakan たのしくなかったです untuk menyatakan bahwa sesuatu tidak menyenangkan.",
+    "Gunakan かんたんじゃありませんでした untuk menyatakan bahwa sesuatu tidak mudah.",
+    "Gunakan あめじゃありませんでした untuk menyatakan bahwa tadi pagi tidak hujan."
+  ]
+},
+{
+  id: "l5-7",
+  title: "Menanyakan Kesan Setelah Melakukan Kegiatan",
+  subtitle: "Menanyakan Kesan Hari Libur — だい5か(7) POINT 1 & かいわ",
+  situation: "Di kelas saat jam istirahat, kamu berbincang dengan teman mengenai kegiatan yang dilakukan pada hari libur. Setelah teman menceritakan kegiatannya, kamu menanyakan bagaimana kesan atau pengalaman dari kegiatan tersebut.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menanyakan kegiatan hari Minggu.",
+      side: "a",
+      jp: "にちようび、なにを しましたか。",
+      romaji: "Nichiyoubi, nani o shimashita ka.",
+      id: "Hari Minggu, kamu melakukan apa?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menceritakan kegiatannya.",
+      side: "b",
+      jp: "ともだちと えいがを みました。",
+      romaji: "Tomodachi to eiga o mimashita.",
+      id: "Saya menonton film bersama teman."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menanyakan kesan terhadap film.",
+      side: "a",
+      jp: "へえ。えいがは どうでしたか。",
+      romaji: "Hee. Eiga wa dou deshita ka.",
+      id: "Oh begitu. Bagaimana filmnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menyampaikan kesan terhadap film.",
+      side: "b",
+      jp: "とても おもしろかったです。",
+      romaji: "Totemo omoshirokatta desu.",
+      id: "Sangat menarik."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menanggapi cerita.",
+      side: "a",
+      jp: "そうですか。",
+      romaji: "Sou desu ka.",
+      id: "Oh begitu."
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang memberikan contoh kegiatan lain.",
+      side: "b",
+      jp: "なごやで おしろを みました。",
+      romaji: "Nagoya de oshiro o mimashita.",
+      id: "Saya melihat kastil di Nagoya."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan kesan terhadap kastil.",
+      side: "a",
+      jp: "どうでしたか。",
+      romaji: "Dou deshita ka.",
+      id: "Bagaimana?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menyampaikan kesan terhadap kastil.",
+      side: "b",
+      jp: "とても きれいでした。",
+      romaji: "Totemo kirei deshita.",
+      id: "Sangat indah."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "どうでしたか digunakan untuk menanyakan kesan, keadaan, atau pengalaman terhadap sesuatu yang sudah terjadi. Jawabannya dapat menggunakan kata sifat bentuk lampau positif maupun negatif. Kata sifat イA menggunakan かったです atau くなかったです, sedangkan kata sifat ナA menggunakan でした atau じゃありませんでした.",
+      kotoba: [
+        ["どうでしたか", "dou deshita ka", "Bagaimana? (menanyakan keadaan atau kesan masa lalu)"],
+        ["どうですか", "dou desu ka", "Bagaimana? (menanyakan keadaan saat ini atau umum)"],
+        ["とても", "totemo", "Sangat"],
+        ["きれい", "kirei", "Indah atau bersih"],
+        ["おもしろい", "omoshiroi", "Menarik atau seru"],
+        ["たのしい", "tanoshii", "Menyenangkan"],
+        ["おいしい", "oishii", "Enak"],
+        ["むずかしい", "muzukashii", "Sulit"],
+        ["よかったです", "yokatta desu", "Baik atau bagus (lampau)"],
+        ["きもちがいい", "kimochi ga ii", "Terasa nyaman atau menyenangkan"],
+        ["つかれる", "tsukareru", "Merasa lelah"]
+      ],
+      bunpou: {
+        pattern: "どうでしたか。 → イA かったです／イA くなかったです。／ナA でした／ナA じゃありませんでした。",
+        desc: "Gunakan どうでしたか untuk bertanya tentang kesan atau keadaan sesuatu yang sudah terjadi. Jawaban menggunakan bentuk lampau kata sifat. Untuk kata sifat イA, bentuk positif menggunakan かったです dan bentuk negatif menggunakan くなかったです. Untuk kata sifat ナA, bentuk positif menggunakan でした dan bentuk negatif menggunakan じゃありませんでした. Sebagai pembanding, どうですか digunakan untuk menanyakan keadaan saat ini atau keadaan secara umum.",
+        exampleJp: "えいがは どうでしたか。とても おもしろかったです。",
+        exampleId: "Bagaimana filmnya? Sangat menarik.",
+        breakdown: [
+          "えいが = film.",
+          "は = penanda topik yang sedang dibicarakan.",
+          "どうでしたか = bagaimana keadaan atau kesannya pada masa lalu?",
+          "とても = sangat.",
+          "おもしろい → おもしろかったです = menarik → menarik (bentuk lampau positif)."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "どうでしたか", "dou deshita ka", "Bagaimana? (menanyakan kesan masa lalu)"],
+    [2, "どうですか", "dou desu ka", "Bagaimana? (menanyakan keadaan saat ini atau umum)"],
+    [3, "とても", "totemo", "Sangat"],
+    [4, "にちようび", "nichiyoubi", "Hari Minggu"],
+    [5, "なに", "nani", "Apa"],
+    [6, "ともだち", "tomodachi", "Teman"],
+    [7, "えいが", "eiga", "Film"],
+    [8, "みます", "mimasu", "Melihat atau menonton"],
+    [9, "なごや", "Nagoya", "Nagoya (nama kota)"],
+    [10, "おしろ", "oshiro", "Kastil"],
+    [11, "バーベキュー", "baabekyuu", "Barbeku"],
+    [12, "サッカー", "sakkaa", "Sepak bola"],
+    [13, "しあい", "shiai", "Pertandingan"],
+    [14, "うみ", "umi", "Laut"],
+    [15, "いきます", "ikimasu", "Pergi"],
+    [16, "たのしい", "tanoshii", "Menyenangkan"],
+    [17, "おもしろい", "omoshiroi", "Menarik atau seru"],
+    [18, "きれい", "kirei", "Indah atau bersih"],
+    [19, "たかい", "takai", "Mahal atau tinggi"],
+    [20, "やすい", "yasui", "Murah"],
+    [21, "むずかしい", "muzukashii", "Sulit"],
+    [22, "いそがしい", "isogashii", "Sibuk"],
+    [23, "かんたん", "kantan", "Mudah atau sederhana"],
+    [24, "ひま", "hima", "Senggang atau tidak sibuk"],
+    [25, "きもちがいい", "kimochi ga ii", "Terasa nyaman atau menyenangkan"],
+    [26, "つかれる", "tsukareru", "Merasa lelah"]
+  ],
+  notes: [
+    "どうでしたか digunakan untuk menanyakan kesan atau keadaan dari sesuatu yang telah terjadi.",
+    "どうですか digunakan untuk menanyakan keadaan saat ini atau keadaan secara umum.",
+    "Kata sifat イA bentuk lampau positif menggunakan かったです.",
+    "Kata sifat イA bentuk lampau negatif menggunakan くなかったです.",
+    "Kata sifat ナA bentuk lampau positif menggunakan でした.",
+    "Kata sifat ナA bentuk lampau negatif menggunakan じゃありませんでした.",
+    "Kata sifat いい memiliki bentuk lampau positif khusus よかったです.",
+    "Kata とても digunakan untuk memperkuat arti kata sifat, seperti とてもおもしろかったです yang berarti sangat menarik.",
+    "Contoh kegiatan pada halaman 12 mencakup melakukan barbeku, menonton pertandingan sepak bola, dan pergi ke laut."
+  ],
+  summaryTable: [
+    ["Menanyakan kesan masa lalu", "どうでしたか", "Bagaimana?"],
+    ["Menanyakan keadaan saat ini atau umum", "どうですか", "Bagaimana?"],
+    ["Menjawab dengan kata sifat イA positif", "イA い → イA かったです", "Bersifat ... (pada masa lalu)."],
+    ["Menjawab dengan kata sifat イA negatif", "イA い → イA くなかったです", "Tidak ... (pada masa lalu)."],
+    ["Menjawab dengan kata sifat ナA positif", "ナA + でした", "Bersifat ... (pada masa lalu)."],
+    ["Menjawab dengan kata sifat ナA negatif", "ナA + じゃありませんでした", "Tidak ... (pada masa lalu)."],
+    ["Memperkuat kesan", "とても + kata sifat", "Sangat ..."]
+  ],
+  takeaways: [
+    "Gunakan どうでしたか untuk bertanya tentang kesan atau keadaan yang sudah terjadi.",
+    "Gunakan どうですか untuk menanyakan keadaan saat ini atau keadaan secara umum.",
+    "Jawaban pertanyaan どうでしたか dapat menggunakan kata sifat bentuk lampau positif maupun negatif.",
+    "Ingat perubahan kata sifat イA: い menjadi かったです untuk bentuk positif lampau.",
+    "Ingat perubahan kata sifat ナA: tambahkan でした untuk bentuk positif lampau.",
+    "Gunakan とても sebelum kata sifat untuk menyatakan kesan yang sangat kuat.",
+    "Contoh: えいがは どうでしたか。とても おもしろかったです。"
+  ]
+},
+{
+  id: "l5-8",
+  title: "Menceritakan Kegiatan dan Kesan Hari Libur",
+  subtitle: "Kegiatan dan Kesan Hari Libur — だい5か(8) POINT 1 & かいわ",
+  situation: "Sedang berbincang dengan teman sekelas saat waktu istirahat. Kalian saling bertanya tentang kegiatan pada hari Minggu dan menceritakan kesan dari kegiatan tersebut.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang bertanya tentang kegiatan hari Minggu.",
+      side: "a",
+      jp: "ダニエルさんはにちようび、どこかへいきましたか。",
+      romaji: "Danieru-san wa nichiyoubi, dokoka e ikimashita ka.",
+      id: "Daniel, apakah hari Minggu kamu pergi ke suatu tempat?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menceritakan kegiatannya.",
+      side: "b",
+      jp: "いいえ。わたしはしごとでした。よる9じまではたらきました。いそがしかったです。",
+      romaji: "Iie. Watashi wa shigoto deshita. Yoru kuji made hatarakimashita. Isogashikatta desu.",
+      id: "Tidak. Saya bekerja. Saya bekerja sampai jam 9 malam. Sangat sibuk."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanggapi cerita temannya.",
+      side: "a",
+      jp: "へえ。そうですか。たいへんでしたね。",
+      romaji: "Hee. Sou desu ka. Taihen deshita ne.",
+      id: "Oh, begitu ya. Pasti melelahkan."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Bertanya tentang kegiatan hari Minggu.",
+      side: "a",
+      jp: "にちようび、どこかへいきましたか。",
+      romaji: "Nichiyoubi, dokoka e ikimashita ka.",
+      id: "Hari Minggu, apakah kamu pergi ke suatu tempat?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menceritakan tempat yang dikunjungi dan kesannya.",
+      side: "b",
+      jp: "はい、しんじゅくへいきました。しんじゅくでおすしをたべました。おいしかったです。",
+      romaji: "Hai, Shinjuku e ikimashita. Shinjuku de osushi o tabemashita. Oishikatta desu.",
+      id: "Ya, saya pergi ke Shinjuku. Saya makan sushi di Shinjuku. Rasanya enak."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanggapi cerita temannya.",
+      side: "a",
+      jp: "そうですか。",
+      romaji: "Sou desu ka.",
+      id: "Oh, begitu ya."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1 — Menceritakan kegiatan dan kesan pada masa lampau",
+      kotobaNote: "Kosakata pada bagian ini membantu menceritakan kegiatan yang sudah dilakukan dan kesan setelah melakukannya. Perhatikan perubahan bentuk kata kerja dan kata sifat ketika menceritakan pengalaman masa lampau.",
+      kotoba: [
+        ["はたらきます", "hatarakimasu", "bekerja"],
+        ["いそがしい", "isogashii", "sibuk"],
+        ["たいへん", "taihen", "berat; sulit; melelahkan"],
+        ["おもしろい", "omoshiroi", "menarik"],
+        ["おいしい", "oishii", "enak"],
+        ["たのしい", "tanoshii", "menyenangkan"],
+        ["きれい", "kirei", "indah; bersih"],
+        ["しずか", "shizuka", "tenang"],
+        ["ひま", "hima", "senggang"],
+        ["きもちがいい", "kimochi ga ii", "terasa nyaman"],
+        ["つかれる", "tsukareru", "menjadi lelah"]
+      ],
+      bunpou: {
+        pattern: "Kata kerja bentuk ました。Kata sifat i: い → かったです。Kata sifat na: でした。",
+        desc: "Pola ini digunakan untuk menceritakan kegiatan yang telah dilakukan sekaligus menyampaikan kesan atau keadaan setelah kegiatan tersebut. Kata kerja menggunakan bentuk lampau sopan ました. Kata sifat i diubah dengan mengganti akhiran い menjadi かったです. Kata sifat na menggunakan でした.",
+        exampleJp: "よる9じまではたらきました。いそがしかったです。",
+        exampleId: "Saya bekerja sampai jam 9 malam. Sangat sibuk.",
+        breakdown: [
+          "よる9じまで = sampai jam 9 malam.",
+          "はたらきました = telah bekerja.",
+          "いそがしかったです = dulu sibuk; merasa sibuk.",
+          "Vました = menyatakan kegiatan yang telah dilakukan.",
+          "イAい → イAかったです = mengubah kata sifat i menjadi bentuk lampau.",
+          "ナA → ナAでした = mengubah kata sifat na menjadi bentuk lampau."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "はたらきます", "hatarakimasu", "bekerja"],
+    [2, "ふく", "fuku", "pakaian"],
+    [3, "のぼります", "noborimasu", "mendaki; naik"],
+    [4, "はいります", "hairimasu", "masuk"],
+    [5, "いそがしい", "isogashii", "sibuk"],
+    [6, "たいへん", "taihen", "berat; sulit; melelahkan"],
+    [7, "たかい", "takai", "mahal; tinggi"],
+    [8, "やすい", "yasui", "murah"],
+    [9, "むずかしい", "muzukashii", "sulit"],
+    [10, "かんたん", "kantan", "mudah; sederhana"],
+    [11, "ひま", "hima", "senggang"],
+    [12, "たのしい", "tanoshii", "menyenangkan"],
+    [13, "きもちがいい", "kimochi ga ii", "terasa nyaman"],
+    [14, "つかれる", "tsukareru", "menjadi lelah"],
+    [15, "おもしろい", "omoshiroi", "menarik"],
+    [16, "きれい", "kirei", "indah; bersih"],
+    [17, "しずか", "shizuka", "tenang"],
+    [18, "あつい", "atsui", "panas"],
+    [19, "にぎやか", "nigiyaka", "ramai"],
+    [20, "いい", "ii", "baik; bagus"],
+    [21, "おんせん", "onsen", "pemandian air panas"],
+    [22, "やま", "yama", "gunung"],
+    [23, "スキー", "sukii", "ski"],
+    [24, "にっこう", "Nikkou", "Nikko"],
+    [25, "ともだち", "tomodachi", "teman"],
+    [26, "しょくじ", "shokuji", "makan; hidangan"],
+    [27, "しんじゅく", "Shinjuku", "Shinjuku"],
+    [28, "しぶや", "Shibuya", "Shibuya"],
+    [29, "よこはま", "Yokohama", "Yokohama"],
+    [30, "はこね", "Hakone", "Hakone"],
+    [31, "うみ", "umi", "laut"],
+    [32, "おすし", "osushi", "sushi"]
+  ],
+  notes: [
+    "Pola utama materi ini menggabungkan kegiatan masa lampau dengan kesan setelah kegiatan tersebut.",
+    "Kata kerja bentuk ました digunakan untuk menyampaikan kegiatan yang sudah dilakukan.",
+    "Kata sifat i berubah dari akhiran い menjadi かったです. Contoh: おもしろい → おもしろかったです.",
+    "Kata sifat na menggunakan でした untuk bentuk lampau. Contoh: しずか → しずかでした.",
+    "Kata いい memiliki perubahan khusus menjadi よかったです dalam bentuk lampau.",
+    "Pada contoh halaman 8, kegiatan bekerja sampai jam 9 malam diikuti kesan いそがしかったです.",
+    "Pada halaman 12–13, pola diterapkan untuk menceritakan pengalaman bermain ski, masuk ke pemandian air panas, membeli pakaian, mendaki gunung, dan melakukan kegiatan bersama teman.",
+    "Pada halaman 14, percakapan menggunakan pola untuk menceritakan tempat yang dikunjungi, kegiatan yang dilakukan, dan kesannya."
+  ],
+  summaryTable: [
+    ["Menceritakan kegiatan masa lampau", "Kata kerja + ました", "Telah melakukan suatu kegiatan."],
+    ["Menceritakan kesan dengan kata sifat i", "イAい → イAかったです", "Keadaan atau kesan pada masa lampau."],
+    ["Menceritakan kesan dengan kata sifat na", "ナA + でした", "Keadaan atau kesan pada masa lampau."],
+    ["Menyampaikan pengalaman dan kesan", "Vました。イAかったです。／ナAでした。", "Melakukan kegiatan, kemudian menjelaskan kesannya."]
+  ],
+  takeaways: [
+    "Gunakan ました untuk menceritakan kegiatan yang sudah dilakukan.",
+    "Ubah kata sifat i dengan mengganti い menjadi かったです.",
+    "Tambahkan でした setelah kata sifat na untuk menyatakan keadaan masa lampau.",
+    "Gabungkan kalimat kegiatan dan kesan agar cerita pengalaman hari libur menjadi lebih lengkap.",
+    "Ingat perubahan khusus いい menjadi よかったです."
+  ]
+},
+{
+  id: "l5-9",
+  title: "Menanyakan Alasan dan Menjelaskan Sebab",
+  subtitle: "Alasan dan Sebab Kegiatan — だい5か(9) POINT 1 & 2 & かいわ",
+  situation: "Sedang berbincang dengan teman sekelas saat istirahat. Kamu mengetahui temanmu pergi ke department store, tetapi tidak membeli apa pun. Kamu bertanya alasannya dan temanmu menjelaskan penyebabnya.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang bertanya tentang kegiatan hari Minggu.",
+      side: "a",
+      jp: "あ、マリヤムさん。マリヤムさんはにちようび、なにをしましたか。",
+      romaji: "A, Mariamu-san. Mariamu-san wa nichiyoubi, nani o shimashita ka.",
+      id: "Ah, Mariyam. Hari Minggu kamu melakukan apa?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menceritakan kegiatannya.",
+      side: "b",
+      jp: "しぶやのデパートへいきました。",
+      romaji: "Shibuya no depaato e ikimashita.",
+      id: "Saya pergi ke department store di Shibuya."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Bertanya tentang barang yang dibeli.",
+      side: "a",
+      jp: "へえ。なにをかいましたか。",
+      romaji: "Hee. Nani o kaimashita ka.",
+      id: "Oh begitu. Kamu membeli apa?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjelaskan bahwa tidak membeli apa pun.",
+      side: "b",
+      jp: "なにもかいませんでした。",
+      romaji: "Nani mo kaimasen deshita.",
+      id: "Saya tidak membeli apa pun."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan alasan tidak membeli.",
+      side: "a",
+      jp: "どうしてかいませんでしたか。",
+      romaji: "Doushite kaimasen deshita ka.",
+      id: "Kenapa kamu tidak membeli?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjelaskan alasan tidak membeli.",
+      side: "b",
+      jp: "たかかったですから。",
+      romaji: "Takakatta desu kara.",
+      id: "Karena mahal."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanggapi penjelasan temannya.",
+      side: "a",
+      jp: "ああ。そうですか。",
+      romaji: "Aa. Sou desu ka.",
+      id: "Oh, begitu ya."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1 — Menanyakan alasan dengan どうして",
+      kotobaNote: "Gunakan どうして untuk menanyakan alasan atau penyebab suatu kejadian. Pola ini dapat digunakan untuk bertanya mengapa seseorang melakukan atau tidak melakukan sesuatu.",
+      kotoba: [
+        ["どうして", "doushite", "kenapa; mengapa"],
+        ["かいます", "kaimasu", "membeli"],
+        ["かいませんでした", "kaimasen deshita", "tidak membeli (masa lampau)"],
+        ["なにも", "nani mo", "tidak apa pun; tidak sesuatu pun"],
+        ["デパート", "depaato", "department store"],
+        ["しぶや", "Shibuya", "Shibuya"]
+      ],
+      bunpou: {
+        pattern: "どうして + kalimat bentuk lampau + か。",
+        desc: "Pola ini digunakan untuk menanyakan alasan suatu kejadian atau tindakan yang sudah terjadi. Letakkan どうして di awal pertanyaan, kemudian ikuti dengan kalimat yang ingin ditanyakan alasannya. Jawaban dapat diberikan menggunakan から untuk menyampaikan sebab.",
+        exampleJp: "どうしてかいませんでしたか。",
+        exampleId: "Kenapa kamu tidak membeli?",
+        breakdown: [
+          "どうして = kata tanya untuk menanyakan alasan (kenapa).",
+          "かいませんでした = tidak membeli pada masa lampau.",
+          "か = penanda kalimat tanya.",
+          "どうして + kalimat + か = menanyakan alasan suatu tindakan atau kejadian."
+        ]
+      }
+    },
+    {
+      code: "POINT 2 — Menjelaskan sebab dengan から",
+      kotobaNote: "Tambahkan から setelah kalimat yang menjelaskan alasan. Jika hanya menjawab pertanyaan, から diletakkan di akhir kalimat. Jika sebab dan akibat digabung dalam satu kalimat, から diletakkan di antara bagian sebab dan akibat.",
+      kotoba: [
+        ["から", "kara", "karena"],
+        ["たかい", "takai", "mahal; tinggi"],
+        ["やすい", "yasui", "murah"],
+        ["あめ", "ame", "hujan"],
+        ["あさごはん", "asagohan", "sarapan"],
+        ["ばんごはん", "bangohan", "makan malam"],
+        ["かぜ", "kaze", "flu; masuk angin"],
+        ["しごと", "shigoto", "pekerjaan"],
+        ["パソコン", "pasokon", "komputer pribadi"]
+      ],
+      bunpou: {
+        pattern: "Kalimat sebab + から。／Kalimat sebab + から + kalimat akibat。",
+        desc: "Partikel から digunakan untuk menyatakan alasan atau penyebab, dengan arti karena. Ketika menjawab pertanyaan alasan, letakkan から di akhir kalimat. Ketika menyatukan sebab dan akibat dalam satu kalimat, letakkan から setelah bagian sebab dan sebelum bagian akibat. Pada materi ini, contoh sebab menggunakan bentuk lampau kata sifat i, seperti たかかったです.",
+        exampleJp: "たかかったですから、かいませんでした。",
+        exampleId: "Karena mahal, saya tidak membelinya.",
+        breakdown: [
+          "たかかったです = mahal (pada masa lampau).",
+          "から = karena; penanda alasan atau sebab.",
+          "かいませんでした = tidak membeli (pada masa lampau).",
+          "Kalimat sebab + から = menyampaikan alasan.",
+          "Kalimat sebab + から + kalimat akibat = menggabungkan sebab dan akibat dalam satu kalimat."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "ばんごはん", "bangohan", "makan malam"],
+    [2, "かぜ", "kaze", "flu; masuk angin"],
+    [3, "どうして", "doushite", "kenapa; mengapa"],
+    [4, "から", "kara", "karena"],
+    [5, "たかい", "takai", "mahal; tinggi"],
+    [6, "やすい", "yasui", "murah"],
+    [7, "あめ", "ame", "hujan"],
+    [8, "あさごはん", "asagohan", "sarapan"],
+    [9, "パソコン", "pasokon", "komputer pribadi"],
+    [10, "デパート", "depaato", "department store"],
+    [11, "しごと", "shigoto", "pekerjaan"],
+    [12, "テニス", "tenisu", "tenis"],
+    [13, "サッカー", "sakkaa", "sepak bola"],
+    [14, "しぶや", "Shibuya", "Shibuya"],
+    [15, "なにも", "nani mo", "tidak apa pun"],
+    [16, "かいます", "kaimasu", "membeli"],
+    [17, "かいませんでした", "kaimasen deshita", "tidak membeli (masa lampau)"]
+  ],
+  notes: [
+    "Materi ini memiliki dua poin utama: menanyakan alasan menggunakan どうして dan menjelaskan sebab menggunakan から.",
+    "どうして digunakan untuk menanyakan kenapa suatu tindakan atau kejadian terjadi.",
+    "から berarti karena dan digunakan setelah kalimat yang menyampaikan alasan.",
+    "Jika jawaban hanya menjelaskan alasan, から diletakkan di akhir kalimat. Contoh: たかかったですから。Artinya: Karena mahal.",
+    "Jika sebab dan akibat digabung dalam satu kalimat, から diletakkan di antara keduanya. Contoh: たかかったですから、かいませんでした。Artinya: Karena mahal, saya tidak membelinya.",
+    "Bentuk たかかったです merupakan bentuk lampau dari kata sifat i たかい.",
+    "Pada halaman 7, percakapan Mariyam menunjukkan penggunaan どうして dan から ketika menjelaskan alasan tidak membeli barang di department store.",
+    "Pada halaman 9, diagram menjelaskan posisi から: di akhir kalimat ketika menjawab pertanyaan dan di tengah kalimat ketika menggabungkan sebab dengan akibat.",
+    "Halaman 12–15 memberikan latihan percakapan tentang rencana membeli komputer dan alasan tidak jadi membelinya."
+  ],
+  summaryTable: [
+    ["Menanyakan alasan", "どうして + kalimat + か", "Kenapa ...?"],
+    ["Menjawab alasan", "Kalimat sebab + から", "Karena ... ."],
+    ["Menggabungkan sebab dan akibat", "Kalimat sebab + から + kalimat akibat", "Karena ..., maka ... ."],
+    ["Menyatakan alasan tidak membeli", "どうしてかいませんでしたか。／〜から。", "Kenapa tidak membeli? / Karena ... ."]
+  ],
+  takeaways: [
+    "Ingat bahwa どうして berarti kenapa atau mengapa dan digunakan untuk menanyakan alasan.",
+    "Ingat bahwa から berarti karena dan digunakan untuk menjelaskan sebab.",
+    "Saat menjawab pertanyaan alasan, letakkan から di akhir kalimat.",
+    "Saat menggabungkan sebab dan akibat, letakkan から di antara kedua bagian kalimat.",
+    "Pahami perbedaan posisi から agar tidak tertukar ketika membuat jawaban singkat dan kalimat lengkap."
+  ]
+},
+{
+  id: "l5-10",
+  title: "Mengungkapkan Keinginan terhadap Benda",
+  subtitle: "Keinginan terhadap Benda — だい5か(10) POINT 1 & かいわ",
+  situation: "Sedang berbincang dengan teman tentang rencana pada hari libur. Salah satu teman menceritakan tempat yang akan dikunjungi dan benda yang ingin dimilikinya.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan rencana hari libur.",
+      side: "a",
+      jp: "パクさん、こんどのやすみに なにをしますか。",
+      romaji: "Paku-san, kondo no yasumi ni nani o shimasu ka.",
+      id: "Pak Park, apa yang akan kamu lakukan pada liburan kali ini?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menjelaskan rencana dan keinginannya.",
+      side: "b",
+      jp: "しんじゅくへ いきます。わたしは スマイルの あたらしいCDが ほしいですから。",
+      romaji: "Shinjuku e ikimasu. Watashi wa Sumairu no atarashii CD ga hoshii desu kara.",
+      id: "Saya akan pergi ke Shinjuku. Karena saya ingin CD terbaru dari Smile."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanggapi.",
+      side: "a",
+      jp: "そうですか。いいですね。",
+      romaji: "Sou desu ka. Ii desu ne.",
+      id: "Oh begitu. Bagus ya."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan rencana hari libur.",
+      side: "a",
+      jp: "こんどのやすみに なにをしますか。",
+      romaji: "Kondo no yasumi ni nani o shimasu ka.",
+      id: "Apa yang akan kamu lakukan pada liburan kali ini?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menjelaskan keinginannya dan tempat yang akan dikunjungi.",
+      side: "b",
+      jp: "パソコンが ほしいですから、さかいでんきへ いきます。",
+      romaji: "Pasokon ga hoshii desu kara, Sakai Denki e ikimasu.",
+      id: "Karena saya ingin komputer, saya akan pergi ke Sakai Denki."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanggapi.",
+      side: "a",
+      jp: "そうですか。",
+      romaji: "Sou desu ka.",
+      id: "Oh begitu."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "Kosakata utama untuk menyebutkan benda yang diinginkan dan benda-benda yang muncul dalam latihan serta percakapan.",
+      kotoba: [
+        ["ほしい", "hoshii", "ingin"],
+        ["こんど", "kondo", "kali ini; berikutnya"],
+        ["じてんしゃ", "jitensha", "sepeda"],
+        ["パソコン", "pasokon", "komputer; PC"],
+        ["かばん", "kaban", "tas"],
+        ["けいたいでんわ", "keitai denwa", "telepon genggam; HP"],
+        ["さいふ", "saifu", "dompet"],
+        ["くつ", "kutsu", "sepatu"],
+        ["ふく", "fuku", "baju; pakaian"],
+        ["こいびと", "koibito", "kekasih; pacar"],
+        ["やすみ", "yasumi", "libur"],
+        ["なにも", "nanimo", "apa pun (digunakan bersama bentuk negatif)"],
+        ["あたらしい", "atarashii", "baru"],
+        ["おおきい", "ookii", "besar"],
+        ["デパート", "depaato", "toko serba ada; department store"],
+        ["CD", "shiidii", "CD"],
+        ["しんじゅく", "Shinjuku", "Shinjuku"],
+        ["あきはばら", "Akihabara", "Akihabara"],
+        ["さかいでんき", "Sakai Denki", "Sakai Denki (nama toko elektronik)"],
+        ["ニコニコショッピングビル", "Nikoniko Shoppingu Biru", "Nikoniko Shopping Building"]
+      ],
+      bunpou: {
+        pattern: "Kata Benda + が + ほしいです。 / Kata Benda + が + ほしくないです。",
+        desc: "Pola ini digunakan untuk menyatakan keinginan terhadap suatu benda. Kata ほしい merupakan kata sifat yang berarti ingin. Karena itu, benda yang diinginkan menggunakan partikel が. Untuk menyatakan tidak ingin, ubah ほしいです menjadi ほしくないです.",
+        exampleJp: "わたしは パソコンが ほしいです。",
+        exampleId: "Saya ingin komputer.",
+        breakdown: [
+          "わたしは = saya sebagai topik pembicaraan.",
+          "パソコン = komputer; benda yang diinginkan.",
+          "が = penanda benda yang diinginkan bersama ほしい.",
+          "ほしいです = ingin; bentuk sopan positif.",
+          "ほしくないです = tidak ingin; bentuk sopan negatif."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "こんど", "kondo", "kali ini; berikutnya"],
+    [2, "じてんしゃ", "jitensha", "sepeda"],
+    [3, "ほしい", "hoshii", "ingin"],
+    [4, "パソコン", "pasokon", "komputer; PC"],
+    [5, "かばん", "kaban", "tas"],
+    [6, "けいたいでんわ", "keitai denwa", "telepon genggam; HP"],
+    [7, "さいふ", "saifu", "dompet"],
+    [8, "くつ", "kutsu", "sepatu"],
+    [9, "ふく", "fuku", "baju; pakaian"],
+    [10, "こいびと", "koibito", "kekasih; pacar"],
+    [11, "やすみ", "yasumi", "libur"],
+    [12, "なにも", "nanimo", "apa pun (digunakan bersama bentuk negatif)"],
+    [13, "あたらしい", "atarashii", "baru"],
+    [14, "おおきい", "ookii", "besar"],
+    [15, "デパート", "depaato", "toko serba ada; department store"],
+    [16, "CD", "shiidii", "CD"],
+    [17, "しんじゅく", "Shinjuku", "Shinjuku"],
+    [18, "あきはばら", "Akihabara", "Akihabara"],
+    [19, "さかいでんき", "Sakai Denki", "Sakai Denki (nama toko elektronik)"],
+    [20, "ニコニコショッピングビル", "Nikoniko Shoppingu Biru", "Nikoniko Shopping Building"]
+  ],
+  notes: [
+    "ほしい digunakan untuk menyatakan keinginan terhadap benda, bukan untuk menyatakan keinginan melakukan suatu aktivitas.",
+    "Partikel が digunakan sebelum ほしい untuk menandai benda yang diinginkan.",
+    "Bentuk positif: ほしいです = ingin.",
+    "Bentuk negatif: ほしくないです = tidak ingin.",
+    "Pada percakapan halaman 7 dan 12, bentuk ほしいですから digunakan untuk menghubungkan keinginan dengan alasan melakukan suatu kegiatan.",
+    "Kosakata なにも digunakan bersama bentuk negatif untuk menyatakan tidak melakukan atau tidak memiliki apa pun sesuai konteks kalimat."
+  ],
+  summaryTable: [
+    ["Menyatakan keinginan terhadap benda", "Kata Benda + が + ほしいです", "Ingin ..."],
+    ["Menyatakan tidak ingin terhadap benda", "Kata Benda + が + ほしくないです", "Tidak ingin ..."]
+  ],
+  takeaways: [
+    "Gunakan ほしいです untuk menyatakan ingin memiliki atau mendapatkan suatu benda.",
+    "Gunakan partikel が sebelum ほしいです untuk menandai benda yang diinginkan.",
+    "Untuk mengubah kalimat menjadi negatif, ubah ほしいです menjadi ほしくないです.",
+    "Ingat rumus utama: Kata Benda + が + ほしいです.",
+    "Contoh: パソコンが ほしいです = Saya ingin komputer."
+  ]
+},
+{
+  id: "l5-12",
+  title: "Hari Libur",
+  subtitle: "Kesukaan — だい5か(12) POINT 1 & かいわ",
+  situation: "Siswa sedang berbincang dengan teman sekelas di dalam kereta ketika pulang sekolah. Mereka membicarakan hal-hal yang disukai dan tidak disukai.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang bertanya",
+      side: "a",
+      jp: "ダニエルさんはりょこうがすきですか。",
+      romaji: "Danieru-san wa ryokou ga suki desu ka.",
+      id: "Daniel, apakah kamu suka bepergian?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menjawab",
+      side: "b",
+      jp: "はい、すきです。",
+      romaji: "Hai, suki desu.",
+      id: "Ya, saya suka."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "Kosakata yang digunakan untuk membicarakan kesukaan dan ketidaksukaan terhadap sesuatu.",
+      kotoba: [
+        ["りょこう", "ryokou", "Perjalanan atau bepergian"],
+        ["すき", "suki", "Suka"],
+        ["きらい", "kirai", "Tidak suka atau benci"],
+        ["やさい", "yasai", "Sayuran"],
+        ["たばこ", "tabako", "Rokok"],
+        ["おんがく", "ongaku", "Musik"],
+        ["インターネット", "intaanetto", "Internet"],
+        ["にく", "niku", "Daging"],
+        ["スポーツ", "supootsu", "Olahraga"],
+        ["ビール", "biiru", "Bir"],
+        ["かいもの", "kaimono", "Belanja"],
+        ["サッカー", "sakkaa", "Sepak bola"],
+        ["アニメ", "anime", "Anime"]
+      ],
+      bunpou: {
+        pattern: "Kata benda + が + すきです / きらいです",
+        desc: "Pola ini digunakan untuk menyatakan kesukaan atau ketidaksukaan terhadap sesuatu. Partikel が menandai hal yang disukai atau tidak disukai. Untuk menyatakan tidak terlalu suka, gunakan あまりすきじゃありません.",
+        exampleJp: "わたしはりょこうがすきです。",
+        exampleId: "Saya suka bepergian.",
+        breakdown: [
+          "わたし = Saya.",
+          "は = Penanda topik kalimat.",
+          "りょこう = Perjalanan atau bepergian.",
+          "が = Partikel yang menandai hal yang disukai atau tidak disukai.",
+          "すき = Suka.",
+          "です = Bentuk sopan untuk mengakhiri kalimat."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "すき", "suki", "Suka"],
+    [2, "きらい", "kirai", "Tidak suka atau benci"],
+    [3, "りょこう", "ryokou", "Perjalanan atau bepergian"],
+    [4, "やさい", "yasai", "Sayuran"],
+    [5, "たばこ", "tabako", "Rokok"],
+    [6, "おんがく", "ongaku", "Musik"],
+    [7, "インターネット", "intaanetto", "Internet"],
+    [8, "にく", "niku", "Daging"],
+    [9, "スポーツ", "supootsu", "Olahraga"],
+    [10, "ビール", "biiru", "Bir"],
+    [11, "かいもの", "kaimono", "Belanja"],
+    [12, "サッカー", "sakkaa", "Sepak bola"],
+    [13, "アニメ", "anime", "Anime"],
+    [14, "じてんしゃ", "jitensha", "Sepeda"],
+    [15, "かばん", "kaban", "Tas"],
+    [16, "けいたい", "keitai", "HP atau telepon genggam"],
+    [17, "パソコン", "pasokon", "Komputer atau PC"],
+    [18, "さいふ", "saifu", "Dompet"],
+    [19, "デパート", "depaato", "Toko serba ada atau department store"],
+    [20, "くつ", "kutsu", "Sepatu"],
+    [21, "ふく", "fuku", "Baju atau pakaian"],
+    [22, "こいびと", "koibito", "Kekasih"],
+    [23, "やすみ", "yasumi", "Libur atau istirahat"]
+  ],
+  notes: [
+    "Pola すきです digunakan untuk menyatakan suka terhadap sesuatu.",
+    "Pola きらいです digunakan untuk menyatakan tidak suka atau benci terhadap sesuatu.",
+    "Pola あまりすきじゃありません digunakan untuk menyatakan tidak terlalu suka.",
+    "Partikel が digunakan sebelum すきです dan きらいです untuk menandai objek kesukaan atau ketidaksukaan.",
+    "Untuk bertanya apakah seseorang menyukai sesuatu, tambahkan か pada akhir kalimat.",
+    "Contoh jawaban positif: はい、すきです。Artinya Ya, saya suka.",
+    "Contoh jawaban negatif: いいえ、あまりすきじゃありません。Artinya Tidak, saya tidak terlalu suka.",
+    "Contoh lain: やさいがすきです。Artinya Saya suka sayuran.",
+    "Contoh lain: やさいがきらいです。Artinya Saya tidak suka sayuran.",
+    "Contoh lain: たばこがすきじゃありません。Artinya Saya tidak suka rokok."
+  ],
+  summaryTable: [
+    ["Menyatakan suka", "Kata benda + が + すきです", "Suka terhadap sesuatu."],
+    ["Menyatakan tidak suka", "Kata benda + が + きらいです", "Tidak suka atau benci terhadap sesuatu."],
+    ["Menyatakan tidak terlalu suka", "Kata benda + が + あまりすきじゃありません", "Tidak terlalu suka terhadap sesuatu."],
+    ["Menanyakan kesukaan", "Kata benda + が + すきですか", "Apakah suka terhadap sesuatu?"],
+    ["Menjawab positif", "はい、すきです", "Ya, suka."],
+    ["Menjawab negatif", "いいえ、あまりすきじゃありません", "Tidak, tidak terlalu suka."]
+  ],
+  takeaways: [
+    "Gunakan が untuk menandai sesuatu yang disukai atau tidak disukai.",
+    "Gunakan すきです untuk menyatakan suka.",
+    "Gunakan きらいです untuk menyatakan tidak suka.",
+    "Gunakan あまりすきじゃありません untuk menyatakan tidak terlalu suka.",
+    "Gunakan すきですか untuk menanyakan kesukaan seseorang.",
+    "Jawaban positif dapat menggunakan はい、すきです。",
+    "Jawaban negatif dapat menggunakan いいえ、あまりすきじゃありません。",
+    "Pola utama materi ini adalah Kata benda + が + すきです / きらいです."
+  ]
+},
+{
+  id: "l5-13",
+  title: "Hari Libur",
+  subtitle: "Keinginan — だい5か(13) POINT 1 & かいわ",
+  situation: "Dua teman sekelas sedang berbincang di dalam kereta sepulang sekolah. Mereka membicarakan rencana liburan berikutnya. Salah satu teman mengatakan ingin pergi ke Osaka, kemudian temannya menyampaikan bahwa ia juga ingin pergi ke sana.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman sekelas yang menceritakan rencana liburannya",
+      side: "a",
+      jp: "こんどのやすみにおおさかへいきます。",
+      romaji: "Kondo no yasumi ni Oosaka e ikimasu.",
+      id: "Liburan kali ini saya akan pergi ke Osaka."
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman sekelas yang menanggapi rencana tersebut",
+      side: "b",
+      jp: "おおさかですか。いいですね。わたしもおおさかへいきたいです。",
+      romaji: "Oosaka desu ka. Ii desu ne. Watashi mo Oosaka e ikitai desu.",
+      id: "Osaka, ya? Bagus sekali. Saya juga ingin pergi ke Osaka."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "Kosakata dan perubahan kata kerja untuk mengungkapkan keinginan melakukan sesuatu serta menyatakan benda yang ingin dimiliki.",
+      kotoba: [
+        ["こんど", "kondo", "Kali ini atau kesempatan berikutnya"],
+        ["やすみ", "yasumi", "Libur atau istirahat"],
+        ["おおさか", "Oosaka", "Osaka"],
+        ["いきます", "ikimasu", "Pergi"],
+        ["いきたいです", "ikitai desu", "Ingin pergi"],
+        ["ほしいです", "hoshii desu", "Ingin memiliki atau menginginkan"],
+        ["パソコン", "pasokon", "Laptop atau komputer"],
+        ["たべます", "tabemasu", "Makan"],
+        ["たべたいです", "tabetai desu", "Ingin makan"],
+        ["とります", "torimasu", "Mengambil atau memotret"],
+        ["とりたいです", "toritai desu", "Ingin mengambil atau memotret"],
+        ["そうじします", "souji shimasu", "Membersihkan"],
+        ["そうじしたいです", "souji shitai desu", "Ingin membersihkan"],
+        ["ねます", "nemasu", "Tidur"],
+        ["ねたいです", "netai desu", "Ingin tidur"],
+        ["けしき", "keshiki", "Pemandangan"],
+        ["しゃしん", "shashin", "Foto"],
+        ["こんばん", "konban", "Malam ini"],
+        ["ことし", "kotoshi", "Tahun ini"],
+        ["らいねん", "rainen", "Tahun depan"],
+        ["ふじさん", "Fujisan", "Gunung Fuji"],
+        ["ほっかいどう", "Hokkaidou", "Hokkaido"],
+        ["ともだち", "tomodachi", "Teman"],
+        ["あいます", "aimasu", "Bertemu"],
+        ["スキー", "sukii", "Ski"],
+        ["きれい", "kirei", "Indah atau cantik"]
+      ],
+      bunpou: {
+        pattern: "Vます + たいです / N + が + ほしいです",
+        desc: "Pola Vます + たいです digunakan untuk menyatakan keinginan melakukan suatu kegiatan. Caranya dengan menghilangkan ます dari kata kerja bentuk sopan, kemudian menambahkan たいです. Sementara itu, pola N + が + ほしいです digunakan untuk menyatakan keinginan memiliki atau mendapatkan suatu benda.",
+        exampleJp: "おおさかへいきたいです。パソコンがほしいです。",
+        exampleId: "Saya ingin pergi ke Osaka. Saya ingin memiliki laptop.",
+        breakdown: [
+          "おおさか = Osaka.",
+          "へ = Partikel penunjuk arah atau tujuan.",
+          "いきたい = Ingin pergi, berasal dari いきます yang diubah menjadi いきたい.",
+          "です = Akhiran kalimat sopan.",
+          "パソコン = Laptop atau komputer.",
+          "が = Partikel penanda benda yang diinginkan.",
+          "ほしい = Ingin memiliki atau menginginkan.",
+          "です = Akhiran kalimat sopan."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "けしき", "keshiki", "Pemandangan"],
+    [2, "しゃしん", "shashin", "Foto"],
+    [3, "とります", "torimasu", "Mengambil atau memotret"],
+    [4, "こんばん", "konban", "Malam ini"],
+    [5, "ことし", "kotoshi", "Tahun ini"],
+    [6, "らいねん", "rainen", "Tahun depan"],
+    [7, "こんど", "kondo", "Kali ini atau kesempatan berikutnya"],
+    [8, "やすみ", "yasumi", "Libur atau istirahat"],
+    [9, "おおさか", "Oosaka", "Osaka"],
+    [10, "いきます", "ikimasu", "Pergi"],
+    [11, "ほしい", "hoshii", "Ingin memiliki"],
+    [12, "パソコン", "pasokon", "Laptop atau komputer"],
+    [13, "たべます", "tabemasu", "Makan"],
+    [14, "そうじします", "souji shimasu", "Membersihkan"],
+    [15, "ねます", "nemasu", "Tidur"],
+    [16, "ふじさん", "Fujisan", "Gunung Fuji"],
+    [17, "ほっかいどう", "Hokkaidou", "Hokkaido"],
+    [18, "ともだち", "tomodachi", "Teman"],
+    [19, "あいます", "aimasu", "Bertemu"],
+    [20, "スキー", "sukii", "Ski"],
+    [21, "きれい", "kirei", "Indah atau cantik"]
+  ],
+  notes: [
+    "Pola Vます + たいです digunakan untuk menyatakan keinginan melakukan suatu kegiatan.",
+    "Untuk membentuk kata kerja bentuk たい, hilangkan ます dari bentuk sopan kemudian tambahkan たいです.",
+    "いきます menjadi いきたいです, artinya ingin pergi.",
+    "たべます menjadi たべたいです, artinya ingin makan.",
+    "とります menjadi とりたいです, artinya ingin mengambil atau memotret.",
+    "そうじします menjadi そうじしたいです, artinya ingin membersihkan.",
+    "ねます menjadi ねたいです, artinya ingin tidur.",
+    "Pola N + が + ほしいです digunakan untuk menyatakan keinginan memiliki atau mendapatkan suatu benda.",
+    "Contoh: パソコンがほしいです。Artinya Saya ingin memiliki laptop.",
+    "Perbedaan utama: たい digunakan untuk keinginan melakukan kegiatan, sedangkan ほしい digunakan untuk keinginan memiliki benda.",
+    "Partikel へ menunjukkan arah atau tujuan perjalanan, seperti おおさかへいきたいです yang berarti ingin pergi ke Osaka.",
+    "Partikel も berarti juga, seperti わたしも yang berarti saya juga.",
+    "Contoh latihan perubahan kata kerja: たべます menjadi たべたいです.",
+    "Contoh latihan perubahan kata kerja: とります menjadi とりたいです.",
+    "Contoh latihan perubahan kata kerja: そうじします menjadi そうじしたいです.",
+    "Contoh latihan perubahan kata kerja: ねます menjadi ねたいです."
+  ],
+  summaryTable: [
+    ["Menyatakan ingin melakukan sesuatu", "Vます + たいです", "Ingin melakukan suatu kegiatan."],
+    ["Menyatakan ingin pergi", "いきます → いきたいです", "Ingin pergi."],
+    ["Menyatakan ingin makan", "たべます → たべたいです", "Ingin makan."],
+    ["Menyatakan ingin memotret", "とります → とりたいです", "Ingin mengambil foto."],
+    ["Menyatakan ingin membersihkan", "そうじします → そうじしたいです", "Ingin membersihkan."],
+    ["Menyatakan ingin tidur", "ねます → ねたいです", "Ingin tidur."],
+    ["Menyatakan ingin memiliki benda", "N + が + ほしいです", "Ingin memiliki atau mendapatkan sesuatu."],
+    ["Menunjukkan arah tujuan", "Tempat + へ + いきたいです", "Ingin pergi ke suatu tempat."]
+  ],
+  takeaways: [
+    "Gunakan Vます + たいです untuk menyampaikan keinginan melakukan suatu kegiatan.",
+    "Hilangkan ます dari kata kerja bentuk sopan sebelum menambahkan たいです.",
+    "Gunakan N + が + ほしいです untuk menyatakan keinginan memiliki suatu benda.",
+    "たい menyatakan keinginan melakukan sesuatu, sedangkan ほしい menyatakan keinginan memiliki sesuatu.",
+    "Gunakan partikel へ untuk menunjukkan arah atau tujuan perjalanan.",
+    "Gunakan partikel も untuk menyatakan juga.",
+    "Contoh utama: おおさかへいきたいです yang berarti Saya ingin pergi ke Osaka.",
+    "Contoh lainnya: パソコンがほしいです yang berarti Saya ingin memiliki laptop."
+  ]
+},
+{
+  id: "l5-14",
+  title: "やすみのひ",
+  subtitle: "Kegiatan Liburan — だい5か(14) POINT 1 & かいわ",
+  situation: "Percakapan tentang rencana kegiatan saat hari libur. Dua teman membicarakan tempat yang akan dikunjungi dan aktivitas yang ingin dilakukan, seperti menonton film, mengambil foto, makan bersama teman, bepergian, dan meminjam buku.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan rencana liburan",
+      side: "a",
+      jp: "マリヤムさんはこんどのやすみにどこかへいきますか。",
+      romaji: "Mari yamu-san wa kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "Maryam, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menjawab rencana liburan",
+      side: "b",
+      jp: "はい。わたしはしぶやへえいがをみにいきます。",
+      romaji: "Hai. Watashi wa Shibuya e eiga o mi ni ikimasu.",
+      id: "Ya. Saya akan pergi ke Shibuya untuk menonton film."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang memberikan tanggapan",
+      side: "a",
+      jp: "いいですね。",
+      romaji: "Ii desu ne.",
+      id: "Wah, bagus ya."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana perjalanan",
+      side: "b",
+      jp: "はい、やまへしゃしんをとりにいきます。",
+      romaji: "Hai, yama e shashin o tori ni ikimasu.",
+      id: "Ya, saya akan pergi ke gunung untuk mengambil foto."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana mengunjungi tempat wisata",
+      side: "b",
+      jp: "はい、うえのへえをみにいきます。",
+      romaji: "Hai, Ueno e e o mi ni ikimasu.",
+      id: "Ya, saya akan pergi ke Ueno untuk melihat lukisan."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana makan bersama teman",
+      side: "b",
+      jp: "はい、しぶやへともだちとごはんをたべにいきます。",
+      romaji: "Hai, Shibuya e tomodachi to gohan o tabe ni ikimasu.",
+      id: "Ya, saya akan pergi ke Shibuya untuk makan bersama teman."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana bepergian bersama teman",
+      side: "b",
+      jp: "はい、はこねへともだちとりょこうしにいきます。",
+      romaji: "Hai, Hakone e tomodachi to ryokou shi ni ikimasu.",
+      id: "Ya, saya akan pergi ke Hakone untuk bepergian bersama teman."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana meminjam buku",
+      side: "b",
+      jp: "はい、としょかんへほんをかりにいきます。",
+      romaji: "Hai, toshokan e hon o kari ni ikimasu.",
+      id: "Ya, saya akan pergi ke perpustakaan untuk meminjam buku."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "Kosakata yang digunakan untuk membicarakan tujuan perjalanan dan kegiatan yang dilakukan saat mengunjungi suatu tempat. Perhatikan perubahan kata kerja bentuk ます menjadi bentuk dasar sebelum ditambahkan にいきます. Untuk kata benda yang digabungkan dengan します, gunakan bentuk kata benda + にいきます.",
+      kotoba: [
+        ["やすみ", "yasumi", "Libur"],
+        ["ひ", "hi", "Hari"],
+        ["こんど", "kondo", "Selanjutnya / berikutnya"],
+        ["やすみのひ", "yasumi no hi", "Hari libur"],
+        ["えいが", "eiga", "Film"],
+        ["みます", "mimasu", "Melihat / menonton"],
+        ["みにいきます", "mi ni ikimasu", "Pergi untuk melihat / menonton"],
+        ["しゃしん", "shashin", "Foto"],
+        ["とります", "torimasu", "Mengambil"],
+        ["とりにいきます", "tori ni ikimasu", "Pergi untuk mengambil"],
+        ["え", "e", "Gambar / lukisan"],
+        ["みます", "mimasu", "Melihat"],
+        ["ほん", "hon", "Buku"],
+        ["かります", "karimasu", "Meminjam"],
+        ["かりにいきます", "kari ni ikimasu", "Pergi untuk meminjam"],
+        ["かいもの", "kaimono", "Belanja"],
+        ["かいものします", "kaimono shimasu", "Berbelanja"],
+        ["べんきょうします", "benkyou shimasu", "Belajar"],
+        ["そうじします", "souji shimasu", "Membersihkan"],
+        ["しょくじします", "shokuji shimasu", "Makan"],
+        ["りょこう", "ryokou", "Perjalanan / wisata"],
+        ["りょこうします", "ryokou shimasu", "Bepergian"],
+        ["サッカー", "sakkaa", "Sepak bola"],
+        ["サッカーをします", "sakkaa o shimasu", "Bermain sepak bola"],
+        ["おはなみ", "ohanami", "Melihat bunga sakura"],
+        ["ともだち", "tomodachi", "Teman"],
+        ["ごはん", "gohan", "Makanan / nasi"],
+        ["たべます", "tabemasu", "Makan"],
+        ["おてら", "otera", "Kuil Buddha"],
+        ["こうえん", "kouen", "Taman"],
+        ["としょかん", "toshokan", "Perpustakaan"],
+        ["やま", "yama", "Gunung"],
+        ["うみ", "umi", "Laut"],
+        ["けしき", "keshiki", "Pemandangan"],
+        ["スキー", "sukii", "Ski"],
+        ["しゃしんをとります", "shashin o torimasu", "Mengambil foto"]
+      ],
+      bunpou: {
+        pattern: "Tempat へ + Kata kerja bentuk ます tanpa ます + にいきます / Tempat へ + Kata benda + にいきます",
+        desc: "Pola ini digunakan untuk menyatakan tujuan pergi ke suatu tempat untuk melakukan kegiatan tertentu. Untuk kata kerja biasa, hilangkan ます dari bentuk ます, kemudian tambahkan にいきます. Contohnya, みます menjadi みにいきます dan とります menjadi とりにいきます. Untuk kata benda yang menggunakan します, hilangkan します dan tambahkan にいきます. Contohnya, かいものします menjadi かいものにいきます dan りょこうします menjadi りょこうにいきます. Partikel へ menunjukkan arah atau tujuan perjalanan.",
+        exampleJp: "しんじゅくへえいがをみにいきます。",
+        exampleId: "Saya pergi ke Shinjuku untuk menonton film.",
+        breakdown: [
+          "しんじゅく = Nama tempat, yaitu Shinjuku.",
+          "へ = Partikel penunjuk arah atau tujuan.",
+          "えいが = Film.",
+          "を = Partikel penanda objek kegiatan.",
+          "みます = Menonton atau melihat.",
+          "みます → み = Bentuk kata kerja tanpa ます.",
+          "に = Penanda tujuan kegiatan yang dilakukan.",
+          "いきます = Pergi.",
+          "Vます → Vにいきます = Kata kerja bentuk ます diubah dengan menghilangkan ます, lalu ditambahkan にいきます.",
+          "N＋します → Nにいきます = Kata benda yang menggunakan します diubah menjadi kata benda + にいきます."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "えいが", "eiga", "Film"],
+    [2, "みます", "mimasu", "Melihat / menonton"],
+    [3, "しゃしん", "shashin", "Foto"],
+    [4, "とります", "torimasu", "Mengambil"],
+    [5, "え", "e", "Gambar / lukisan"],
+    [6, "ほん", "hon", "Buku"],
+    [7, "かります", "karimasu", "Meminjam"],
+    [8, "かいもの", "kaimono", "Belanja"],
+    [9, "べんきょう", "benkyou", "Belajar"],
+    [10, "そうじ", "souji", "Membersihkan"],
+    [11, "しょくじ", "shokuji", "Makan"],
+    [12, "りょこう", "ryokou", "Perjalanan / wisata"],
+    [13, "サッカー", "sakkaa", "Sepak bola"],
+    [14, "おはなみ", "ohanami", "Melihat bunga sakura"],
+    [15, "やすみ", "yasumi", "Libur"],
+    [16, "こんど", "kondo", "Selanjutnya / berikutnya"],
+    [17, "ともだち", "tomodachi", "Teman"],
+    [18, "ごはん", "gohan", "Makanan / nasi"],
+    [19, "としょかん", "toshokan", "Perpustakaan"],
+    [20, "こうえん", "kouen", "Taman"],
+    [21, "やま", "yama", "Gunung"],
+    [22, "うみ", "umi", "Laut"],
+    [23, "けしき", "keshiki", "Pemandangan"],
+    [24, "スキー", "sukii", "Ski"]
+  ],
+  notes: [
+    "Partikel へ digunakan untuk menunjukkan arah atau tempat tujuan seseorang pergi. Partikel ini dibaca e, bukan he.",
+    "Partikel に dalam pola Vにいきます menunjukkan tujuan atau maksud kegiatan yang dilakukan setelah pergi ke suatu tempat.",
+    "Untuk kata kerja bentuk ます, hilangkan bagian ます sebelum menambahkan にいきます. Contoh: みます menjadi みにいきます, とります menjadi とりにいきます, dan かります menjadi かりにいきます.",
+    "Kata benda yang menggunakan します dapat langsung diikuti にいきます setelah bagian します dihilangkan. Contoh: かいものします menjadi かいものにいきます.",
+    "Pola ini menggabungkan dua informasi, yaitu tempat yang dituju dan kegiatan yang menjadi alasan seseorang pergi ke sana.",
+    "Contoh kegiatan menggunakan pola ini antara lain menonton film, mengambil foto, belajar, berbelanja, membersihkan, makan, bepergian, dan melihat lukisan.",
+    "Pada latihan, tujuan tempat yang digunakan meliputi としょかん, きょうと, やま, dan こうえん.",
+    "Pola pertanyaan こんどのやすみにどこかへいきますか digunakan untuk menanyakan apakah seseorang akan pergi ke suatu tempat saat liburan berikutnya."
+  ],
+  summaryTable: [
+    ["Menunjukkan tujuan perjalanan", "Tempat へ", "Ke suatu tempat"],
+    ["Pergi untuk melakukan kegiatan dengan kata kerja", "Tempat へ + Vます tanpa ます + にいきます", "Pergi ke tempat untuk melakukan sesuatu"],
+    ["Pergi untuk melakukan kegiatan dengan kata benda + します", "Tempat へ + N + にいきます", "Pergi ke tempat untuk melakukan aktivitas tertentu"],
+    ["Menanyakan rencana liburan", "こんどのやすみにどこかへいきますか", "Apakah akan pergi ke suatu tempat saat liburan berikutnya?"],
+    ["Menjawab rencana kegiatan", "はい、Tempat へ + kegiatan + にいきます", "Ya, saya pergi ke tempat tersebut untuk melakukan kegiatan tertentu."]
+  ],
+  takeaways: [
+    "Gunakan pola Tempat へ + Vにいきます untuk menyampaikan tujuan perjalanan.",
+    "Ubah kata kerja bentuk ます dengan menghilangkan ます sebelum menambahkan にいきます.",
+    "Untuk kata benda + します, gunakan bentuk Nにいきます.",
+    "Partikel へ menunjukkan arah atau tempat tujuan, sedangkan に menunjukkan tujuan kegiatan.",
+    "Dengan pola ini, kamu dapat menceritakan rencana liburan, tempat yang akan dikunjungi, dan aktivitas yang ingin dilakukan."
+  ]
+}
 ];
