@@ -1000,3 +1000,4 @@ HANA.GUIDE[5] = [
     "Gunakan あめでした untuk menyatakan bahwa cuaca tadi pagi adalah hujan."
   ]
 },
+];
