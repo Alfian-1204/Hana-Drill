@@ -69,7 +69,7 @@ HANA.V[5]=[
 /* materi */
 HANA.M[5]={
 "focus":"Menceritakan kegiatan hari libur di masa lampau, kesan, alasan, kesukaan, keinginan, dan tujuan pergi.",
-"emoji":"🗓️",
+"emoji":"🏖️",
 "desc":"Materi 1–10 dan 12–14 · Kegiatan hari libur dan kesan.",
 "items":[
 ["1 · Kegiatan masa lampau","きのう、べんきょうしました。","Kemarin, saya belajar.","Kata kerja ます diubah menjadi ました untuk kegiatan lampau positif。"],
