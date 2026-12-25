@@ -2073,4 +2073,228 @@
     "Contoh utama: おおさかへいきたいです yang berarti Saya ingin pergi ke Osaka.",
     "Contoh lainnya: パソコンがほしいです yang berarti Saya ingin memiliki laptop."
   ]
+},
+{
+  id: "l5-14",
+  title: "やすみのひ",
+  subtitle: "Kegiatan Liburan — だい5か(14) POINT 1 & かいわ",
+  situation: "Percakapan tentang rencana kegiatan saat hari libur. Dua teman membicarakan tempat yang akan dikunjungi dan aktivitas yang ingin dilakukan, seperti menonton film, mengambil foto, makan bersama teman, bepergian, dan meminjam buku.",
+  kaiwa: [
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang menanyakan rencana liburan",
+      side: "a",
+      jp: "マリヤムさんはこんどのやすみにどこかへいきますか。",
+      romaji: "Mari yamu-san wa kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "Maryam, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Teman yang menjawab rencana liburan",
+      side: "b",
+      jp: "はい。わたしはしぶやへえいがをみにいきます。",
+      romaji: "Hai. Watashi wa Shibuya e eiga o mi ni ikimasu.",
+      id: "Ya. Saya akan pergi ke Shibuya untuk menonton film."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Teman yang memberikan tanggapan",
+      side: "a",
+      jp: "いいですね。",
+      romaji: "Ii desu ne.",
+      id: "Wah, bagus ya."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana perjalanan",
+      side: "b",
+      jp: "はい、やまへしゃしんをとりにいきます。",
+      romaji: "Hai, yama e shashin o tori ni ikimasu.",
+      id: "Ya, saya akan pergi ke gunung untuk mengambil foto."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana mengunjungi tempat wisata",
+      side: "b",
+      jp: "はい、うえのへえをみにいきます。",
+      romaji: "Hai, Ueno e e o mi ni ikimasu.",
+      id: "Ya, saya akan pergi ke Ueno untuk melihat lukisan."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana makan bersama teman",
+      side: "b",
+      jp: "はい、しぶやへともだちとごはんをたべにいきます。",
+      romaji: "Hai, Shibuya e tomodachi to gohan o tabe ni ikimasu.",
+      id: "Ya, saya akan pergi ke Shibuya untuk makan bersama teman."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana bepergian bersama teman",
+      side: "b",
+      jp: "はい、はこねへともだちとりょこうしにいきます。",
+      romaji: "Hai, Hakone e tomodachi to ryokou shi ni ikimasu.",
+      id: "Ya, saya akan pergi ke Hakone untuk bepergian bersama teman."
+    },
+    {
+      speaker: "Pembicara A",
+      role: "Menanyakan rencana liburan",
+      side: "a",
+      jp: "Bさん、こんどのやすみにどこかへいきますか。",
+      romaji: "B-san, kondo no yasumi ni dokoka e ikimasu ka.",
+      id: "B, apakah kamu akan pergi ke suatu tempat saat liburan berikutnya?"
+    },
+    {
+      speaker: "Pembicara B",
+      role: "Menjawab rencana meminjam buku",
+      side: "b",
+      jp: "はい、としょかんへほんをかりにいきます。",
+      romaji: "Hai, toshokan e hon o kari ni ikimasu.",
+      id: "Ya, saya akan pergi ke perpustakaan untuk meminjam buku."
+    }
+  ],
+  sections: [
+    {
+      code: "POINT 1",
+      kotobaNote: "Kosakata yang digunakan untuk membicarakan tujuan perjalanan dan kegiatan yang dilakukan saat mengunjungi suatu tempat. Perhatikan perubahan kata kerja bentuk ます menjadi bentuk dasar sebelum ditambahkan にいきます. Untuk kata benda yang digabungkan dengan します, gunakan bentuk kata benda + にいきます.",
+      kotoba: [
+        ["やすみ", "yasumi", "Libur"],
+        ["ひ", "hi", "Hari"],
+        ["こんど", "kondo", "Selanjutnya / berikutnya"],
+        ["やすみのひ", "yasumi no hi", "Hari libur"],
+        ["えいが", "eiga", "Film"],
+        ["みます", "mimasu", "Melihat / menonton"],
+        ["みにいきます", "mi ni ikimasu", "Pergi untuk melihat / menonton"],
+        ["しゃしん", "shashin", "Foto"],
+        ["とります", "torimasu", "Mengambil"],
+        ["とりにいきます", "tori ni ikimasu", "Pergi untuk mengambil"],
+        ["え", "e", "Gambar / lukisan"],
+        ["みます", "mimasu", "Melihat"],
+        ["ほん", "hon", "Buku"],
+        ["かります", "karimasu", "Meminjam"],
+        ["かりにいきます", "kari ni ikimasu", "Pergi untuk meminjam"],
+        ["かいもの", "kaimono", "Belanja"],
+        ["かいものします", "kaimono shimasu", "Berbelanja"],
+        ["べんきょうします", "benkyou shimasu", "Belajar"],
+        ["そうじします", "souji shimasu", "Membersihkan"],
+        ["しょくじします", "shokuji shimasu", "Makan"],
+        ["りょこう", "ryokou", "Perjalanan / wisata"],
+        ["りょこうします", "ryokou shimasu", "Bepergian"],
+        ["サッカー", "sakkaa", "Sepak bola"],
+        ["サッカーをします", "sakkaa o shimasu", "Bermain sepak bola"],
+        ["おはなみ", "ohanami", "Melihat bunga sakura"],
+        ["ともだち", "tomodachi", "Teman"],
+        ["ごはん", "gohan", "Makanan / nasi"],
+        ["たべます", "tabemasu", "Makan"],
+        ["おてら", "otera", "Kuil Buddha"],
+        ["こうえん", "kouen", "Taman"],
+        ["としょかん", "toshokan", "Perpustakaan"],
+        ["やま", "yama", "Gunung"],
+        ["うみ", "umi", "Laut"],
+        ["けしき", "keshiki", "Pemandangan"],
+        ["スキー", "sukii", "Ski"],
+        ["しゃしんをとります", "shashin o torimasu", "Mengambil foto"]
+      ],
+      bunpou: {
+        pattern: "Tempat へ + Kata kerja bentuk ます tanpa ます + にいきます / Tempat へ + Kata benda + にいきます",
+        desc: "Pola ini digunakan untuk menyatakan tujuan pergi ke suatu tempat untuk melakukan kegiatan tertentu. Untuk kata kerja biasa, hilangkan ます dari bentuk ます, kemudian tambahkan にいきます. Contohnya, みます menjadi みにいきます dan とります menjadi とりにいきます. Untuk kata benda yang menggunakan します, hilangkan します dan tambahkan にいきます. Contohnya, かいものします menjadi かいものにいきます dan りょこうします menjadi りょこうにいきます. Partikel へ menunjukkan arah atau tujuan perjalanan.",
+        exampleJp: "しんじゅくへえいがをみにいきます。",
+        exampleId: "Saya pergi ke Shinjuku untuk menonton film.",
+        breakdown: [
+          "しんじゅく = Nama tempat, yaitu Shinjuku.",
+          "へ = Partikel penunjuk arah atau tujuan.",
+          "えいが = Film.",
+          "を = Partikel penanda objek kegiatan.",
+          "みます = Menonton atau melihat.",
+          "みます → み = Bentuk kata kerja tanpa ます.",
+          "に = Penanda tujuan kegiatan yang dilakukan.",
+          "いきます = Pergi.",
+          "Vます → Vにいきます = Kata kerja bentuk ます diubah dengan menghilangkan ます, lalu ditambahkan にいきます.",
+          "N＋します → Nにいきます = Kata benda yang menggunakan します diubah menjadi kata benda + にいきます."
+        ]
+      }
+    }
+  ],
+  coreKotoba: [
+    [1, "えいが", "eiga", "Film"],
+    [2, "みます", "mimasu", "Melihat / menonton"],
+    [3, "しゃしん", "shashin", "Foto"],
+    [4, "とります", "torimasu", "Mengambil"],
+    [5, "え", "e", "Gambar / lukisan"],
+    [6, "ほん", "hon", "Buku"],
+    [7, "かります", "karimasu", "Meminjam"],
+    [8, "かいもの", "kaimono", "Belanja"],
+    [9, "べんきょう", "benkyou", "Belajar"],
+    [10, "そうじ", "souji", "Membersihkan"],
+    [11, "しょくじ", "shokuji", "Makan"],
+    [12, "りょこう", "ryokou", "Perjalanan / wisata"],
+    [13, "サッカー", "sakkaa", "Sepak bola"],
+    [14, "おはなみ", "ohanami", "Melihat bunga sakura"],
+    [15, "やすみ", "yasumi", "Libur"],
+    [16, "こんど", "kondo", "Selanjutnya / berikutnya"],
+    [17, "ともだち", "tomodachi", "Teman"],
+    [18, "ごはん", "gohan", "Makanan / nasi"],
+    [19, "としょかん", "toshokan", "Perpustakaan"],
+    [20, "こうえん", "kouen", "Taman"],
+    [21, "やま", "yama", "Gunung"],
+    [22, "うみ", "umi", "Laut"],
+    [23, "けしき", "keshiki", "Pemandangan"],
+    [24, "スキー", "sukii", "Ski"]
+  ],
+  notes: [
+    "Partikel へ digunakan untuk menunjukkan arah atau tempat tujuan seseorang pergi. Partikel ini dibaca e, bukan he.",
+    "Partikel に dalam pola Vにいきます menunjukkan tujuan atau maksud kegiatan yang dilakukan setelah pergi ke suatu tempat.",
+    "Untuk kata kerja bentuk ます, hilangkan bagian ます sebelum menambahkan にいきます. Contoh: みます menjadi みにいきます, とります menjadi とりにいきます, dan かります menjadi かりにいきます.",
+    "Kata benda yang menggunakan します dapat langsung diikuti にいきます setelah bagian します dihilangkan. Contoh: かいものします menjadi かいものにいきます.",
+    "Pola ini menggabungkan dua informasi, yaitu tempat yang dituju dan kegiatan yang menjadi alasan seseorang pergi ke sana.",
+    "Contoh kegiatan menggunakan pola ini antara lain menonton film, mengambil foto, belajar, berbelanja, membersihkan, makan, bepergian, dan melihat lukisan.",
+    "Pada latihan, tujuan tempat yang digunakan meliputi としょかん, きょうと, やま, dan こうえん.",
+    "Pola pertanyaan こんどのやすみにどこかへいきますか digunakan untuk menanyakan apakah seseorang akan pergi ke suatu tempat saat liburan berikutnya."
+  ],
+  summaryTable: [
+    ["Menunjukkan tujuan perjalanan", "Tempat へ", "Ke suatu tempat"],
+    ["Pergi untuk melakukan kegiatan dengan kata kerja", "Tempat へ + Vます tanpa ます + にいきます", "Pergi ke tempat untuk melakukan sesuatu"],
+    ["Pergi untuk melakukan kegiatan dengan kata benda + します", "Tempat へ + N + にいきます", "Pergi ke tempat untuk melakukan aktivitas tertentu"],
+    ["Menanyakan rencana liburan", "こんどのやすみにどこかへいきますか", "Apakah akan pergi ke suatu tempat saat liburan berikutnya?"],
+    ["Menjawab rencana kegiatan", "はい、Tempat へ + kegiatan + にいきます", "Ya, saya pergi ke tempat tersebut untuk melakukan kegiatan tertentu."]
+  ],
+  takeaways: [
+    "Gunakan pola Tempat へ + Vにいきます untuk menyampaikan tujuan perjalanan.",
+    "Ubah kata kerja bentuk ます dengan menghilangkan ます sebelum menambahkan にいきます.",
+    "Untuk kata benda + します, gunakan bentuk Nにいきます.",
+    "Partikel へ menunjukkan arah atau tempat tujuan, sedangkan に menunjukkan tujuan kegiatan.",
+    "Dengan pola ini, kamu dapat menceritakan rencana liburan, tempat yang akan dikunjungi, dan aktivitas yang ingin dilakukan."
+  ]
 }
