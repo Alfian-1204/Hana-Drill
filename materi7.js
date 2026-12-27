@@ -1,3 +1,8 @@
+/* Hana Drill — materi7.js
+   Data bacaan terstruktur Lesson 7. */
+window.HANA = window.HANA || {};
+HANA.GUIDE = HANA.GUIDE || {};
+HANA.GUIDE[7] = [
 {
   "id": "l7-1",
   "title": "みちがわかりません",
@@ -1791,3 +1796,4 @@
     }
   ]
 }
+];
