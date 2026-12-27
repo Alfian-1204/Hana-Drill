@@ -6207,6 +6207,12 @@ body.night #readerDetailView .hana-edit-btn.primary {
     font-size: 11px;
   }
 }
+/* Mode edit: bar Edit / Simpan / Batal tetap menempel di atas saat di-scroll */
+body.me-editing #readerDetailView .hana-edit-toolbar {
+  position: sticky;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  z-index: 50;
+}
 /* ========== BLOK 14: KARTU KHUSUS KOTOBA LIST DI ATAS DAFTAR MATERI ========== */
 #readerListView .rd-topic-card.rd-kotoba-hero-card {
   background: linear-gradient(135deg, #fffdf4 0%, #fff0f6 55%, #f3efff 100%);
