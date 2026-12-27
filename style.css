@@ -5346,6 +5346,7 @@ body.night #readerListView .rd-kanji-wm {
 #readerListView .rd-search {
   margin: 0 2px 14px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   scroll-margin-top: 90px;
 }
