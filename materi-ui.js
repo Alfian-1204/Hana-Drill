@@ -319,6 +319,53 @@ function ensureLessonCardBtn(){
   btn.onclick = () => openReader(typeof lesson === 'number' ? lesson : 1);
 }
 
+/* ---------- JUDUL HASIL EDIT DI DAFTAR MATERI ---------- */
+/* kunci, hash, dan cek sig harus sama dengan materi-editor.js */
+const EDIT_V2_LOCAL = 'hana_drill_reader_edits_v2_';
+
+function editHash(s){
+  let h = 5381;
+  for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return String(h);
+}
+
+function readEdit(lessonNum, idx){
+  try{
+    return JSON.parse(localStorage.getItem(EDIT_V2_LOCAL + lessonNum + '_' + idx) || 'null');
+  }catch(_){
+    return null;
+  }
+}
+
+function listTitle(t){
+  const idx = currentTopics.indexOf(t);
+  const d = readEdit(currentLessonNum, idx);
+  if(d && d.title && d.title.trim() && d.sig === editHash(JSON.stringify(t))) return d.title;
+  return t.title;
+}
+
+/* ambil editan dari Firebase (mis. diedit di HP lain), lalu segarkan daftar */
+function syncListTitles(){
+  const lessonNum = currentLessonNum;
+  const topics = currentTopics;
+
+  Promise.all(topics.map(async (t, idx) => {
+    try{
+      const d = await fbReaderRequest('readerEdits/L' + lessonNum + '_M' + idx + '_v2', 'GET');
+      const old = readEdit(lessonNum, idx);
+      if(!d || (old && old.updatedAt >= d.updatedAt)) return false;
+      localStorage.setItem(EDIT_V2_LOCAL + lessonNum + '_' + idx, JSON.stringify(d));
+      return true;
+    }catch(_){
+      return false;
+    }
+  })).then(changed => {
+    if(changed.includes(true) && currentLessonNum === lessonNum && activeTopicIndex === null){
+      updateList();
+    }
+  });
+}
+
 /* ---------- SEARCH ---------- */
 
 function buildEntries(t){
@@ -329,7 +376,7 @@ function buildEntries(t){
     if(text) E.push({ cat, label, text, n: norm(text) });
   };
 
-  add('umum', 'judul', [t.title]);
+  add('umum', 'judul', [listTitle(t)]);
   add('pola', 'pola', [t.subtitle]);
   add('umum', 'fokus', [t.focus]);
   add('umum', 'situasi', [t.situation]);
@@ -457,7 +504,7 @@ function snippet(text, q){
 function cardHtml(item, i){
   const { t, idx, hit } = item;
   const isKotoba = isKotobaTopic(t);
-  const titleClean = cleanTitle(t.title, idx);
+  const titleClean = cleanTitle(listTitle(t), idx);
   const kanji = isKotoba ? '語' : (JP_NUMS[idx] || (idx + 1));
   const shortTag = getShortTag(t);
   const secKotobaTotal = (Array.isArray(t.sections) ? t.sections : [])
@@ -1101,6 +1148,8 @@ function installReaderEditor(){
   if(cancelBtn) cancelBtn.onclick = handleCancelEditClick;
 
   setReaderEditMode(false);
+
+  syncListTitles();
 }
 
 /* ---------- DETAIL MATERI ---------- */
